@@ -2,10 +2,12 @@
 <html lang="tr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MEGA MEKA #12531 | FRC</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <script>(function(){var m=document.cookie.match(/mm_theme=(\w+)/);if(m)document.documentElement.setAttribute("data-theme",m[1])})()</script>
+  <title>MEGA MEKA #12531 | ESPORTS ARENA & COMMAND HIERARCHY</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -80,6 +82,33 @@
     .toast{padding:.7rem 1rem;border-radius:.6rem;font-weight:700;font-size:.9rem;background:#0b101c;border:1px solid;animation:popIn .3s both;box-shadow:0 8px 24px #0008}
     .toast.ok{border-color:#00f0ff;color:#00f0ff}.toast.err{border-color:#ff003c;color:#ff6b8a}
     @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+  
+    /* TEMALAR: filtre sadece nav/main/modal içeriğine uygulanır (fixed katmanlar bozulmasın) */
+    html[data-theme=indigo]{--f:hue-rotate(60deg)} html[data-theme=matrix]{--f:hue-rotate(-90deg)}
+    html[data-theme=pink]{--f:hue-rotate(150deg)} html[data-theme=light]{--f:invert(1) hue-rotate(180deg);--bg-dark:#eef1f7}
+    html[data-theme] :is(nav,main,#bgFx,#editModal>div,#loginModal>div,.toast){filter:var(--f,none);transition:filter .4s}
+    html[data-theme=light] body{background-image:none}
+    .att-b{padding:.35rem .6rem;border-radius:.4rem;font-size:12px;font-weight:700;border:1px solid #334155;color:#94a3b8;background:#0f172a;transition:.15s}
+    .att-b.on{background:color-mix(in srgb,var(--c) 22%,transparent);border-color:var(--c);color:var(--c)}
+    #storeBtn[aria-disabled=true]{opacity:.55;cursor:not-allowed;pointer-events:none}
+    #themeSel{background:#0f172a;border:1px solid #334155;color:#cbd5e1;border-radius:.4rem;padding:.4rem .5rem;font-size:12px;font-weight:700}
+    /* MOBİL */
+    html,body{overflow-x:hidden}
+    @media (max-width:639px){
+      main{margin-top:1rem}
+      nav>div{padding-top:.6rem;padding-bottom:.6rem;gap:.6rem}
+      nav p.text-xs{display:none}
+      nav>div>div:last-child{width:100%}
+      #mentorPanel .cyber-card{padding:1rem}
+      #membersTableBody td:nth-child(4),thead th:nth-child(4){display:none}
+      #membersTableBody td,thead th{padding-left:.5rem!important;padding-right:.5rem!important}
+      input,select,textarea{font-size:16px!important}
+      button,.chip,.att-b{min-height:40px}
+      #podium{gap:.4rem}
+      .toast{font-size:.8rem}
+      #toasts{left:1rem;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom))}
+    }
+    #editModal>div,#loginModal>div{max-height:92vh;overflow-y:auto}
   </style>
 </head>
 <body class="min-h-screen pb-16">
@@ -111,10 +140,18 @@
         </div>
       </div>
 
-      <div id="authSection">
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="themeSel" onchange="setTheme(this.value)" aria-label="Tema">
+          <option value="cyber">🎨 Cyber</option><option value="indigo">🎨 Indigo & Altın</option><option value="matrix">🎨 Matrix</option><option value="pink">🎨 Pembe & Yeşil</option><option value="light">☀️ Açık Tema</option>
+        </select>
+        <a id="storeBtn" href="#" aria-disabled="true" onclick="return !!STORE_URL" class="px-3 py-2 rounded font-esports text-[11px] font-bold tracking-wider uppercase bg-slate-900 text-amber-400 border border-amber-400/50">
+          🛒 MEGAMEKA STORE <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-400/20 text-[9px]">ÇOK YAKINDA</span>
+        </a>
+        <div id="authSection">
         <button onclick="openLoginModal()" class="px-4 py-2 rounded font-esports text-xs font-bold tracking-wider uppercase bg-slate-900 text-[#00f0ff] border border-[#00f0ff]/50 hover:bg-[#00f0ff]/10 transition">
           MENTOR LOGIN
         </button>
+      </div>
       </div>
     </div>
   </nav>
@@ -200,11 +237,8 @@
                     <option value="🔥 4 Hafta Kesintisiz Tam Katılım Serisi|10">🔥 4 Hafta Kesintisiz Seri (+10 Puan)</option>
                     <option value="🛡️ Atölye Düzeni ve İSG Örnekliği|5">🛡️ Atölye Düzeni ve İSG Örnekliği (+5 Puan)</option>
                   </optgroup>
-                    <optgroup label="⚠️ DİSİPLİN & İHLAL CEZALARI (- PUAN)">
+                  <optgroup label="⚠️ DİSİPLİN & İHLAL CEZALARI (- PUAN)">
                     <option value="🚫 İzinsiz Devamsızlık|-15">🚫 İzinsiz Devamsızlık (-15 Puan)</option>
-		    <option value="🚫 Mazeretli Devamsızlık|-5">🚫 Mazeretli Devamsızlık (-5 Puan)</option>
-					<option value="🎂 Zeynep'in Doğum Gününü Unutmak|-1">🎂 Zeynep'in Doğum Gününü Unutmak (-1 Puan)</option>
-					<option value="👋 Zeynep'e Çalışma Sonu Görüşürüz Dememek|-1"> 👋 Zeynep'e Çalışma Sonu Görüşürüz Dememek (-1 Puan)</option>
                     <option value="⏰ Geç Kalma (15+ dk)|-5">⏰ Geç Kalma - 15+ dk (-5 Puan)</option>
                     <option value="📉 Görev İhmali / Teslim Etmeme|-10">📉 Görev İhmali / Teslim Etmeme (-10 Puan)</option>
                     <option value="🤬 Küfür ve Argo Kullanımı|-15">🤬 Küfür ve Argo Kullanımı (-15 Puan)</option>
@@ -219,6 +253,17 @@
                 <input type="number" id="logPoints" value="15" required class="w-full bg-slate-900 border border-[#00f0ff]/50 rounded-lg px-3 py-2 font-esports text-sm font-bold text-[#00f0ff] focus:outline-none" />
               </div>
             </div>
+
+            <details class="bg-slate-900/60 border border-slate-800 rounded-lg p-3">
+              <summary class="cursor-pointer text-xs font-bold text-amber-400 uppercase">➕ Yeni Ödül / Ceza Kriteri Ekle</summary>
+              <div class="grid grid-cols-5 gap-2 mt-3">
+                <input id="newCritName" maxlength="60" placeholder="Kriter adı (örn: 🎯 Sunum Başarısı)" class="col-span-3 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" />
+                <input id="newCritPts" type="number" placeholder="+/- puan" class="col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" />
+                <button type="button" onclick="addCrit()" class="col-span-5 py-2 rounded-lg text-xs font-extrabold uppercase bg-amber-400/15 text-amber-400 border border-amber-400/50">Listeye Ekle</button>
+              </div>
+              <div id="customList" class="flex flex-wrap gap-1.5 mt-3"></div>
+              <p class="text-[11px] text-slate-500 mt-2">Eksi puan = ceza. Özel kriterler bu cihazın tarayıcısında saklanır.</p>
+            </details>
 
             <div>
               <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Açıklama / Not</label>
@@ -280,6 +325,26 @@
             </button>
           </form>
         </div>
+      </div>
+    
+      <div class="cyber-card rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3 class="font-esports text-sm font-bold text-white uppercase tracking-wider">📋 Yoklama & Toplu Puan</h3>
+          <input type="date" id="attDate" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" />
+        </div>
+        <div class="flex flex-wrap gap-2 mb-3">
+          <button type="button" onclick="markAll('p')" class="att-b" style="--c:#22c55e">Hepsi Geldi</button>
+          <button type="button" onclick="markAll('a')" class="att-b" style="--c:#ff003c">Hepsi Gelmedi</button>
+          <button type="button" onclick="markAll('')" class="att-b" style="--c:#94a3b8">Temizle</button>
+          <span id="attSummary" class="text-xs font-bold text-slate-400 self-center ml-auto"></span>
+        </div>
+        <div id="attList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-[420px] overflow-y-auto"></div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4 items-end">
+          <div><label class="block text-xs font-bold text-slate-400 uppercase mb-1">Gelene Puan</label><input id="attPresentPts" type="number" value="5" class="w-full bg-slate-900 border border-[#00f0ff]/50 rounded-lg px-3 py-2 font-esports text-sm text-[#00f0ff]" /></div>
+          <div><label class="block text-xs font-bold text-slate-400 uppercase mb-1">Gelmeyene Puan</label><input id="attAbsentPts" type="number" value="-15" class="w-full bg-slate-900 border border-[#ff003c]/50 rounded-lg px-3 py-2 font-esports text-sm text-[#ff003c]" /></div>
+          <button type="button" id="attSubmit" onclick="submitAttendance()" class="col-span-2 sm:col-span-1 py-2.5 rounded-lg font-esports text-xs font-extrabold uppercase btn-neon-blue">✅ Toplu Puanı İşle</button>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-2">İzinli işaretlenenlere puan işlenmez. Aynı gün için yoklama puanı ikinci kez işlenmez.</p>
       </div>
     </section>
 
@@ -374,7 +439,7 @@
         <div class="flex flex-wrap items-center gap-2">
           <input id="searchBox" oninput="fQ=this.value.toLowerCase();renderMembersTable()" placeholder="🔍 Oyuncu ara..." class="flex-1 min-w-[160px] bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#00f0ff]" />
           <div id="deptChips" class="flex flex-wrap gap-1.5"></div>
-          <button onclick="exportCSV()" class="chip">⬇ CSV</button>
+          <button onclick="exportPDF()" class="chip">⬇ PDF</button>
         </div>
         <div class="cyber-card rounded-2xl overflow-hidden">
           <div class="overflow-x-auto">
@@ -684,6 +749,7 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
     function renderMembersTable() {
       const tbody = document.getElementById('membersTableBody');
       renderPodium();
+      renderAttendance();
       const select = document.getElementById('logMemberSelect');
       
       countUp('statTotalMembers', membersList.length);
@@ -959,13 +1025,6 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
     }
     buildChips();
 
-    function exportCSV() {
-      const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-      const rows = [['Sıra','Ad Soyad','Ekip','Rol','Skor'], ...membersList.map((m, i) => [i + 1, m.full_name, m.department, m.role_type, m.score])];
-      const blob = new Blob(['\ufeff' + rows.map(r => r.map(q).join(';')).join('\n')], {type: 'text/csv;charset=utf-8'});
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'megameka-liderlik.csv'; a.click();
-      toast('CSV indirildi ✔', 'ok');
-    }
 
     // Scroll göstergesi, reveal, Esc
     addEventListener('scroll', () => { document.getElementById('sp').style.width = (scrollY / (document.documentElement.scrollHeight - innerHeight || 1) * 100) + '%'; }, {passive: true});
@@ -998,6 +1057,108 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
         requestAnimationFrame(f);
       })();
     })();
+
+    // ===== TEMA (çerez) =====
+    function setTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      document.cookie = 'mm_theme=' + t + '; max-age=31536000; path=/; SameSite=Lax';
+      try { localStorage.setItem('mm_theme', t); } catch (e) {}
+    }
+    (() => {
+      const m = document.cookie.match(/mm_theme=(\w+)/); let t = m ? m[1] : null;
+      if (!t) { try { t = localStorage.getItem('mm_theme'); } catch (e) {} }
+      if (t) { document.getElementById('themeSel').value = t; document.documentElement.setAttribute('data-theme', t); }
+    })();
+
+    // ===== STORE (şimdilik pasif; adresi yazınca aktifleşir) =====
+    const STORE_URL = '';
+    if (STORE_URL) { const b = document.getElementById('storeBtn'); b.href = STORE_URL; b.target = '_blank'; b.setAttribute('aria-disabled', 'false'); b.querySelector('span').remove(); }
+
+    // ===== ÖZEL ÖDÜL / CEZA =====
+    let customCrit = [];
+    try { customCrit = JSON.parse(localStorage.getItem('mm_crit') || '[]'); } catch (e) {}
+    function renderCustomCrit() {
+      const sel = document.getElementById('logCriterionSelect'); document.getElementById('customGroup')?.remove();
+      if (customCrit.length) {
+        const g = document.createElement('optgroup'); g.id = 'customGroup'; g.label = '⭐ ÖZEL KRİTERLER';
+        customCrit.forEach(c => { const o = document.createElement('option'); o.value = c.name + '|' + c.pts; o.textContent = `${c.name} (${c.pts > 0 ? '+' : ''}${c.pts} Puan)`; g.appendChild(o); });
+        sel.appendChild(g);
+      }
+      document.getElementById('customList').innerHTML = customCrit.map((c, i) => `<span class="chip">${esc(c.name)} ${c.pts > 0 ? '+' : ''}${c.pts} <b onclick="delCrit(${i})" style="color:#ff003c;margin-left:4px">×</b></span>`).join('');
+    }
+    function saveCrit() { try { localStorage.setItem('mm_crit', JSON.stringify(customCrit)); } catch (e) {} renderCustomCrit(); }
+    function addCrit() {
+      const name = document.getElementById('newCritName').value.trim().replace(/\|/g, '/'), pts = parseInt(document.getElementById('newCritPts').value, 10);
+      if (!name || !pts) return toast('Kriter adı ve sıfırdan farklı bir puan girin.');
+      customCrit.push({name, pts}); saveCrit();
+      document.getElementById('logCriterionSelect').value = name + '|' + pts; autoFillPoints();
+      document.getElementById('newCritName').value = ''; document.getElementById('newCritPts').value = '';
+      toast('Kriter eklendi ✔', 'ok');
+    }
+    function delCrit(i) { customCrit.splice(i, 1); saveCrit(); autoFillPoints(); }
+    renderCustomCrit();
+
+    // ===== YOKLAMA =====
+    let att = {};
+    document.getElementById('attDate').valueAsDate = new Date();
+    function renderAttendance() {
+      const el = document.getElementById('attList'); if (!el) return;
+      el.innerHTML = membersList.map(m => {
+        const v = att[m.id] || '', b = (k, l, c) => `<button type="button" onclick="setAtt('${m.id}','${k}')" class="att-b ${v === k ? 'on' : ''}" style="--c:${c}">${l}</button>`;
+        return `<div class="flex items-center justify-between gap-2 bg-slate-900/70 border border-slate-800 rounded-lg px-3 py-2"><div class="min-w-0"><div class="font-bold text-white truncate">${esc(m.full_name)}</div><div class="text-[10px] uppercase text-slate-500">${esc(m.department)}</div></div><div class="flex gap-1 shrink-0">${b('p','✔','#22c55e')}${b('l','İzinli','#f59e0b')}${b('a','✖','#ff003c')}</div></div>`;
+      }).join('');
+      const n = k => membersList.filter(m => att[m.id] === k).length;
+      document.getElementById('attSummary').textContent = `Geldi ${n('p')} • İzinli ${n('l')} • Gelmedi ${n('a')} • Boş ${membersList.length - n('p') - n('l') - n('a')}`;
+    }
+    function setAtt(id, k) { att[id] = att[id] === k ? '' : k; renderAttendance(); }
+    function markAll(k) { membersList.forEach(m => att[m.id] = k); renderAttendance(); }
+    async function submitAttendance() {
+      const date = document.getElementById('attDate').value, pp = parseInt(document.getElementById('attPresentPts').value, 10) || 0, ap = parseInt(document.getElementById('attAbsentPts').value, 10) || 0;
+      const rows = [];
+      membersList.forEach(m => {
+        if (att[m.id] === 'p' && pp) rows.push({member_id: m.id, work_date: date, criterion: '📋 Yoklama: Katıldı', points: pp, note: 'Yoklama'});
+        if (att[m.id] === 'a' && ap) rows.push({member_id: m.id, work_date: date, criterion: '📋 Yoklama: Gelmedi', points: ap, note: 'Yoklama'});
+      });
+      if (!rows.length) return toast('İşlenecek puan yok: işaretleme yapın ve puanları kontrol edin.');
+      const btn = document.getElementById('attSubmit'); btn.disabled = true;
+      const { data: ex } = await supabaseClient.from('score_logs').select('member_id').eq('work_date', date).like('criterion', '📋 Yoklama%');
+      const seen = new Set((ex || []).map(x => x.member_id)), fresh = rows.filter(r => !seen.has(r.member_id));
+      if (!fresh.length) { btn.disabled = false; return toast('Bu tarih için yoklama puanları zaten işlenmiş.'); }
+      if (!confirm(`${fresh.length} kişiye toplu puan işlenecek${rows.length > fresh.length ? ` (${rows.length - fresh.length} kişi zaten işlenmiş, atlanacak)` : ''}. Onaylıyor musunuz?`)) { btn.disabled = false; return; }
+      const { error } = await supabaseClient.from('score_logs').insert(fresh);
+      btn.disabled = false;
+      if (error) return toast('Hata: ' + error.message);
+      att = {}; toast(`Yoklama işlendi ✔ (${fresh.length} kişi)`, 'ok'); loadDashboard();
+    }
+
+    // ===== RENKLİ PDF =====
+    function exportPDF() {
+      if (!window.html2pdf) return toast('PDF kütüphanesi yüklenemedi, bağlantıyı kontrol edin.');
+      if (!membersList.length) return toast('Listelenecek oyuncu yok.');
+      const col = v => v >= 100 ? '#0e9f6e' : v >= 60 ? '#d97706' : '#e11d48';
+      const dc = {PR: '#8b5cf6', Mekanik: '#0ea5e9', 'Yazılım': '#10b981', Elektronik: '#f59e0b'}, tint = ['#fef3c7', '#e5e7eb', '#fde4cf'];
+      const avg = Math.round(membersList.reduce((a, m) => a + m.score, 0) / membersList.length), danger = membersList.filter(m => m.score < 60).length;
+      const max = Math.max(...membersList.map(m => m.score), 100);
+      const td = 'padding:8px 10px;font-size:13px;border-bottom:1px solid #e2e8f0;';
+      const rows = membersList.map((m, i) => `<tr style="background:${tint[i] || (i % 2 ? '#f8fafc' : '#fff')}">
+        <td style="${td}font-weight:800;text-align:center;width:44px">${['🥇','🥈','🥉'][i] || i + 1}</td>
+        <td style="${td}font-weight:700">${esc(m.full_name)}<div style="font-size:10px;color:#64748b;font-weight:600">${esc(m.role_type || '')}</div></td>
+        <td style="${td}"><span style="background:${dc[m.department] || '#64748b'};color:#fff;border-radius:10px;padding:2px 9px;font-size:11px;font-weight:700">${esc(m.department)}</span></td>
+        <td style="${td}width:150px"><div style="font-weight:800;color:${col(m.score)};font-size:15px;text-align:right">${m.score}</div><div style="height:5px;background:#e2e8f0;border-radius:3px"><div style="height:5px;width:${Math.max(3, m.score / max * 100)}%;background:${col(m.score)};border-radius:3px"></div></div></td></tr>`).join('');
+      const box = (l, v, c) => `<div style="flex:1;background:#f1f5f9;border-left:4px solid ${c};padding:8px 12px;border-radius:4px"><div style="font-size:10px;color:#64748b;font-weight:700;text-transform:uppercase">${l}</div><div style="font-size:18px;font-weight:800;color:${c}">${v}</div></div>`;
+      const wrap = document.createElement('div'); wrap.style.cssText = 'position:fixed;left:-10000px;top:0';
+      wrap.innerHTML = `<div style="width:720px;background:#fff;color:#0f172a;font-family:Rajdhani,Arial,sans-serif">
+        <div style="background:linear-gradient(90deg,#06080f,#0b3a5a 60%,#8a1538);padding:22px 24px;border-bottom:5px solid #00c8d6">
+          <div style="color:#fff;font-size:26px;font-weight:800;letter-spacing:1px">MEGA MEKA <span style="color:#00f0ff">#12531</span></div>
+          <div style="color:#cbd5e1;font-size:13px;font-weight:600">LİDERLİK TABLOSU • ${new Date().toLocaleDateString('tr-TR', {day: '2-digit', month: 'long', year: 'numeric'})}</div></div>
+        <div style="display:flex;gap:10px;padding:14px 0">${box('Oyuncu', membersList.length, '#0ea5e9')}${box('Ortalama', avg, '#0e9f6e')}${box('Lider', esc(membersList[0].full_name), '#d97706')}${box('Tehlike (<60)', danger, '#e11d48')}</div>
+        <table style="width:100%;border-collapse:collapse"><thead><tr style="background:#0b1220;color:#fff;font-size:11px;text-transform:uppercase;letter-spacing:1px"><th style="padding:9px">Sıra</th><th style="padding:9px;text-align:left">Oyuncu</th><th style="padding:9px;text-align:left">Ekip</th><th style="padding:9px;text-align:right">Skor</th></tr></thead><tbody>${rows}</tbody></table>
+        <div style="margin-top:12px;font-size:10px;color:#94a3b8;text-align:center">Mega Meka #12531 • Performans Sistemi • Komuta kadrosu sıralamaya dahil değildir</div></div>`;
+      document.body.appendChild(wrap);
+      html2pdf().set({margin: [8, 8, 10, 8], filename: 'megameka-liderlik-' + new Date().toISOString().slice(0, 10) + '.pdf', image: {type: 'jpeg', quality: .95},
+        html2canvas: {scale: 2, backgroundColor: '#ffffff'}, jsPDF: {unit: 'mm', format: 'a4', orientation: 'portrait'}, pagebreak: {mode: ['css', 'legacy'], avoid: 'tr'}})
+        .from(wrap.firstElementChild).save().then(() => { wrap.remove(); toast('PDF indirildi ✔', 'ok'); }).catch(e => { wrap.remove(); toast('PDF hatası: ' + e.message); });
+    }
 
     checkAuth();
   </script>
