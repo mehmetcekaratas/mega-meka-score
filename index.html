@@ -7,7 +7,8 @@
   <title>MEGA MEKA #12531</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -1168,33 +1169,47 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
       att = {}; toast(`Yoklama işlendi ✔ (${fresh.length} kişi)`, 'ok'); loadDashboard();
     }
 
-    // ===== RENKLİ PDF =====
-    function exportPDF() {
-      if (!window.html2pdf) return toast('PDF kütüphanesi yüklenemedi, bağlantıyı kontrol edin.');
+    // ===== RENKLİ PDF (sabit A4 sayfalar, tüm oyuncular) =====
+    async function exportPDF() {
+      const J = window.jspdf && window.jspdf.jsPDF;
+      if (!J || !window.html2canvas) return toast('PDF kütüphaneleri yüklenemedi, bağlantıyı kontrol edin.');
       if (!membersList.length) return toast('Listelenecek oyuncu yok.');
+      toast('PDF hazırlanıyor…', 'ok');
       const col = v => v >= 100 ? '#0e9f6e' : v >= 60 ? '#d97706' : '#e11d48';
       const dc = {PR: '#8b5cf6', Mekanik: '#0ea5e9', 'Yazılım': '#10b981', Elektronik: '#f59e0b'}, tint = ['#fef3c7', '#e5e7eb', '#fde4cf'];
-      const avg = Math.round(membersList.reduce((a, m) => a + m.score, 0) / membersList.length), danger = membersList.filter(m => m.score < 60).length;
-      const max = Math.max(...membersList.map(m => m.score), 100);
-      const td = 'padding:8px 10px;font-size:13px;border-bottom:1px solid #e2e8f0;';
-      const rows = membersList.map((m, i) => `<tr style="background:${tint[i] || (i % 2 ? '#f8fafc' : '#fff')}">
-        <td style="${td}font-weight:800;text-align:center;width:44px">${['🥇','🥈','🥉'][i] || i + 1}</td>
-        <td style="${td}font-weight:700">${esc(m.full_name)}<div style="font-size:10px;color:#64748b;font-weight:600">${esc(m.role_type || '')}</div></td>
-        <td style="${td}"><span style="background:${dc[m.department] || '#64748b'};color:#fff;border-radius:10px;padding:2px 9px;font-size:11px;font-weight:700">${esc(m.department)}</span></td>
-        <td style="${td}width:150px"><div style="font-weight:800;color:${col(m.score)};font-size:15px;text-align:right">${m.score}</div><div style="height:5px;background:#e2e8f0;border-radius:3px"><div style="height:5px;width:${Math.max(3, m.score / max * 100)}%;background:${col(m.score)};border-radius:3px"></div></div></td></tr>`).join('');
-      const box = (l, v, c) => `<div style="flex:1;background:#f1f5f9;border-left:4px solid ${c};padding:8px 12px;border-radius:4px"><div style="font-size:10px;color:#64748b;font-weight:700;text-transform:uppercase">${l}</div><div style="font-size:18px;font-weight:800;color:${c}">${v}</div></div>`;
-      const wrap = document.createElement('div'); wrap.style.cssText = 'position:fixed;left:-10000px;top:0';
-      wrap.innerHTML = `<div style="width:720px;background:#fff;color:#0f172a;font-family:Rajdhani,Arial,sans-serif">
-        <div style="background:linear-gradient(90deg,#06080f,#0b3a5a 60%,#8a1538);padding:22px 24px;border-bottom:5px solid #00c8d6">
+      const n = membersList.length, avg = Math.round(membersList.reduce((a, m) => a + m.score, 0) / n), danger = membersList.filter(m => m.score < 60).length;
+      const max = Math.max(...membersList.map(m => m.score), 100), RH = 46, FIRST = 16, NEXT = 21;
+      const chunks = [membersList.slice(0, FIRST)]; for (let i = FIRST; i < n; i += NEXT) chunks.push(membersList.slice(i, i + NEXT));
+      const rowHtml = (m, idx) => `<div style="display:flex;align-items:center;height:${RH}px;box-sizing:border-box;padding:0 10px;border-bottom:1px solid #e2e8f0;background:${tint[idx] || (idx % 2 ? '#f8fafc' : '#ffffff')}">
+        <div style="width:46px;text-align:center;font-weight:800;font-size:15px">${['🥇','🥈','🥉'][idx] || idx + 1}</div>
+        <div style="flex:1;min-width:0;overflow:hidden"><div style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(m.full_name)}</div><div style="font-size:10px;color:#64748b;font-weight:600">${esc(m.role_type || '')}</div></div>
+        <div style="width:110px"><span style="background:${dc[m.department] || '#64748b'};color:#fff;border-radius:10px;padding:2px 9px;font-size:11px;font-weight:700">${esc(m.department)}</span></div>
+        <div style="width:150px"><div style="font-weight:800;color:${col(m.score)};font-size:15px;text-align:right;line-height:1.1">${m.score}</div><div style="height:5px;background:#e2e8f0;border-radius:3px;margin-top:3px"><div style="height:5px;width:${Math.max(3, m.score / max * 100)}%;background:${col(m.score)};border-radius:3px"></div></div></div></div>`;
+      const thead = `<div style="display:flex;align-items:center;height:34px;box-sizing:border-box;padding:0 10px;background:#0b1220;color:#fff;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px"><div style="width:46px;text-align:center">Sıra</div><div style="flex:1">Oyuncu</div><div style="width:110px">Ekip</div><div style="width:150px;text-align:right">Skor</div></div>`;
+      const box = (l, v, c) => `<div style="flex:1;min-width:0;background:#f1f5f9;border-left:4px solid ${c};padding:8px 12px;border-radius:4px"><div style="font-size:10px;color:#64748b;font-weight:700;text-transform:uppercase">${l}</div><div style="font-size:17px;font-weight:800;color:${c};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${v}</div></div>`;
+      const head = `<div style="background:linear-gradient(90deg,#06080f,#0b3a5a 60%,#8a1538);padding:20px 24px;border-bottom:5px solid #00c8d6;border-radius:6px 6px 0 0">
           <div style="color:#fff;font-size:26px;font-weight:800;letter-spacing:1px">MEGA MEKA <span style="color:#00f0ff">#12531</span></div>
           <div style="color:#cbd5e1;font-size:13px;font-weight:600">LİDERLİK TABLOSU • ${new Date().toLocaleDateString('tr-TR', {day: '2-digit', month: 'long', year: 'numeric'})}</div></div>
-        <div style="display:flex;gap:10px;padding:14px 0">${box('Oyuncu', membersList.length, '#0ea5e9')}${box('Ortalama', avg, '#0e9f6e')}${box('Lider', esc(membersList[0].full_name), '#d97706')}${box('Tehlike (<60)', danger, '#e11d48')}</div>
-        <table style="width:100%;border-collapse:collapse"><thead><tr style="background:#0b1220;color:#fff;font-size:11px;text-transform:uppercase;letter-spacing:1px"><th style="padding:9px">Sıra</th><th style="padding:9px;text-align:left">Oyuncu</th><th style="padding:9px;text-align:left">Ekip</th><th style="padding:9px;text-align:right">Skor</th></tr></thead><tbody>${rows}</tbody></table>
-        <div style="margin-top:12px;font-size:10px;color:#94a3b8;text-align:center">Mega Meka #12531 • Performans Sistemi • Komuta kadrosu sıralamaya dahil değildir</div></div>`;
-      document.body.appendChild(wrap);
-      html2pdf().set({margin: [8, 8, 10, 8], filename: 'megameka-liderlik-' + new Date().toISOString().slice(0, 10) + '.pdf', image: {type: 'jpeg', quality: .95},
-        html2canvas: {scale: 2, backgroundColor: '#ffffff'}, jsPDF: {unit: 'mm', format: 'a4', orientation: 'portrait'}, pagebreak: {mode: ['css', 'legacy'], avoid: 'tr'}})
-        .from(wrap.firstElementChild).save().then(() => { wrap.remove(); toast('PDF indirildi ✔', 'ok'); }).catch(e => { wrap.remove(); toast('PDF hatası: ' + e.message); });
+        <div style="display:flex;gap:10px;padding:14px 0">${box('Oyuncu', n, '#0ea5e9')}${box('Ortalama', avg, '#0e9f6e')}${box('Lider', esc(membersList[0].full_name), '#d97706')}${box('Tehlike (<60)', danger, '#e11d48')}</div>`;
+      let offset = 0;
+      const pages = chunks.map((c, p) => { const html = `<div style="width:794px;height:1123px;box-sizing:border-box;padding:28px 32px;background:#fff;position:relative;overflow:hidden;color:#0f172a;font-family:Rajdhani,Arial,sans-serif">
+          ${p === 0 ? head : ''}${thead}${c.map((m, i) => rowHtml(m, offset + i)).join('')}
+          <div style="position:absolute;left:32px;right:32px;bottom:18px;display:flex;justify-content:space-between;font-size:10px;color:#94a3b8"><span>Mega Meka #12531 • Komuta kadrosu sıralamaya dahil değildir</span><span>Sayfa ${p + 1} / ${chunks.length}</span></div></div>`;
+        offset += c.length; return html; });
+      const wrap = document.createElement('div'); wrap.style.cssText = 'position:fixed;left:0;top:0;z-index:-1;pointer-events:none'; document.body.appendChild(wrap);
+      try {
+        await document.fonts.ready;
+        const pdf = new J({unit: 'mm', format: 'a4', compress: true});
+        for (let k = 0; k < pages.length; k++) {
+          wrap.innerHTML = pages[k];
+          const cv = await html2canvas(wrap.firstElementChild, {scale: 2, backgroundColor: '#ffffff', windowWidth: 794, windowHeight: 1123, scrollX: 0, scrollY: 0});
+          if (k) pdf.addPage();
+          pdf.addImage(cv.toDataURL('image/jpeg', .92), 'JPEG', 0, 0, 210, 297);
+        }
+        pdf.save('megameka-liderlik-' + new Date().toISOString().slice(0, 10) + '.pdf');
+        toast(`PDF indirildi ✔ (${n} oyuncu, ${pages.length} sayfa)`, 'ok');
+      } catch (e) { toast('PDF hatası: ' + e.message); }
+      finally { wrap.remove(); }
     }
 
     checkAuth();
