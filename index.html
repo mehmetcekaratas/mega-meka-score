@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <script>(function(){var m=document.cookie.match(/mm_theme=(\w+)/);if(m)document.documentElement.setAttribute("data-theme",m[1])})()</script>
-  <title>MEGA MEKA #12531</title>
+  <title>MEGA MEKA #12531 | ESPORTS ARENA & COMMAND HIERARCHY</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -74,7 +74,7 @@
     #membersTableBody tr{animation:rowIn .45s both}
     #logsContainer>div{animation:fadeUp .45s both;transition:transform .2s}
     #logsContainer>div:hover{transform:translateX(4px)}
-    #editModal.flex>div,#loginModal.flex>div{animation:popIn .3s cubic-bezier(.2,.9,.3,1.2)}
+    #editModal.flex>div,#loginModal.flex>div,#cartModal.flex>div,#reqModal.flex>div{animation:popIn .3s cubic-bezier(.2,.9,.3,1.2)}
     .sbar{height:3px;background:#1e293b;border-radius:2px;margin-top:4px;overflow:hidden}
     .sbar i{display:block;height:100%;background:linear-gradient(90deg,#ff003c,#00f0ff);animation:grow .9s ease both}
     .chip{padding:.4rem .75rem;border-radius:.5rem;font:700 11px Orbitron,sans-serif;text-transform:uppercase;background:#0f172a;border:1px solid #334155;color:#94a3b8;transition:.2s;cursor:pointer}
@@ -87,7 +87,7 @@
     /* TEMALAR: filtre sadece nav/main/modal içeriğine uygulanır (fixed katmanlar bozulmasın) */
     html[data-theme=indigo]{--f:hue-rotate(60deg)} html[data-theme=matrix]{--f:hue-rotate(-90deg)}
     html[data-theme=pink]{--f:hue-rotate(150deg)} html[data-theme=light]{--f:invert(1) hue-rotate(180deg);--bg-dark:#eef1f7}
-    html[data-theme] :is(nav,main,#bgFx,#editModal>div,#loginModal>div,.toast){filter:var(--f,none);transition:filter .4s}
+    html[data-theme] :is(nav,main,#bgFx,#editModal>div,#loginModal>div,#cartModal>div,#reqModal>div,.toast){filter:var(--f,none);transition:filter .4s}
     html[data-theme=light] body{background-image:none}
     .att-b{padding:.35rem .6rem;border-radius:.4rem;font-size:12px;font-weight:700;border:1px solid #334155;color:#94a3b8;background:#0f172a;transition:.15s}
     .att-b.on{background:color-mix(in srgb,var(--c) 22%,transparent);border-color:var(--c);color:var(--c)}
@@ -109,7 +109,7 @@
       .toast{font-size:.8rem}
       #toasts{left:1rem;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom))}
     }
-    #editModal>div,#loginModal>div{max-height:92vh;overflow-y:auto}
+    #editModal>div,#loginModal>div,#cartModal>div,#reqModal>div{max-height:92vh;overflow-y:auto}
   
     .act-b{padding:.35rem .6rem;border-radius:.4rem;font-weight:700;border:1px solid currentColor;background:rgba(255,255,255,.03);line-height:1}
     #mBar button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:.55rem 0;font-size:18px;color:#e2e8f0}
@@ -131,10 +131,15 @@
       #membersTableBody td:nth-child(3),thead th:nth-child(3){display:none}
       #membersTableBody td:last-child .act-b{min-width:40px;padding:.5rem}
       #logsContainer{max-height:none!important;overflow:visible!important}
-      #editModal,#loginModal{align-items:flex-end!important;padding:0!important}
-      #editModal>div,#loginModal>div{border-radius:1rem 1rem 0 0!important;max-width:100%!important;padding:1.1rem!important}
+      #editModal,#loginModal,#cartModal,#reqModal{align-items:flex-end!important;padding:0!important}
+      #editModal>div,#loginModal>div,#cartModal>div,#reqModal>div{border-radius:1rem 1rem 0 0!important;max-width:100%!important;padding:1.1rem!important}
       #attList>div{padding:.5rem!important}
     }
+  
+    .adm{display:none!important} body.admin-on .adm{display:block!important}
+    body.in-store #mBar{display:none!important}
+    .inp{width:100%;background:#0f172a;border:1px solid #334155;border-radius:.5rem;padding:.55rem .75rem;color:#fff;font-size:14px}
+    .inp:focus{outline:none;border-color:#00f0ff}
   </style>
 </head>
 <body class="min-h-screen pb-16">
@@ -176,9 +181,7 @@
         <select id="themeSel" onchange="setTheme(this.value)" aria-label="Tema">
           <option value="cyber">🎨 Cyber</option><option value="indigo">🎨 Indigo & Altın</option><option value="matrix">🎨 Matrix</option><option value="pink">🎨 Pembe & Yeşil</option><option value="light">☀️ Açık Tema</option>
         </select>
-        <a id="storeBtn" href="#" aria-disabled="true" onclick="return !!STORE_URL" class="px-3 py-2 rounded font-esports text-[11px] font-bold tracking-wider uppercase bg-slate-900 text-amber-400 border border-amber-400/50">
-          🛒 MEGAMEKA STORE <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-400/20 text-[9px]">ÇOK YAKINDA</span>
-        </a>
+        <button id="storeBtn" onclick="showView('store')" class="px-3 py-2 rounded font-esports text-[11px] font-bold tracking-wider uppercase bg-slate-900 text-amber-400 border border-amber-400/50 hover:bg-amber-400/10">🛒 MEGAMEKA STORE</button>
         <div id="authSection">
         <button onclick="openLoginModal()" class="px-4 py-2 rounded font-esports text-xs font-bold tracking-wider uppercase bg-slate-900 text-[#00f0ff] border border-[#00f0ff]/50 hover:bg-[#00f0ff]/10 transition">
           MENTOR LOGIN
@@ -188,7 +191,7 @@
     </div>
   </nav>
 
-  <main class="relative z-10 max-w-7xl mx-auto px-4 mt-7 space-y-9">
+  <main id="homeMain" class="relative z-10 max-w-7xl mx-auto px-4 mt-7 space-y-9">
 
     <!-- Üst Özet İstatistikler -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -531,6 +534,87 @@
 
     </div>
   </main>
+  <!-- ===== MEGAMEKA STORE ===== -->
+  <main id="storeMain" class="hidden relative z-10 max-w-7xl mx-auto px-4 mt-6 space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="font-esports text-xl sm:text-2xl font-extrabold text-white">🛒 MEGAMEKA <span class="text-amber-400">STORE</span></h2>
+        <p class="text-xs text-slate-400 mt-1">Online ödeme yok: siparişini ver, <b class="text-slate-200">ödemeyi okulda elden teslimde</b> yap.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="showView('home')" class="chip">← Performans</button>
+        <button onclick="openM('reqModal')" class="chip">💡 Ürün Talep Et</button>
+        <button onclick="openCart()" class="chip" style="border-color:#fbbf24;color:#fbbf24">🛒 Sepet <b id="cartBadge">0</b></button>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <input id="storeSearch" oninput="storeQ=this.value.toLowerCase();renderStore()" placeholder="🔍 Ürün ara..." class="inp flex-1 min-w-[160px]" />
+      <div class="flex gap-1.5"><input id="ordCode" maxlength="6" placeholder="Sipariş kodu" class="inp uppercase" style="width:130px" /><button onclick="lookupOrder()" class="chip">Sorgula</button></div>
+    </div>
+    <div id="catChips" class="flex flex-wrap gap-1.5"></div>
+    <div id="prodGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3"></div>
+
+    <!-- MENTÖR: ürün ekle/düzenle -->
+    <div class="adm"><details id="prodDetails" class="cyber-card rounded-2xl p-4">
+      <summary id="prodFormTitle" class="cursor-pointer font-esports text-sm font-bold text-amber-400 uppercase">➕ Yeni Ürün Ekle</summary>
+      <input type="hidden" id="pId" /><input type="hidden" id="pOldImg" />
+      <div class="grid sm:grid-cols-2 gap-3 mt-4">
+        <input id="pName" maxlength="80" placeholder="Ürün adı *" class="inp" />
+        <input id="pPrice" type="number" min="0" step="0.5" placeholder="Fiyat (₺) *" class="inp" />
+        <input id="pCat" list="catList" maxlength="40" placeholder="Kategori (örn: Giyim, Kırtasiye)" class="inp" /><datalist id="catList"></datalist>
+        <label class="inp flex items-center gap-2"><input type="checkbox" id="pStock" checked /> Stokta var</label>
+        <textarea id="pDesc" maxlength="400" rows="2" placeholder="Açıklama (isteğe bağlı)" class="inp sm:col-span-2"></textarea>
+        <div class="sm:col-span-2 flex items-center gap-3">
+          <img id="pPrev" class="hidden w-16 h-16 object-cover rounded-lg border border-slate-700" alt="" />
+          <input id="pImg" type="file" accept="image/*" onchange="prevImg(this)" class="text-xs text-slate-300 flex-1" />
+        </div>
+      </div>
+      <div class="flex gap-2 mt-4">
+        <button id="pSave" onclick="saveProduct()" class="flex-1 py-2.5 rounded-lg font-esports text-xs font-extrabold uppercase btn-neon-blue">Kaydet</button>
+        <button onclick="resetProdForm()" class="chip">Temizle</button>
+      </div>
+    </details></div>
+
+    <!-- MENTÖR: siparişler & talepler -->
+    <div class="adm grid lg:grid-cols-2 gap-4">
+      <div class="cyber-card rounded-2xl p-4"><h3 class="font-esports text-sm font-bold text-white uppercase mb-1">📦 Siparişler</h3><p id="ordSummary" class="text-xs text-slate-400 mb-3"></p><div id="ordList" class="space-y-2 max-h-[600px] overflow-y-auto"></div></div>
+      <div class="cyber-card rounded-2xl p-4"><h3 class="font-esports text-sm font-bold text-white uppercase mb-3">💡 Ürün Talepleri</h3><div id="reqList" class="space-y-2 max-h-[600px] overflow-y-auto"></div></div>
+    </div>
+  </main>
+
+  <!-- Sepet -->
+  <div id="cartModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4" onclick="if(event.target===this)closeM('cartModal')">
+    <div class="cyber-card rounded-2xl p-5 w-full max-w-lg">
+      <div class="flex justify-between items-center mb-3"><h3 class="font-esports text-sm font-bold text-white uppercase">🛒 Sepetim</h3><button onclick="closeM('cartModal')" class="text-slate-400 text-xl">✕</button></div>
+      <div id="cartItems" class="space-y-2"></div>
+      <div id="cartForm" class="mt-4 space-y-2">
+        <div class="grid grid-cols-2 gap-2"><input id="cName" maxlength="60" placeholder="Ad Soyad *" class="inp" /><input id="cClass" maxlength="40" placeholder="Sınıf / Şube *" class="inp" /></div>
+        <input id="cNote" maxlength="300" placeholder="Not (beden, renk vb.)" class="inp" />
+        <div class="flex items-center justify-between pt-2"><span class="text-slate-400 text-sm">Toplam (okulda ödenecek)</span><b id="cartTotal" class="font-esports text-lg text-amber-400"></b></div>
+        <button id="cSend" onclick="sendOrder()" class="w-full py-2.5 rounded-lg font-esports text-xs font-extrabold uppercase btn-neon-blue">Siparişi Gönder</button>
+      </div>
+      <div id="cartDone" class="hidden text-center py-4">
+        <div class="text-4xl mb-2">✅</div><div class="text-white font-bold">Siparişin alındı!</div>
+        <div class="my-3 font-esports text-3xl tracking-widest text-[#00f0ff]" id="doneCode"></div>
+        <p class="text-xs text-slate-400">Bu kodu not al. Ürünler hazır olunca okulda <b class="text-slate-200">elden teslim ve ödeme</b> yapılacak. Durumunu kodla sorgulayabilirsin.</p>
+        <button onclick="closeM('cartModal')" class="chip mt-4">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ürün talebi -->
+  <div id="reqModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4" onclick="if(event.target===this)closeM('reqModal')">
+    <div class="cyber-card rounded-2xl p-5 w-full max-w-md space-y-2">
+      <div class="flex justify-between items-center"><h3 class="font-esports text-sm font-bold text-white uppercase">💡 Ürün Talep Et</h3><button onclick="closeM('reqModal')" class="text-slate-400 text-xl">✕</button></div>
+      <p class="text-xs text-slate-400">Mağazada görmek istediğin ürünü yaz, mentörler değerlendirsin.</p>
+      <input id="rName" maxlength="80" placeholder="İstediğin ürün *" class="inp" />
+      <textarea id="rDetails" maxlength="400" rows="3" placeholder="Detay (marka, renk, tahmini fiyat...)" class="inp"></textarea>
+      <div class="grid grid-cols-2 gap-2"><input id="rBuyer" maxlength="60" placeholder="Ad Soyad" class="inp" /><input id="rClass" maxlength="40" placeholder="Sınıf / Şube" class="inp" /></div>
+      <button onclick="sendReq()" class="w-full py-2.5 rounded-lg font-esports text-xs font-extrabold uppercase btn-neon-blue">Talebi Gönder</button>
+    </div>
+  </div>
+
 
   <!-- Üye Düzenleme Modalı (Rol / Ekip / İsim Güncelleme) -->
   <div id="editModal" class="fixed inset-0 bg-black/80 backdrop-blur-md hidden items-center justify-center z-50 p-4">
@@ -1108,9 +1192,6 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
       if (t) { document.getElementById('themeSel').value = t; document.documentElement.setAttribute('data-theme', t); }
     })();
 
-    // ===== STORE (şimdilik pasif; adresi yazınca aktifleşir) =====
-    const STORE_URL = '';
-    if (STORE_URL) { const b = document.getElementById('storeBtn'); b.href = STORE_URL; b.target = '_blank'; b.setAttribute('aria-disabled', 'false'); b.querySelector('span').remove(); }
 
     // ===== ÖZEL ÖDÜL / CEZA =====
     let customCrit = [];
@@ -1211,6 +1292,144 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
       } catch (e) { toast('PDF hatası: ' + e.message); }
       finally { wrap.remove(); }
     }
+
+    // ===== MEGAMEKA STORE =====
+    let products = [], cart = {}, storeCat = 'Tümü', storeQ = '', cats = ['Tümü'];
+    try { cart = JSON.parse(localStorage.getItem('mm_cart') || '{}'); } catch (e) {}
+    const money = v => '₺' + Number(v).toLocaleString('tr-TR', {maximumFractionDigits: 2});
+    const $ = id => document.getElementById(id);
+    const openM = id => { $(id).classList.remove('hidden'); $(id).classList.add('flex'); };
+    const closeM = id => { $(id).classList.add('hidden'); $(id).classList.remove('flex'); };
+    const isAdmin = () => document.body.classList.contains('admin-on');
+
+    function showView(v) {
+      const st = v === 'store';
+      $('homeMain').classList.toggle('hidden', st); $('storeMain').classList.toggle('hidden', !st);
+      document.body.classList.toggle('in-store', st);
+      history.replaceState(null, '', st ? '#store' : location.pathname + location.search);
+      scrollTo({top: 0}); if (st) loadStore();
+    }
+    async function loadStore() {
+      const { data, error } = await supabaseClient.from('store_products').select('*').order('created_at', {ascending: false});
+      if (error) { $('prodGrid').innerHTML = `<p class="col-span-full text-center text-slate-400 py-10">Mağaza henüz hazır değil.<br><small>${esc(error.message)}</small></p>`; return; }
+      products = data || []; renderStore(); if (isAdmin()) loadAdminStore();
+    }
+    function renderStore() {
+      cats = ['Tümü', ...new Set(products.map(p => p.category))];
+      if (!cats.includes(storeCat)) storeCat = 'Tümü';
+      $('catChips').innerHTML = cats.map((c, i) => `<button class="chip ${storeCat === c ? 'on' : ''}" onclick="storeCat=cats[${i}];renderStore()">${esc(c)}</button>`).join('');
+      $('catList').innerHTML = cats.slice(1).map(c => `<option value="${esc(c)}">`).join('');
+      const list = products.filter(p => (storeCat === 'Tümü' || p.category === storeCat) && (p.name + ' ' + (p.description || '')).toLowerCase().includes(storeQ));
+      $('prodGrid').innerHTML = list.length ? list.map((p, i) => `<div class="cyber-card rounded-xl overflow-hidden flex flex-col" style="animation:fadeUp .4s ${Math.min(i, 10) * 40}ms both">
+        <div class="aspect-square bg-slate-900 flex items-center justify-center overflow-hidden relative">${p.image_url ? `<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy" class="w-full h-full object-cover">` : '<span class="text-5xl opacity-40">🛍️</span>'}${p.in_stock ? '' : '<div class="absolute inset-0 bg-black/70 flex items-center justify-center font-esports text-xs text-[#ff003c]">TÜKENDİ</div>'}</div>
+        <div class="p-3 flex flex-col gap-1 flex-1"><span class="text-[10px] uppercase font-bold text-[#00f0ff]">${esc(p.category)}</span><div class="font-bold text-white leading-tight">${esc(p.name)}</div><div class="text-xs text-slate-400 flex-1">${esc(p.description || '')}</div>
+          <div class="flex items-center justify-between gap-2 mt-2"><span class="font-esports font-extrabold text-amber-400">${money(p.price)}</span><button onclick="addCart('${p.id}')" ${p.in_stock ? '' : 'disabled'} class="act-b text-[#00f0ff]" style="${p.in_stock ? '' : 'opacity:.4'}">＋ Sepete</button></div>
+          <div class="adm"><div class="flex gap-2 mt-2 pt-2 border-t border-slate-800"><button onclick="editProduct('${p.id}')" class="act-b text-xs text-[#00f0ff]">✎</button><button onclick="toggleStock('${p.id}')" class="act-b text-xs text-amber-400">${p.in_stock ? 'Tükendi yap' : 'Stoğa al'}</button><button onclick="delProduct('${p.id}')" class="act-b text-xs text-[#ff003c] ml-auto">✕</button></div></div>
+        </div></div>`).join('') : '<p class="col-span-full text-center text-slate-500 py-10">Ürün bulunamadı.</p>';
+      updateCartBadge();
+    }
+
+    // Sepet
+    function saveCart() { try { localStorage.setItem('mm_cart', JSON.stringify(cart)); } catch (e) {} updateCartBadge(); }
+    const cartItems = () => Object.entries(cart).map(([id, q]) => ({p: products.find(x => x.id === id), q})).filter(x => x.p && x.p.in_stock);
+    function updateCartBadge() { $('cartBadge').textContent = cartItems().reduce((a, x) => a + x.q, 0); }
+    function addCart(id) { cart[id] = Math.min(20, (cart[id] || 0) + 1); saveCart(); toast('Sepete eklendi ✔', 'ok'); }
+    function chgQty(id, d) { cart[id] = Math.min(20, (cart[id] || 0) + d); if (cart[id] <= 0) delete cart[id]; saveCart(); renderCart(); }
+    function openCart() { $('cartDone').classList.add('hidden'); renderCart(); openM('cartModal'); }
+    function renderCart() {
+      const it = cartItems(); $('cartForm').classList.toggle('hidden', !it.length);
+      $('cartItems').innerHTML = it.length ? it.map(({p, q}) => `<div class="flex items-center gap-2 bg-slate-900/70 border border-slate-800 rounded-lg p-2">
+        ${p.image_url ? `<img src="${esc(p.image_url)}" class="w-12 h-12 object-cover rounded" alt="">` : '<span class="text-2xl w-12 text-center">🛍️</span>'}
+        <div class="flex-1 min-w-0"><div class="font-bold text-white text-sm truncate">${esc(p.name)}</div><div class="text-xs text-amber-400">${money(p.price)}</div></div>
+        <div class="flex items-center gap-1"><button class="att-b" style="--c:#94a3b8" onclick="chgQty('${p.id}',-1)">−</button><b class="w-6 text-center text-white">${q}</b><button class="att-b" style="--c:#94a3b8" onclick="chgQty('${p.id}',1)">+</button></div></div>`).join('') : '<p class="text-center text-slate-500 py-6">Sepetin boş.</p>';
+      $('cartTotal').textContent = money(it.reduce((a, x) => a + x.p.price * x.q, 0));
+    }
+    const genCode = () => Array.from({length: 6}, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random() * 31 | 0]).join('');
+    async function sendOrder() {
+      const it = cartItems(), name = $('cName').value.trim(), cls = $('cClass').value.trim();
+      if (!it.length) return toast('Sepet boş.');
+      if (name.length < 2 || !cls) return toast('Ad soyad ve sınıf/şube zorunlu.');
+      const btn = $('cSend'); btn.disabled = true; let code, error;
+      for (let t = 0; t < 3; t++) {
+        code = genCode();
+        ({ error } = await supabaseClient.from('store_orders').insert({code, buyer_name: name, class_info: cls, note: $('cNote').value.trim() || null, items: it.map(x => ({id: x.p.id, qty: x.q})), total: 0}));
+        if (!error || error.code !== '23505') break;
+      }
+      btn.disabled = false;
+      if (error) return toast('Sipariş gönderilemedi: ' + error.message);
+      cart = {}; saveCart(); $('cartItems').innerHTML = ''; $('cartForm').classList.add('hidden');
+      $('doneCode').textContent = code; $('cartDone').classList.remove('hidden');
+    }
+    async function lookupOrder() {
+      const code = $('ordCode').value.trim().toUpperCase(); if (code.length !== 6) return toast('6 haneli sipariş kodunu girin.');
+      const { data, error } = await supabaseClient.rpc('store_order_status', {p_code: code});
+      if (error) return toast('Sorgulanamadı: ' + error.message);
+      if (!data || !data.length) return toast('Bu kodla sipariş bulunamadı.');
+      toast(`Sipariş ${code}: ${data[0].status} • ${money(data[0].total)}`, 'ok');
+    }
+    async function sendReq() {
+      const name = $('rName').value.trim(); if (name.length < 2) return toast('İstediğin ürünü yaz.');
+      const { error } = await supabaseClient.from('store_requests').insert({product_name: name, details: $('rDetails').value.trim() || null, buyer_name: $('rBuyer').value.trim() || null, class_info: $('rClass').value.trim() || null});
+      if (error) return toast('Talep gönderilemedi: ' + error.message);
+      ['rName','rDetails','rBuyer','rClass'].forEach(i => $(i).value = ''); closeM('reqModal'); toast('Talebin mentörlere iletildi ✔', 'ok');
+    }
+
+    // Mentör: ürün yönetimi
+    function prevImg(inp) { const f = inp.files[0], im = $('pPrev'); if (f) { im.src = URL.createObjectURL(f); im.classList.remove('hidden'); } }
+    function resetProdForm() { ['pId','pOldImg','pName','pPrice','pCat','pDesc','pImg'].forEach(i => $(i).value = ''); $('pStock').checked = true; $('pPrev').classList.add('hidden'); $('prodFormTitle').textContent = '➕ Yeni Ürün Ekle'; }
+    function editProduct(id) {
+      const p = products.find(x => x.id === id); if (!p) return;
+      $('pId').value = p.id; $('pOldImg').value = p.image_url || ''; $('pName').value = p.name; $('pPrice').value = p.price; $('pCat').value = p.category; $('pDesc').value = p.description || ''; $('pStock').checked = p.in_stock; $('pImg').value = '';
+      $('pPrev').classList.toggle('hidden', !p.image_url); if (p.image_url) $('pPrev').src = p.image_url;
+      $('prodFormTitle').textContent = '✎ Ürünü Düzenle'; $('prodDetails').open = true; $('prodDetails').scrollIntoView({behavior: 'smooth', block: 'center'});
+    }
+    function shrink(file) { return new Promise((res, rej) => { const img = new Image(); img.onload = () => { const r = Math.min(1, 900 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = img.width * r | 0; c.height = img.height * r | 0; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); c.toBlob(b => b ? res(b) : rej(new Error('Görsel işlenemedi')), 'image/jpeg', .85); }; img.onerror = () => rej(new Error('Geçersiz görsel')); img.src = URL.createObjectURL(file); }); }
+    async function saveProduct() {
+      const name = $('pName').value.trim(), price = parseFloat($('pPrice').value);
+      if (!name || isNaN(price) || price < 0) return toast('Ürün adı ve geçerli bir fiyat girin.');
+      const btn = $('pSave'); btn.disabled = true; let image_url = $('pOldImg').value || null; const file = $('pImg').files[0];
+      if (file) {
+        try {
+          const blob = await shrink(file), path = Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.jpg';
+          const { error: ue } = await supabaseClient.storage.from('store-images').upload(path, blob, {contentType: 'image/jpeg'}); if (ue) throw ue;
+          image_url = supabaseClient.storage.from('store-images').getPublicUrl(path).data.publicUrl;
+        } catch (err) { btn.disabled = false; return toast('Görsel yüklenemedi: ' + err.message); }
+      }
+      const row = {name, price, category: $('pCat').value.trim() || 'Genel', description: $('pDesc').value.trim() || null, image_url, in_stock: $('pStock').checked}, id = $('pId').value;
+      const { error } = id ? await supabaseClient.from('store_products').update(row).eq('id', id) : await supabaseClient.from('store_products').insert(row);
+      btn.disabled = false; if (error) return toast('Kaydedilemedi: ' + error.message);
+      toast(id ? 'Ürün güncellendi ✔' : 'Ürün eklendi ✔', 'ok'); resetProdForm(); loadStore();
+    }
+    async function toggleStock(id) { const p = products.find(x => x.id === id); const { error } = await supabaseClient.from('store_products').update({in_stock: !p.in_stock}).eq('id', id); if (error) return toast(error.message); loadStore(); }
+    async function delProduct(id) { if (!confirm('Bu ürün silinsin mi?')) return; const { error } = await supabaseClient.from('store_products').delete().eq('id', id); if (error) return toast(error.message); toast('Ürün silindi', 'ok'); loadStore(); }
+
+    // Mentör: sipariş & talepler
+    const fmtD = d => new Date(d).toLocaleString('tr-TR', {dateStyle: 'short', timeStyle: 'short'});
+    const statSel = (opts, cur, fn, id) => `<select class="inp" style="width:auto;padding:.3rem .5rem;font-size:12px" onchange="${fn}('${id}',this.value)">${opts.map(o => `<option ${o === cur ? 'selected' : ''}>${o}</option>`).join('')}</select>`;
+    async function loadAdminStore() {
+      const [o, r] = await Promise.all([supabaseClient.from('store_orders').select('*').order('created_at', {ascending: false}).limit(100), supabaseClient.from('store_requests').select('*').order('created_at', {ascending: false}).limit(100)]);
+      if (o.error || r.error) return toast('Yönetim verileri alınamadı: ' + (o.error || r.error).message);
+      const ord = o.data || [], pend = ord.filter(x => x.status === 'Bekliyor' || x.status === 'Hazır');
+      $('ordSummary').textContent = `${pend.length} açık sipariş • tahsil edilecek: ${money(pend.reduce((a, x) => a + Number(x.total), 0))}`;
+      $('ordList').innerHTML = ord.length ? ord.map(x => `<div class="bg-slate-900/70 border border-slate-800 rounded-lg p-3 space-y-1">
+        <div class="flex flex-wrap items-center justify-between gap-2"><div><b class="font-esports text-[#00f0ff]">#${esc(x.code)}</b> <span class="text-white font-bold">${esc(x.buyer_name)}</span> <span class="text-xs text-slate-400">${esc(x.class_info)}</span></div><b class="font-esports text-amber-400">${money(x.total)}</b></div>
+        <div class="text-xs text-slate-300">${(x.items || []).map(i => `${i.qty}× ${esc(i.name)}`).join(' • ')}</div>${x.note ? `<div class="text-xs text-slate-400 italic">“${esc(x.note)}”</div>` : ''}
+        <div class="flex items-center justify-between gap-2">${statSel(['Bekliyor','Hazır','Teslim Edildi','İptal'], x.status, 'setOrderStatus', x.id)}<small class="text-slate-500">${fmtD(x.created_at)}</small><button onclick="delRow('store_orders','${x.id}')" class="act-b text-xs text-[#ff003c]">✕</button></div></div>`).join('') : '<p class="text-slate-500 text-sm">Henüz sipariş yok.</p>';
+      const rq = r.data || [];
+      $('reqList').innerHTML = rq.length ? rq.map(x => `<div class="bg-slate-900/70 border border-slate-800 rounded-lg p-3 space-y-1">
+        <div class="font-bold text-white">${esc(x.product_name)}</div>${x.details ? `<div class="text-xs text-slate-300">${esc(x.details)}</div>` : ''}
+        <div class="text-xs text-slate-500">${esc(x.buyer_name || 'İsimsiz')} ${esc(x.class_info || '')} • ${fmtD(x.created_at)}</div>
+        <div class="flex items-center justify-between gap-2">${statSel(['Yeni','İncelendi','Eklendi','Reddedildi'], x.status, 'setReqStatus', x.id)}<div class="flex gap-2"><button onclick="reqToProduct('${x.id}')" class="act-b text-xs text-[#00f0ff]">➕ Ürün Yap</button><button onclick="delRow('store_requests','${x.id}')" class="act-b text-xs text-[#ff003c]">✕</button></div></div></div>`).join('') : '<p class="text-slate-500 text-sm">Henüz talep yok.</p>';
+      window._reqs = rq;
+    }
+    async function setOrderStatus(id, st) { const { error } = await supabaseClient.from('store_orders').update({status: st}).eq('id', id); error ? toast(error.message) : toast('Durum güncellendi ✔', 'ok'); loadAdminStore(); }
+    async function setReqStatus(id, st) { const { error } = await supabaseClient.from('store_requests').update({status: st}).eq('id', id); error ? toast(error.message) : toast('Güncellendi ✔', 'ok'); }
+    async function delRow(tbl, id) { if (!confirm('Kayıt silinsin mi?')) return; const { error } = await supabaseClient.from(tbl).delete().eq('id', id); if (error) return toast(error.message); loadAdminStore(); }
+    function reqToProduct(id) { const r = (window._reqs || []).find(x => x.id === id); if (!r) return; resetProdForm(); $('pName').value = r.product_name; $('pDesc').value = r.details || ''; $('prodDetails').open = true; $('prodDetails').scrollIntoView({behavior: 'smooth', block: 'center'}); }
+
+    supabaseClient.auth.onAuthStateChange(() => { if (!$('storeMain').classList.contains('hidden')) setTimeout(loadStore, 400); });
+    addEventListener('keydown', e => { if (e.key === 'Escape') { closeM('cartModal'); closeM('reqModal'); } });
+    if (location.hash === '#store') showView('store');
 
     checkAuth();
   </script>
