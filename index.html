@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <script>(function(){var m=document.cookie.match(/mm_theme=(\w+)/);if(m)document.documentElement.setAttribute("data-theme",m[1])})()</script>
-  <title>MEGA MEKA #12531</title>
+  <title>MEGA MEKA #12531 | Gaziantep'in İlk Resmi FRC Takımı</title>
+  <meta name="description" content="Mega Meka #12531: Gaziantep'in ilk resmi FIRST Robotics Competition takımı. Takımımızı, sponsorlarımızı, canlı skor platformunu ve MegaMeka Store'u keşfedin." />
+  <meta property="og:title" content="Mega Meka #12531 | Gaziantep'in İlk Resmi FRC Takımı" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -137,9 +139,31 @@
     }
   
     .adm{display:none!important} body.admin-on .adm{display:block!important}
-    body.in-store #mBar{display:none!important}
+    body:not(.v-score) #mBar{display:none!important}
     .inp{width:100%;background:#0f172a;border:1px solid #334155;border-radius:.5rem;padding:.55rem .75rem;color:#fff;font-size:14px}
     .inp:focus{outline:none;border-color:#00f0ff}
+  
+    @keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .float-y{animation:floatY 5s ease-in-out infinite} .ring-spin{animation:spin 16s linear infinite}
+    .sec-t{font-family:Orbitron,sans-serif;font-weight:900;font-size:1.6rem;color:#fff;text-transform:uppercase;letter-spacing:.04em}
+    @media(min-width:640px){.sec-t{font-size:2rem}}
+    .cd-b{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:.6rem;padding:.6rem .2rem}
+    .cd-b b{display:block;font-family:Orbitron,sans-serif;font-size:1.6rem;color:#fff}
+    .cd-b small{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#94a3b8}
+    .lcard{position:relative;padding:1.5rem;border-radius:1rem;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--c) 14%,#0b101c),#0b101c);transition:.3s}
+    .lcard:hover{transform:translateY(-4px);box-shadow:0 0 30px color-mix(in srgb,var(--c) 35%,transparent)}
+    .lgo{display:inline-block;margin-top:.8rem;font:700 12px Orbitron,sans-serif;text-transform:uppercase;color:var(--c)}
+    .ucard{padding:1.25rem;border-radius:1rem;background:#0b101c;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);transition:.3s}
+    .ucard:hover{transform:translateY(-5px);box-shadow:0 0 26px color-mix(in srgb,var(--c) 30%,transparent)}
+    .spc{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.4rem;min-height:140px;padding:1rem;border-radius:1rem;background:#0b101c;border:1px solid rgba(255,255,255,.12);transition:.3s}
+    .spc:hover{border-color:#03c4fb;transform:translateY(-4px)}
+    .spc .mono{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 20px Orbitron,sans-serif;color:#fff;background:linear-gradient(135deg,#ec1824,#03c4fb)}
+    .ct{display:block;padding:1rem;border-radius:.8rem;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:#e2e8f0;word-break:break-word;transition:.2s}
+    .ct:hover{border-color:#03c4fb}.ct span{display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:#03c4fb;margin-bottom:.25rem}
+    .step{padding:1.1rem;border-radius:1rem;background:#0b101c;border:1px solid rgba(255,255,255,.12);position:relative}
+    .step.done{border-color:#22c55e}.step.next{border-color:#03c4fb;box-shadow:0 0 22px rgba(3,196,251,.2)}
+    @media (max-width:639px){#scoreBtn{flex:1;text-align:center;font-size:10px;padding:.5rem}.cd-b b{font-size:1.25rem}}
   </style>
 </head>
 <body class="min-h-screen pb-16">
@@ -156,12 +180,8 @@
   <!-- Üst E-Spor HUD Barı -->
   <nav class="border-b border-cyan-500/30 bg-[#06080f]/95 sticky top-0 z-40 backdrop-blur-md">
     <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3.5">
-        <div class="w-11 h-11 rounded bg-gradient-to-br from-[#00f0ff] via-blue-600 to-[#ff003c] p-[2px] shadow-[0_0_15px_rgba(0,240,255,0.4)]">
-          <div class="w-full h-full bg-[#06080f] flex items-center justify-center font-esports font-black text-white text-base tracking-wider">
-            MM
-          </div>
-        </div>
+      <div class="flex items-center gap-3.5 cursor-pointer" onclick="showView('landing')" title="Ana sayfa">
+        <img class="logo-img h-11 w-auto object-contain" alt="Mega Meka logosu" />
         <div>
           <div class="flex items-center gap-2">
             <h1 class="font-esports font-extrabold text-lg sm:text-xl text-white tracking-wider">
@@ -181,6 +201,7 @@
         <select id="themeSel" onchange="setTheme(this.value)" aria-label="Tema">
           <option value="cyber">🎨 Cyber</option><option value="indigo">🎨 Indigo & Altın</option><option value="matrix">🎨 Matrix</option><option value="pink">🎨 Pembe & Yeşil</option><option value="light">☀️ Açık Tema</option>
         </select>
+        <button id="scoreBtn" onclick="showView('score')" class="px-3 py-2 rounded font-esports text-[11px] font-bold tracking-wider uppercase bg-slate-900 text-[#03c4fb] border border-[#03c4fb]/50 hover:bg-[#03c4fb]/10">🏆 SKOR</button>
         <button id="storeBtn" onclick="showView('store')" class="px-3 py-2 rounded font-esports text-[11px] font-bold tracking-wider uppercase bg-slate-900 text-amber-400 border border-amber-400/50 hover:bg-amber-400/10">🛒 MEGAMEKA STORE</button>
         <div id="authSection">
         <button onclick="openLoginModal()" class="px-4 py-2 rounded font-esports text-xs font-bold tracking-wider uppercase bg-slate-900 text-[#00f0ff] border border-[#00f0ff]/50 hover:bg-[#00f0ff]/10 transition">
@@ -191,7 +212,120 @@
     </div>
   </nav>
 
-  <main id="homeMain" class="relative z-10 max-w-7xl mx-auto px-4 mt-7 space-y-9">
+  
+  <!-- ===== LANDING PAGE ===== -->
+  <main id="landingMain" class="relative z-10">
+    <!-- HERO -->
+    <section class="relative overflow-hidden">
+      <div class="absolute -left-32 top-0 w-96 h-96 rounded-full bg-[#ec1824]/25 blur-3xl"></div>
+      <div class="absolute -right-32 bottom-0 w-96 h-96 rounded-full bg-[#03c4fb]/25 blur-3xl"></div>
+      <div class="relative max-w-7xl mx-auto px-4 pt-10 pb-14 sm:pt-16 grid lg:grid-cols-2 gap-10 items-center">
+        <div class="order-2 lg:order-1 text-center lg:text-left">
+          <span class="inline-block px-3 py-1 rounded-full text-[11px] font-esports font-bold tracking-widest uppercase bg-[#ec1824]/15 text-[#ff6b75] border border-[#ec1824]/50">🇹🇷 Gaziantep'in İlk Resmi FRC Takımı</span>
+          <h2 class="font-esports font-black text-5xl sm:text-6xl lg:text-7xl leading-none mt-4 bg-gradient-to-r from-[#ec1824] via-[#ff5a6a] to-[#03c4fb] bg-clip-text text-transparent">MEGA MEKA</h2>
+          <div class="font-esports text-2xl sm:text-3xl font-extrabold text-white tracking-[0.3em] mt-2">#12531</div>
+          <p class="text-slate-300 text-base sm:text-lg mt-5 max-w-xl mx-auto lg:mx-0">Mekanik, elektronik ve yazılımı bir araya getiren <b class="text-white">22 lise öğrencisi</b>, dünyanın en prestijli lise robotik turnuvası <b class="text-white">FIRST Robotics Competition</b>'da Gaziantep'i temsil ediyor.</p>
+          <div class="mt-6 mx-auto lg:mx-0 max-w-md">
+            <div class="text-[11px] font-esports uppercase tracking-widest text-slate-400 mb-2" id="cdLabel">Kickoff'a kalan süre • 9 Ocak 2027</div>
+            <div id="cd" class="grid grid-cols-4 gap-2 text-center">
+              <div class="cd-b"><b id="cdD">0</b><small>Gün</small></div><div class="cd-b"><b id="cdH">0</b><small>Saat</small></div><div class="cd-b"><b id="cdM">0</b><small>Dk</small></div><div class="cd-b"><b id="cdS">0</b><small>Sn</small></div>
+            </div>
+          </div>
+          <div class="mt-7 flex flex-wrap justify-center lg:justify-start gap-3">
+            <button onclick="showView('score')" class="px-5 py-3 rounded-lg font-esports text-xs font-extrabold uppercase tracking-wider text-white bg-gradient-to-r from-[#03c4fb] to-[#0a7fd1] hover:scale-105 transition shadow-[0_0_24px_rgba(3,196,251,.4)]">🏆 Skor Tablosu</button>
+            <button onclick="showView('store')" class="px-5 py-3 rounded-lg font-esports text-xs font-extrabold uppercase tracking-wider text-white bg-gradient-to-r from-[#ec1824] to-[#b5121f] hover:scale-105 transition shadow-[0_0_24px_rgba(236,24,36,.4)]">🛒 MegaMeka Store</button>
+            <button onclick="goTo('sponsorlar')" class="px-5 py-3 rounded-lg font-esports text-xs font-extrabold uppercase tracking-wider text-white border border-white/30 hover:bg-white/10 transition">🤝 Sponsor Ol</button>
+          </div>
+        </div>
+        <div class="order-1 lg:order-2 flex justify-center relative">
+          <div class="absolute inset-0 m-auto w-64 h-64 sm:w-80 sm:h-80 rounded-full opacity-40 blur-3xl ring-spin" style="background:conic-gradient(#ec1824,#03c4fb,#ec1824)"></div>
+          <img class="logo-img relative w-60 sm:w-80 lg:w-[26rem] float-y drop-shadow-[0_0_30px_rgba(3,196,251,.35)]" alt="Mega Meka logosu" />
+        </div>
+      </div>
+    </section>
+
+    <!-- İSTATİSTİK -->
+    <section class="border-y border-white/10 bg-white/[0.03]">
+      <div class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+        <div><div class="font-esports text-3xl font-black text-[#03c4fb]" id="lsStu">0</div><div class="text-xs uppercase tracking-widest text-slate-400">Lise Öğrencisi</div></div>
+        <div><div class="font-esports text-3xl font-black text-[#ec1824]" id="lsMen">0</div><div class="text-xs uppercase tracking-widest text-slate-400">Mentör</div></div>
+        <div><div class="font-esports text-3xl font-black text-[#03c4fb]" id="lsUnit">0</div><div class="text-xs uppercase tracking-widest text-slate-400">Çalışma Birimi</div></div>
+        <div><div class="font-esports text-3xl font-black text-[#ec1824]">2027</div><div class="text-xs uppercase tracking-widest text-slate-400">Rookie Sezonu</div></div>
+      </div>
+    </section>
+
+    <div class="max-w-7xl mx-auto px-4 py-14 space-y-20">
+      <!-- HAKKIMIZDA -->
+      <section id="hakkimizda" class="grid lg:grid-cols-2 gap-8 items-center">
+        <div>
+          <h3 class="sec-t">Biz <span class="text-[#ec1824]">Kimiz?</span></h3>
+          <p class="text-slate-300 mt-4 leading-relaxed">Mega Meka, <b class="text-white">Bahçeşehir Koleji Gaziantep Kampüsü</b>'nün öğrencilerinden oluşan, Gaziantep'in ilk resmi FIRST Robotics Competition takımıdır. Her yıl açıklanan sezon görevini çözmek için sıfırdan robot tasarlıyor, üretiyor, programlıyoruz.</p>
+          <p class="text-slate-300 mt-3 leading-relaxed">Hedefimiz; İstanbul <b class="text-white">Haliç Regional</b> turnuvasında derece elde ederek ülkemizi ABD'deki <b class="text-white">FRC Dünya Şampiyonası</b>'nda temsil etmek.</p>
+        </div>
+        <div class="cyber-card rounded-2xl p-6">
+          <div class="font-esports text-xs uppercase tracking-widest text-[#03c4fb] mb-3">FIRST Robotics Competition nedir?</div>
+          <p class="text-slate-300 text-sm leading-relaxed">Dünyanın en prestijli uluslararası lise robotik ve mühendislik turnuvası. Öğrenciler; mühendislik, takım çalışması, proje yönetimi ve sponsor iletişimi gibi gerçek hayat becerilerini bir sezon boyunca uygulayarak öğrenir.</p>
+        </div>
+      </section>
+
+      <!-- BİRİMLER -->
+      <section id="birimler">
+        <h3 class="sec-t text-center">Takım <span class="text-[#03c4fb]">Birimlerimiz</span></h3>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8" id="unitGrid"></div>
+      </section>
+
+      <!-- YOL HARİTASI -->
+      <section id="yolharitasi">
+        <h3 class="sec-t text-center">Sezon <span class="text-[#ec1824]">Yol Haritası</span></h3>
+        <div class="grid md:grid-cols-4 gap-4 mt-8" id="roadmap"></div>
+      </section>
+
+      <!-- HIZLI ERİŞİM -->
+      <section class="grid md:grid-cols-2 gap-4">
+        <button onclick="showView('score')" class="lcard text-left" style="--c:#03c4fb"><div class="text-4xl">🏆</div><div class="font-esports font-extrabold text-white mt-2">CANLI SKOR PLATFORMU</div><p class="text-sm text-slate-400 mt-1">Takım içi performans puanları, liderlik tablosu ve komuta kadrosu.</p><span class="lgo">Görüntüle →</span></button>
+        <button onclick="showView('store')" class="lcard text-left" style="--c:#ec1824"><div class="text-4xl">🛒</div><div class="font-esports font-extrabold text-white mt-2">MEGAMEKA STORE</div><p class="text-sm text-slate-400 mt-1">Takım ürünlerini incele, sipariş ver; ödeme okulda elden teslimde.</p><span class="lgo">Mağazaya git →</span></button>
+      </section>
+
+      <!-- SPONSORLAR -->
+      <section id="sponsorlar">
+        <h3 class="sec-t text-center">Sponsorlarımız & <span class="text-[#03c4fb]">Destekçilerimiz</span></h3>
+        <p class="text-center text-slate-400 mt-2 max-w-2xl mx-auto">Bu yolculuğa güç veren değerli kurumlara teşekkür ederiz.</p>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-8" id="sponsorGrid"></div>
+
+        <div class="grid lg:grid-cols-2 gap-6 mt-12">
+          <div class="cyber-card rounded-2xl p-6">
+            <h4 class="font-esports font-extrabold text-white uppercase">Sponsor Olursanız</h4>
+            <ul class="mt-4 space-y-3" id="benefitList"></ul>
+          </div>
+          <div class="rounded-2xl p-6 border border-[#ec1824]/40 bg-gradient-to-br from-[#ec1824]/15 to-[#03c4fb]/10">
+            <h4 class="font-esports font-extrabold text-white uppercase">Bütçe İhtiyacımız</h4>
+            <div class="font-esports text-4xl font-black text-white mt-3">150.000 <span class="text-[#03c4fb]">TL</span></div>
+            <p class="text-sm text-slate-300 mt-3 leading-relaxed">Robotun mekanik ve elektronik bileşenleri, atölye üretimi ve İstanbul Haliç Regional turnuva lojistiği için kalan bütçe ihtiyacımız. Her marka için sektörüne özel iş birliği modelleri hazırlıyoruz: lojistik, ikram, teknoloji, eğitim ve daha fazlası.</p>
+            <div class="flex flex-wrap gap-3 mt-5">
+              <a href="mailto:megamekarobotic@gmail.com?subject=Mega%20Meka%20%2312531%20Sponsorluk%20Sunumu" class="px-4 py-2.5 rounded-lg font-esports text-xs font-extrabold uppercase bg-[#ec1824] text-white hover:scale-105 transition">Sunum İste</a>
+              <a href="tel:+905433205293" class="px-4 py-2.5 rounded-lg font-esports text-xs font-extrabold uppercase border border-white/30 text-white hover:bg-white/10 transition">Bizi Ara</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- İLETİŞİM -->
+      <section id="iletisim" class="cyber-card rounded-2xl p-6 sm:p-8">
+        <h3 class="sec-t">İletişim</h3>
+        <div class="grid sm:grid-cols-3 gap-5 mt-6 text-sm">
+          <a href="mailto:megamekarobotic@gmail.com" class="ct"><span>✉️ E-posta</span>megamekarobotic@gmail.com</a>
+          <a href="tel:+905433205293" class="ct"><span>📞 Telefon</span>+90 543 320 52 93</a>
+          <a href="https://www.google.com/maps/search/?api=1&query=Bah%C3%A7e%C5%9Fehir+Koleji+Gaziantep" target="_blank" rel="noopener" class="ct"><span>📍 Adres</span>Bahçeşehir Koleji Gaziantep Kampüsü, Güneykent Mah. Dr. Selçuk Yetkin Cad. No:13, Şahinbey / Gaziantep</a>
+        </div>
+        <p class="text-xs text-slate-500 mt-5">Proje Koordinatörü & Baş Mentör: Mehmet Karataş</p>
+      </section>
+    </div>
+
+    <footer class="border-t border-white/10 py-6 text-center text-xs text-slate-500">
+      © 2026 Mega Meka #12531 • Bahçeşehir Koleji Gaziantep • FIRST® Robotics Competition
+    </footer>
+  </main>
+<main id="homeMain" class="hidden relative z-10 max-w-7xl mx-auto px-4 mt-7 space-y-9">
 
     <!-- Üst Özet İstatistikler -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -1302,13 +1436,22 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
     const closeM = id => { $(id).classList.add('hidden'); $(id).classList.remove('flex'); };
     const isAdmin = () => document.body.classList.contains('admin-on');
 
-    function showView(v) {
-      const st = v === 'store';
-      $('homeMain').classList.toggle('hidden', st); $('storeMain').classList.toggle('hidden', !st);
-      document.body.classList.toggle('in-store', st);
-      history.replaceState(null, '', st ? '#store' : location.pathname + location.search);
-      scrollTo({top: 0}); if (st) loadStore();
+    const VIEWS = {landing: 'landingMain', score: 'homeMain', store: 'storeMain'};
+    const hashView = () => ({'#store': 'store', '#score': 'score'}[location.hash] || 'landing');
+    let landingInit = false;
+    function applyView(v) {
+      Object.entries(VIEWS).forEach(([k, id]) => $(id).classList.toggle('hidden', k !== v));
+      document.body.classList.toggle('v-score', v === 'score'); document.body.classList.toggle('in-store', v === 'store');
+      document.title = {landing: "MEGA MEKA #12531 | Gaziantep'in İlk Resmi FRC Takımı", score: 'Skor Platformu | MEGA MEKA #12531', store: 'MegaMeka Store | MEGA MEKA #12531'}[v];
+      scrollTo({top: 0});
+      if (v === 'store') loadStore();
+      if (v === 'landing' && !landingInit) { landingInit = true; countUp('lsStu', 22); countUp('lsMen', 2); countUp('lsUnit', 4); }
     }
+    function showView(v) {
+      if (v === 'home') v = 'score';
+      history.pushState(null, '', v === 'landing' ? location.pathname + location.search : '#' + v); applyView(v);
+    }
+    addEventListener('popstate', () => applyView(hashView()));
     async function loadStore() {
       const { data, error } = await supabaseClient.from('store_products').select('*').order('created_at', {ascending: false});
       if (error) { $('prodGrid').innerHTML = `<p class="col-span-full text-center text-slate-400 py-10">Mağaza henüz hazır değil.<br><small>${esc(error.message)}</small></p>`; return; }
@@ -1429,7 +1572,42 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
 
     supabaseClient.auth.onAuthStateChange(() => { if (!$('storeMain').classList.contains('hidden')) setTimeout(loadStore, 400); });
     addEventListener('keydown', e => { if (e.key === 'Escape') { closeM('cartModal'); closeM('reqModal'); } });
-    if (location.hash === '#store') showView('store');
+
+    // ===== LANDING İÇERİKLERİ (buradan düzenleyebilirsiniz) =====
+    const LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAaQAAAGkCAMAAABJkqEHAAAAkFBMVEXdZGssrt2ZTmlxcpZWibLU6Oy0N03gfIJGmcbsvcCDYoPlGSjak5jCLUK36/Jw1uq2KD3////tFiMEw/r+/v3oChcEvPPtER3R9Pgvxett1u6t6fPaGSbWJjL36OlLy+vcChWW4vDy19jZR0/vx8rop6vaMjuH3e5Z0e/iiI3cZ27llJnYOkTrtrnmnKHcEh3hI51DAAAAMHRSTlP//////////////////////wD////////////////////////////////////////o9Tt9AAAdcElEQVR42u2da2PbqBKGlbZu2qa7eyQZsHy349jO1f//3x07sQSCASEJJJDh0258SaunA8M7L0MUh+H8iMIjCJDCCJACpDACpDACpAApjAApjAApQAojQAqQwgiQwgiQAqQwAqQwAqQAKYwAKYwAKUAKI0AKkMIIkMIIkAKkMAKkMAKkACmMAClA8nOs0XkQkgiDkMsraB0g9Tc+2SR645NXgNT1SBoNP1H5CgklzQfxjZSvkEjSapAAydnZrhjrAMl5SGgRIDk/26HncT4ez6sbCpAcnO0Wy5zR7nTFFiC5NttFRSC9FGkiCpDcScDPY77NGW3n9KcBkqOBFKEAyU1I810RSIskQHJytkOPRSDdIy/2TtHtBdL6KWe0XLCpPAqQnIGE3opAei6FZIDkzmy3fi0g7UmA5KTcgPbFRvZp7YnoGt3cbFdWhEIkuQiJKkLv3LQZUnDZ8+56SUL3skAiAZL8cXcbSFQRej/5Eki9Qmr4dFoF0guoCAVIlTlah7MdVYR2/gRSb5BQ4+WAmJFWX1CAVHPK6mi2O/2GahSuM+oHEvD4OoHESKserUj9QGplsmqlCL1TaTXxZCPbDyTpI+wykJ65QDoFSJoPWSPdaCfbfcA1igu+AEk3DtSAWhobErQvAumVD6T3AEl/rrKyORKl1TdOEXocB0g1lhNbhErSKlejuMyDAVKdJd8SodJG9rG8IpEzvgCpXlpmg5BSWr3MgwFSzcx5HW2XH49rk4SkZrvPeXAUINXf3aDF3jCiktluDuALkGrvQAkxjEgVSHQe3N0wJONPvJUiJATSC6uM3yokBxCppNV1eR4kNwnJBUaMa3W7qMR3e5ASxwKJl1aBeZB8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';
+    document.querySelectorAll('.logo-img').forEach(i => i.src = LOGO);
+    { const l = document.createElement('link'); l.rel = 'icon'; l.href = LOGO; document.head.appendChild(l); }
+    const SPONSORS = [
+      {name: 'Gözde Tur', tag: 'Resmi Sponsor'},
+      {name: 'MyCatering', tag: 'Resmi Sponsor'},
+      {name: 'Tavumi', tag: 'Resmi Sponsor'},
+      {name: 'Bahçeşehir Koleji', tag: 'Kurumsal Okul Desteği'}
+    ];
+    $('sponsorGrid').innerHTML = SPONSORS.map(x => `<div class="spc"><div class="mono">${esc(x.name[0])}</div><div class="font-bold text-white">${esc(x.name)}</div><div class="text-[10px] uppercase tracking-widest text-slate-400">${esc(x.tag)}</div></div>`).join('')
+      + `<a href="mailto:megamekarobotic@gmail.com?subject=Mega%20Meka%20%2312531%20Sponsorluk" class="spc" style="border-style:dashed"><div class="text-3xl">➕</div><div class="font-bold text-[#03c4fb]">Siz de Katılın</div></a>`;
+    const UNITS = [
+      {i: '⚙️', n: 'Mekanik', d: 'Robotun şasesi, mekanizmaları ve atölye üretimi.', c: '#ec1824'},
+      {i: '🔌', n: 'Elektronik', d: 'Güç dağıtımı, kablolama, sensör ve kontrol sistemleri.', c: '#03c4fb'},
+      {i: '💻', n: 'Yazılım', d: 'Otonom ve sürücü kontrollü robot yazılımı.', c: '#ec1824'},
+      {i: '📣', n: 'PR', d: 'Sponsor ilişkileri, sosyal medya ve tanıtım.', c: '#03c4fb'}];
+    $('unitGrid').innerHTML = UNITS.map(u => `<div class="ucard" style="--c:${u.c}"><div class="text-3xl">${u.i}</div><div class="font-esports font-extrabold text-white mt-2 uppercase">${u.n}</div><p class="text-sm text-slate-400 mt-1">${u.d}</p></div>`).join('');
+    const ROAD = [
+      {d: '28 Kasım 2026', t: 'Uluslararası FRC kaydı tamamlandı', s: 'done', i: '✅'},
+      {d: '9 Ocak 2027', t: 'Kickoff: sezon görevi açıklanır, tasarım başlar', s: 'next', i: '🚀'},
+      {d: 'Kış–İlkbahar 2027', t: 'Robot tasarımı, atölye üretimi ve testler; İstanbul Haliç Regional', s: '', i: '🛠️'},
+      {d: 'Hedefimiz', t: 'ABD\'de FRC Dünya Şampiyonası\'nda Türkiye\'yi temsil etmek', s: '', i: '🏆'}];
+    $('roadmap').innerHTML = ROAD.map(r => `<div class="step ${r.s}"><div class="text-2xl">${r.i}</div><div class="font-esports text-[11px] uppercase tracking-widest text-[#03c4fb] mt-2">${esc(r.d)}</div><div class="text-sm text-slate-200 mt-1">${esc(r.t)}</div></div>`).join('');
+    const BENEFITS = ['Robot gövdesinde ve pit alanı panolarında marka logosu', 'Resmi turnuva formaları ve tişörtlerinde logo görünürlüğü (24 kişilik kafile)', 'Skor platformu ve sosyal medyada sponsor tanıtımı, ortak içerik üretimi', 'Yerel ve ulusal basın bültenleri ile okul içi STEM / lansman etkinliklerinde marka temsili', 'Sezon sonunda medya yansımaları ve erişim verilerini içeren Sponsorluk Faaliyet Raporu'];
+    $('benefitList').innerHTML = BENEFITS.map((b, i) => `<li class="flex gap-3 text-sm text-slate-300"><span class="shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white" style="background:${i % 2 ? '#03c4fb' : '#ec1824'}">${i + 1}</span>${esc(b)}</li>`).join('');
+    // Kickoff geri sayımı
+    const KICKOFF = new Date('2027-01-09T00:00:00+03:00');
+    const cdTimer = setInterval(() => {
+      const t = KICKOFF - Date.now();
+      if (t <= 0) { clearInterval(cdTimer); $('cdLabel').textContent = ''; $('cd').className = ''; $('cd').innerHTML = '<div class="font-esports font-extrabold text-xl text-[#03c4fb]">🚀 Sezon başladı!</div>'; return; }
+      $('cdD').textContent = Math.floor(t / 864e5); $('cdH').textContent = Math.floor(t / 36e5) % 24; $('cdM').textContent = Math.floor(t / 6e4) % 60; $('cdS').textContent = Math.floor(t / 1e3) % 60;
+    }, 1000);
+    if (KICKOFF - Date.now() > 0) { const t = KICKOFF - Date.now(); $('cdD').textContent = Math.floor(t / 864e5); $('cdH').textContent = Math.floor(t / 36e5) % 24; $('cdM').textContent = Math.floor(t / 6e4) % 60; $('cdS').textContent = Math.floor(t / 1e3) % 60; }
+    applyView(hashView());
 
     checkAuth();
   </script>
