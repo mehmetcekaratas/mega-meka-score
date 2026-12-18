@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <script>(function(){var m=document.cookie.match(/mm_theme=(\w+)/);if(m)document.documentElement.setAttribute("data-theme",m[1])})()</script>
+  <script>
+(function(){try{var m=document.cookie.match(/mm_theme=(\w+)/);if(m)document.documentElement.setAttribute("data-theme",m[1])}catch(e){}})();
+window.addEventListener('error',function(e){if(!e.message||/^Script error/.test(e.message))return;var b=document.getElementById('errBar');if(!b){b=document.createElement('div');b.id='errBar';b.title='Kapatmak için dokun';b.onclick=function(){b.remove()};b.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#7f1d1d;color:#fff;font:12px monospace;padding:8px;max-height:30vh;overflow:auto';(document.body||document.documentElement).appendChild(b)}b.textContent='⚠ Hata: '+e.message+' (satır '+(e.lineno||'?')+')'});
+</script>
   <title>MEGA MEKA #12531 | Gaziantep'in İlk Resmi FRC Takımı</title>
   <meta name="description" content="Mega Meka #12531: Gaziantep'in ilk resmi FIRST Robotics Competition takımı. Takımımızı, sponsorlarımızı, canlı skor platformunu ve MegaMeka Store'u keşfedin." />
   <meta property="og:title" content="Mega Meka #12531 | Gaziantep'in İlk Resmi FRC Takımı" />
@@ -853,7 +856,14 @@
 const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
     // =========================================================================
 
-    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    // Supabase kütüphanesi yüklenemezse sayfa yine de açılır (butonlar çalışır, veri hata verir)
+    function dbStub() {
+      const err = {data: null, error: {message: 'Veritabanına bağlanılamadı. İnternetini kontrol edip sayfayı yenile.'}};
+      const chain = new Proxy(function () {}, {get: (t, k) => k === 'then' ? (r => r(err)) : chain, apply: () => chain});
+      return {from: () => chain, rpc: () => Promise.resolve(err), channel: () => chain, storage: {from: () => chain},
+        auth: {getSession: () => Promise.resolve({data: {session: null}}), onAuthStateChange: () => ({data: {subscription: {}}}), signInWithPassword: () => Promise.resolve(err), signOut: () => Promise.resolve({})}};
+    }
+    const supabaseClient = (window.supabase && window.supabase.createClient) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : dbStub();
     let currentUser = null;
     let membersList = [], allMembers = [];
     let coachesList = [];
@@ -1356,11 +1366,11 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
     function goTo(id) { document.getElementById(id)?.scrollIntoView({behavior: 'smooth', block: 'start'}); }
     function setTheme(t) {
       document.documentElement.setAttribute('data-theme', t);
-      document.cookie = 'mm_theme=' + t + '; max-age=31536000; path=/; SameSite=Lax';
+      try { document.cookie = 'mm_theme=' + t + '; max-age=31536000; path=/; SameSite=Lax'; } catch (e) {}
       try { localStorage.setItem('mm_theme', t); } catch (e) {}
     }
     (() => {
-      const m = document.cookie.match(/mm_theme=(\w+)/); let t = m ? m[1] : null;
+      let m = null; try { m = document.cookie.match(/mm_theme=(\w+)/); } catch (e) {} let t = m ? m[1] : null;
       if (!t) { try { t = localStorage.getItem('mm_theme'); } catch (e) {} }
       if (t) { document.getElementById('themeSel').value = t; document.documentElement.setAttribute('data-theme', t); }
     })();
@@ -1476,7 +1486,7 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
     const isAdmin = () => document.body.classList.contains('admin-on');
 
     const VIEWS = {landing: 'landingMain', score: 'homeMain', store: 'storeMain', portal: 'portalMain'};
-    const hashView = () => ({'#store': 'store', '#score': 'score', '#portal': 'portal'}[location.hash] || 'landing');
+    const hashView = () => { try { return {'#store': 'store', '#score': 'score', '#portal': 'portal'}[location.hash] || 'landing'; } catch (e) { return 'landing'; } };
     let landingInit = false;
     function applyView(v) {
       Object.entries(VIEWS).forEach(([k, id]) => $(id).classList.toggle('hidden', k !== v));
@@ -1489,7 +1499,8 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
     }
     function showView(v) {
       if (v === 'home') v = 'score';
-      history.pushState(null, '', v === 'landing' ? location.pathname + location.search : '#' + v); applyView(v);
+      try { history.pushState(null, '', v === 'landing' ? location.pathname + location.search : '#' + v); } catch (e) {}
+      applyView(v);
     }
     addEventListener('popstate', () => applyView(hashView()));
     async function loadStore() {
