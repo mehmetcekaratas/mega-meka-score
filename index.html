@@ -76,7 +76,7 @@
     #membersTableBody tr{animation:rowIn .45s both}
     #logsContainer>div{animation:fadeUp .45s both;transition:transform .2s}
     #logsContainer>div:hover{transform:translateX(4px)}
-    #editModal.flex>div,#loginModal.flex>div,#cartModal.flex>div,#reqModal.flex>div{animation:popIn .3s cubic-bezier(.2,.9,.3,1.2)}
+    #editModal.flex>div,#loginModal.flex>div,#cartModal.flex>div,#reqModal.flex>div,#pModal.flex>div{animation:popIn .3s cubic-bezier(.2,.9,.3,1.2)}
     .sbar{height:3px;background:#1e293b;border-radius:2px;margin-top:4px;overflow:hidden}
     .sbar i{display:block;height:100%;background:linear-gradient(90deg,#ff003c,#00f0ff);animation:grow .9s ease both}
     .chip{padding:.4rem .75rem;border-radius:.5rem;font:700 11px Orbitron,sans-serif;text-transform:uppercase;background:#0f172a;border:1px solid #334155;color:#94a3b8;transition:.2s;cursor:pointer}
@@ -89,7 +89,7 @@
     /* TEMALAR: filtre sadece nav/main/modal içeriğine uygulanır (fixed katmanlar bozulmasın) */
     html[data-theme=indigo]{--f:hue-rotate(60deg)} html[data-theme=matrix]{--f:hue-rotate(-90deg)}
     html[data-theme=pink]{--f:hue-rotate(150deg)} html[data-theme=light]{--f:invert(1) hue-rotate(180deg);--bg-dark:#eef1f7}
-    html[data-theme] :is(nav,main,#bgFx,#editModal>div,#loginModal>div,#cartModal>div,#reqModal>div,.toast){filter:var(--f,none);transition:filter .4s}
+    html[data-theme] :is(nav,main,#bgFx,#editModal>div,#loginModal>div,#cartModal>div,#reqModal>div,#pModal>div,.toast){filter:var(--f,none);transition:filter .4s}
     html[data-theme=light] body{background-image:none}
     .att-b{padding:.35rem .6rem;border-radius:.4rem;font-size:12px;font-weight:700;border:1px solid #334155;color:#94a3b8;background:#0f172a;transition:.15s}
     .att-b.on{background:color-mix(in srgb,var(--c) 22%,transparent);border-color:var(--c);color:var(--c)}
@@ -111,7 +111,7 @@
       .toast{font-size:.8rem}
       #toasts{left:1rem;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom))}
     }
-    #editModal>div,#loginModal>div,#cartModal>div,#reqModal>div{max-height:92vh;overflow-y:auto}
+    #editModal>div,#loginModal>div,#cartModal>div,#reqModal>div,#pModal>div{max-height:92vh;overflow-y:auto}
   
     .act-b{padding:.35rem .6rem;border-radius:.4rem;font-weight:700;border:1px solid currentColor;background:rgba(255,255,255,.03);line-height:1}
     #mBar button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:.55rem 0;font-size:18px;color:#e2e8f0}
@@ -133,8 +133,8 @@
       #membersTableBody td:nth-child(3),thead th:nth-child(3){display:none}
       #membersTableBody td:last-child .act-b{min-width:40px;padding:.5rem}
       #logsContainer{max-height:none!important;overflow:visible!important}
-      #editModal,#loginModal,#cartModal,#reqModal{align-items:flex-end!important;padding:0!important}
-      #editModal>div,#loginModal>div,#cartModal>div,#reqModal>div{border-radius:1rem 1rem 0 0!important;max-width:100%!important;padding:1.1rem!important}
+      #editModal,#loginModal,#cartModal,#reqModal,#pModal{align-items:flex-end!important;padding:0!important}
+      #editModal>div,#loginModal>div,#cartModal>div,#reqModal>div,#pModal>div{border-radius:1rem 1rem 0 0!important;max-width:100%!important;padding:1.1rem!important}
       #attList>div{padding:.5rem!important}
     }
   
@@ -172,6 +172,19 @@
     .logo-img,.logo-tile{filter:var(--fi,none)}
     html[data-theme=indigo]{--fi:hue-rotate(-60deg)} html[data-theme=matrix]{--fi:hue-rotate(90deg)}
     html[data-theme=pink]{--fi:hue-rotate(-150deg)} html[data-theme=light]{--fi:invert(1) hue-rotate(180deg)}
+  
+    .ph{font-family:Orbitron,sans-serif;font-weight:800;color:#fff;text-transform:uppercase;font-size:.85rem}
+    .row{display:flex;align-items:center;gap:.5rem;background:rgba(15,23,42,.7);border:1px solid #1e293b;border-radius:.6rem;padding:.55rem .7rem}
+    .badge{font-size:10px;font-weight:700;text-transform:uppercase;padding:.15rem .5rem;border-radius:999px;border:1px solid #03c4fb;color:#03c4fb;white-space:nowrap}
+    .kcol{background:rgba(255,255,255,.03);border:1px solid #1e293b;border-radius:.8rem;padding:.6rem}
+    .kcard{background:#0b101c;border:1px solid #243049;border-radius:.6rem;padding:.65rem;display:flex;flex-direction:column;gap:.35rem}
+    .pbar{height:5px;background:#1e293b;border-radius:3px;overflow:hidden}.pbar i{display:block;height:100%;background:linear-gradient(90deg,#ec1824,#03c4fb)}
+    #pTabs{scrollbar-width:none}#pTabs::-webkit-scrollbar{display:none}
+    @media (max-width:639px){
+      #portalBtn{flex:1;text-align:center;font-size:10px;padding:.5rem}
+      .reveal{opacity:1!important;transform:none!important}
+      #membersTableBody tr,#logsContainer>div{animation:none!important}
+    }
   </style>
 </head>
 <body class="min-h-screen pb-16">
@@ -209,6 +222,7 @@
         <select id="themeSel" onchange="setTheme(this.value)" aria-label="Tema">
           <option value="cyber">🎨 Cyber</option><option value="indigo">🎨 Indigo & Altın</option><option value="matrix">🎨 Matrix</option><option value="pink">🎨 Pembe & Yeşil</option><option value="light">☀️ Açık Tema</option>
         </select>
+        <button id="portalBtn" onclick="showView('portal')" class="px-3 py-2 rounded font-esports text-[11px] font-bold tracking-wider uppercase bg-slate-900 text-white border border-white/30 hover:bg-white/10">👤 PORTAL</button>
         <button id="scoreBtn" onclick="showView('score')" class="px-3 py-2 rounded font-esports text-[11px] font-bold tracking-wider uppercase bg-slate-900 text-[#03c4fb] border border-[#03c4fb]/50 hover:bg-[#03c4fb]/10">🏆 SKOR</button>
         <button id="storeBtn" onclick="showView('store')" class="px-3 py-2 rounded font-esports text-[11px] font-bold tracking-wider uppercase bg-slate-900 text-amber-400 border border-amber-400/50 hover:bg-amber-400/10">🛒 MEGAMEKA STORE</button>
         <div id="authSection">
@@ -289,9 +303,10 @@
       </section>
 
       <!-- HIZLI ERİŞİM -->
-      <section class="grid md:grid-cols-2 gap-4">
+      <section class="grid md:grid-cols-3 gap-4">
         <button onclick="showView('score')" class="lcard text-left" style="--c:#03c4fb"><div class="text-4xl">🏆</div><div class="font-esports font-extrabold text-white mt-2">CANLI SKOR PLATFORMU</div><p class="text-sm text-slate-400 mt-1">Takım içi performans puanları, liderlik tablosu ve komuta kadrosu.</p><span class="lgo">Görüntüle →</span></button>
         <button onclick="showView('store')" class="lcard text-left" style="--c:#ec1824"><div class="text-4xl">🛒</div><div class="font-esports font-extrabold text-white mt-2">MEGAMEKA STORE</div><p class="text-sm text-slate-400 mt-1">Takım ürünlerini incele, sipariş ver; ödeme okulda elden teslimde.</p><span class="lgo">Mağazaya git →</span></button>
+        <button onclick="showView('portal')" class="lcard text-left" style="--c:#a78bfa"><div class="text-4xl">👤</div><div class="font-esports font-extrabold text-white mt-2">TAKIM PORTALI</div><p class="text-sm text-slate-400 mt-1">Kodunla giriş yap: profil, itiraz, mesaj, yemek, takvim ve görevler.</p><span class="lgo">Giriş yap →</span></button>
       </section>
 
       <!-- SPONSORLAR -->
@@ -724,6 +739,16 @@
       <div class="cyber-card rounded-2xl p-4"><h3 class="font-esports text-sm font-bold text-white uppercase mb-3">💡 Ürün Talepleri</h3><div id="reqList" class="space-y-2 max-h-[600px] overflow-y-auto"></div></div>
     </div>
   </main>
+
+  <!-- ===== TAKIM PORTALI ===== -->
+  <main id="portalMain" class="hidden relative z-10 max-w-7xl mx-auto px-4 mt-6 space-y-4">
+    <div id="pHead"></div>
+    <div id="pTabs" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+    <div id="pBody"></div>
+  </main>
+  <div id="pModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4" onclick="if(event.target===this)closeM('pModal')">
+    <div class="cyber-card rounded-2xl p-5 w-full max-w-lg"><div id="pModalBody"></div></div>
+  </div>
 
   <!-- Sepet -->
   <div id="cartModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4" onclick="if(event.target===this)closeM('cartModal')">
@@ -1291,8 +1316,13 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
 
     // Scroll göstergesi, reveal, Esc
     addEventListener('scroll', () => { document.getElementById('sp').style.width = (scrollY / (document.documentElement.scrollHeight - innerHeight || 1) * 100) + '%'; }, {passive: true});
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .08});
-    document.querySelectorAll('main > *').forEach((el, i) => { el.classList.add('reveal'); el.style.transitionDelay = (i * 60) + 'ms'; io.observe(el); });
+    if (innerWidth >= 640) {
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: 0, rootMargin: '0px 0px -4% 0px'});
+      document.querySelectorAll('main > *').forEach((el, i) => { el.classList.add('reveal'); el.style.transitionDelay = Math.min(i, 6) * 60 + 'ms'; io.observe(el); });
+      setTimeout(() => document.querySelectorAll('.reveal:not(.in)').forEach(e => e.classList.add('in')), 2500);
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && typeof loadDashboard === 'function') loadDashboard(); });
+    addEventListener('pageshow', e => { if (e.persisted) loadDashboard(); });
     addEventListener('keydown', e => { if (e.key === 'Escape') { closeEditModal(); closeLoginModal(); } });
 
     // Canlı güncelleme (Supabase Realtime açıksa)
@@ -1304,12 +1334,13 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
 
     // Arka plan parçacık ağı
     (() => {
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || innerWidth < 640) { c.style.display = 'none'; return; }
       const c = document.getElementById('bgFx'), x = c.getContext('2d'); let w, h, P = [];
       const rs = () => { w = c.width = innerWidth; h = c.height = innerHeight;
         P = Array.from({length: Math.min(60, w / 22 | 0)}, () => ({x: Math.random()*w, y: Math.random()*h, vx: (Math.random()-.5)*.35, vy: (Math.random()-.5)*.35, b: Math.random() > .5})); };
       rs(); addEventListener('resize', rs);
       (function f() {
+        if (document.hidden) { requestAnimationFrame(f); return; }
         x.clearRect(0, 0, w, h);
         P.forEach((p, i) => {
           p.x = (p.x + p.vx + w) % w; p.y = (p.y + p.vy + h) % h;
@@ -1444,15 +1475,16 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
     const closeM = id => { $(id).classList.add('hidden'); $(id).classList.remove('flex'); };
     const isAdmin = () => document.body.classList.contains('admin-on');
 
-    const VIEWS = {landing: 'landingMain', score: 'homeMain', store: 'storeMain'};
-    const hashView = () => ({'#store': 'store', '#score': 'score'}[location.hash] || 'landing');
+    const VIEWS = {landing: 'landingMain', score: 'homeMain', store: 'storeMain', portal: 'portalMain'};
+    const hashView = () => ({'#store': 'store', '#score': 'score', '#portal': 'portal'}[location.hash] || 'landing');
     let landingInit = false;
     function applyView(v) {
       Object.entries(VIEWS).forEach(([k, id]) => $(id).classList.toggle('hidden', k !== v));
       document.body.classList.toggle('v-score', v === 'score'); document.body.classList.toggle('in-store', v === 'store');
-      document.title = {landing: "MEGA MEKA #12531 | Gaziantep'in İlk Resmi FRC Takımı", score: 'Skor Platformu | MEGA MEKA #12531', store: 'MegaMeka Store | MEGA MEKA #12531'}[v];
+      document.title = {landing: "MEGA MEKA #12531 | Gaziantep'in İlk Resmi FRC Takımı", score: 'Skor Platformu | MEGA MEKA #12531', store: 'MegaMeka Store | MEGA MEKA #12531', portal: 'Takım Portalı | MEGA MEKA #12531'}[v];
       scrollTo({top: 0});
       if (v === 'store') loadStore();
+      if (v === 'portal') loadPortal();
       if (v === 'landing' && !landingInit) { landingInit = true; countUp('lsStu', 22); countUp('lsMen', 2); countUp('lsUnit', 4); }
     }
     function showView(v) {
@@ -1591,8 +1623,10 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
       {name: 'Tavumi', tag: 'Resmi Sponsor'},
       {name: 'Bahçeşehir Koleji', tag: 'Kurumsal Okul Desteği', logo: 'data:image/jpeg;base64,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'}
     ];
-    $('sponsorGrid').innerHTML = SPONSORS.map(x => `<div class="spc">${x.logo ? `<div class="logo-tile"><img src="${x.logo}" alt="${esc(x.name)} logosu" loading="lazy"></div>` : `<div class="mono">${esc(x.name[0])}</div>`}<div class="font-bold text-white">${esc(x.name)}</div><div class="text-[10px] uppercase tracking-widest text-slate-400">${esc(x.tag)}</div></div>`).join('')
-      + `<a href="mailto:megamekarobotic@gmail.com?subject=Mega%20Meka%20%2312531%20Sponsorluk" class="spc" style="border-style:dashed"><div class="text-3xl">➕</div><div class="font-bold text-[#03c4fb]">Siz de Katılın</div></a>`;
+    function renderSponsors(list) { $('sponsorGrid').innerHTML = list.map(x => `<div class="spc">${x.logo ? `<div class="logo-tile"><img src="${x.logo}" alt="${esc(x.name)} logosu" loading="lazy"></div>` : `<div class="mono">${esc(x.name[0])}</div>`}<div class="font-bold text-white">${esc(x.name)}</div><div class="text-[10px] uppercase tracking-widest text-slate-400">${esc(x.tag)}</div></div>`).join('')
+      + `<a href="mailto:megamekarobotic@gmail.com?subject=Mega%20Meka%20%2312531%20Sponsorluk" class="spc" style="border-style:dashed"><div class="text-3xl">➕</div><div class="font-bold text-[#03c4fb]">Siz de Katılın</div></a>` }
+    renderSponsors(SPONSORS);
+    supabaseClient.from('site_sponsors').select('*').order('sort').order('created_at').then(({data}) => { if (data && data.length) renderSponsors(data.map(d => ({name: d.name, tag: d.tag || 'Sponsor', logo: d.logo_url}))); });
     const UNITS = [
       {i: '⚙️', n: 'Mekanik', d: 'Robotun şasesi, mekanizmaları ve atölye üretimi.', c: '#ec1824'},
       {i: '🔌', n: 'Elektronik', d: 'Güç dağıtımı, kablolama, sensör ve kontrol sistemleri.', c: '#03c4fb'},
@@ -1616,6 +1650,227 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
     }, 1000);
     if (KICKOFF - Date.now() > 0) { const t = KICKOFF - Date.now(); $('cdD').textContent = Math.floor(t / 864e5); $('cdH').textContent = Math.floor(t / 36e5) % 24; $('cdM').textContent = Math.floor(t / 6e4) % 60; $('cdS').textContent = Math.floor(t / 1e3) % 60; }
     applyView(hashView());
+
+    // ===== TAKIM PORTALI =====
+    const P = {mode: 'none', tab: '', code: '', stu: null}, S = {}, A = {};
+    try { P.code = localStorage.getItem('mm_code') || ''; } catch (e) {}
+    const todayStr = () => new Date().toLocaleDateString('en-CA', {timeZone: 'Europe/Istanbul'});
+    const fDay = d => new Date(d + 'T12:00:00').toLocaleDateString('tr-TR', {day: 'numeric', month: 'long', weekday: 'short'});
+    const AVATARS = ['🤖','🦾','⚙️','🔧','💡','🚀','🧠','🛠️','🎯','🦅','🐺','🔥'];
+    const KINDS = ['Çalışma','Etkinlik','Yarışma','Toplantı','Diğer'], KCOL = {'Çalışma': '#03c4fb', 'Etkinlik': '#a78bfa', 'Yarışma': '#ec1824', 'Toplantı': '#fbbf24', 'Diğer': '#94a3b8'};
+    const TSTAT = ['Yapılacak','Devam Ediyor','İncelemede','Tamamlandı'], PCOL = {'Yüksek': '#ec1824', 'Normal': '#03c4fb', 'Düşük': '#94a3b8'};
+    const STU_TABS = [['profile','👤 Profil'],['scores','🏆 Puanlarım'],['msg','✉️ Mesaj'],['meal','🍽 Yemek'],['cal','📅 Takvim'],['tasks','✅ Görevler']];
+    const ADM_TABS = [['codes','🔑 Kodlar'],['disp','⚖️ İtirazlar'],['msgs','✉️ Mesajlar'],['meals','🍽 Yemek'],['cal','📅 Takvim'],['board','📋 Görevler'],['spons','🤝 Sponsorlar']];
+    const rpc = (fn, a) => supabaseClient.rpc(fn, a), sb = t => supabaseClient.from(t);
+    const code8 = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), v => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[v % 31]).join('');
+    const pModal = h => { $('pModalBody').innerHTML = h; openM('pModal'); };
+    const empty = t => `<p class="text-slate-500 text-center py-10">${t}</p>`;
+    const body = h => { $('pBody').innerHTML = h; };
+    const setupErr = e => body(empty('Portal tabloları hazır değil. <b>portal_setup.sql</b> dosyasını Supabase SQL Editor\'de çalıştırın.<br><small>' + esc(e.message) + '</small>'));
+    function copyTxt(t) {
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Kopyalandı ✔', 'ok')).catch(() => {
+        const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select();
+        try { document.execCommand('copy'); toast('Kopyalandı ✔', 'ok'); } catch (e) { toast('Kopyalanamadı'); } a.remove(); });
+    }
+    const calCard = e => `<div class="row" style="border-left:4px solid ${KCOL[e.kind]}"><div class="text-center w-14 shrink-0"><div class="font-esports text-xl font-black text-white">${new Date(e.event_date + 'T12:00').getDate()}</div><div class="text-[10px] uppercase text-slate-400">${new Date(e.event_date + 'T12:00').toLocaleDateString('tr-TR', {month: 'short'})}</div></div>
+      <div class="min-w-0 flex-1"><div class="font-bold text-white break-words">${esc(e.title)}</div><div class="text-[11px] text-slate-400">${fDay(e.event_date)}${e.start_time ? ' • ' + esc(e.start_time) + (e.end_time ? '–' + esc(e.end_time) : '') : ''}</div>${e.note ? `<div class="text-xs text-slate-300 mt-0.5">${esc(e.note)}</div>` : ''}</div>
+      <span class="badge" style="border-color:${KCOL[e.kind]};color:${KCOL[e.kind]}">${esc(e.kind)}</span></div>`;
+
+    async function loadPortal() {
+      if (isAdmin()) { P.mode = 'admin'; if (!allMembers.length) { try { await loadDashboard(); } catch (e) {} } if (!ADM_TABS.some(t => t[0] === P.tab)) P.tab = 'codes'; }
+      else if (P.code) await stuLoad(); else P.mode = 'none';
+      renderPortal();
+    }
+    async function stuLoad() {
+      const { data, error } = await rpc('student_dashboard', {p_code: P.code});
+      if (error) { stuLogout(true); toast(error.message.includes('Geçersiz') ? 'Geçersiz veya iptal edilmiş kod.' : 'Portal hazır değil: ' + error.message); return; }
+      P.stu = data; P.mode = 'student'; if (!STU_TABS.some(t => t[0] === P.tab)) P.tab = 'profile';
+    }
+    async function stuLogin() {
+      const c = $('codeIn').value.trim().toUpperCase(); if (c.length !== 8) return toast('8 haneli kodunu gir.');
+      P.code = c; try { localStorage.setItem('mm_code', c); } catch (e) {}
+      await loadPortal(); if (P.mode === 'student') toast('Hoş geldin ' + P.stu.me.full_name + ' 👋', 'ok');
+    }
+    function stuLogout(silent) { P.code = ''; P.stu = null; P.mode = 'none'; try { localStorage.removeItem('mm_code'); } catch (e) {} if (!silent) renderPortal(); }
+    function setTab(k) { P.tab = k; renderPortal(); }
+    function renderPortal() {
+      const tabs = P.mode === 'admin' ? ADM_TABS : P.mode === 'student' ? STU_TABS : [];
+      $('pHead').innerHTML = P.mode === 'student' ? `<div class="flex items-center justify-between gap-3"><div class="min-w-0"><h2 class="font-esports text-lg sm:text-xl font-extrabold text-white truncate">${esc(P.stu.profile?.avatar || '🤖')} ${esc(P.stu.me.full_name)}</h2><p class="text-xs text-slate-400">Takım Portalı</p></div><button onclick="stuLogout()" class="chip">Çıkış</button></div>`
+        : P.mode === 'admin' ? '<h2 class="font-esports text-lg sm:text-xl font-extrabold text-white">🛡️ Yönetim Merkezi</h2><p class="text-xs text-slate-400">Kodlar, itirazlar, mesajlar, yemek, takvim, görevler ve sponsorlar.</p>' : '';
+      $('pTabs').innerHTML = tabs.map(([k, l]) => `<button class="chip ${P.tab === k ? 'on' : ''}" style="white-space:nowrap" onclick="setTab('${k}')">${l}</button>`).join('');
+      if (P.mode === 'none') return body(`<div class="max-w-md mx-auto cyber-card rounded-2xl p-6 text-center space-y-3"><img src="${LOGO}" class="h-20 mx-auto" alt=""><h2 class="font-esports font-extrabold text-white uppercase">Takım Portalı</h2><p class="text-sm text-slate-400">Mentörlerinden aldığın <b class="text-slate-200">8 haneli kodla</b> giriş yap: profilini düzenle, puanlarına itiraz et, mentöre mesaj bırak, yemek yaz, takvim ve görevlerini takip et.</p><input id="codeIn" maxlength="8" placeholder="KODUN" class="inp text-center font-esports tracking-[.4em] uppercase text-lg" onkeydown="if(event.key==='Enter')stuLogin()"><button onclick="stuLogin()" class="w-full py-2.5 rounded-lg font-esports text-xs font-extrabold uppercase btn-neon-blue">Giriş Yap</button><p class="text-[11px] text-slate-500">Mentör / koç musun? Sağ üstteki mentör girişini kullan.</p></div>`);
+      const f = (P.mode === 'admin' ? A : S)[P.tab]; body(empty('Yükleniyor…')); Promise.resolve(f()).catch(e => toast(e.message));
+    }
+    async function act(fn, args, ok) {
+      const { error } = await rpc(fn, args); if (error) { toast(error.message); return false; }
+      await stuLoad(); if (ok) toast(ok, 'ok'); renderPortal(); return true;
+    }
+
+    // ---- ÖĞRENCİ SEKMELERİ ----
+    S.profile = () => {
+      const m = P.stu.me, p = P.stu.profile || {}, av = p.avatar || '🤖';
+      body(`<div class="cyber-card rounded-2xl p-5 space-y-3"><div class="flex items-center gap-4"><div class="text-5xl" id="avBig">${esc(av)}</div><div><div class="font-bold text-white text-lg">${esc(m.full_name)}</div><div class="text-xs uppercase text-slate-400">${esc(m.department)} • ${esc(m.role_type || '')}</div></div><div class="ml-auto text-right"><div class="font-esports text-3xl font-black text-[#03c4fb]">${m.score}</div><div class="text-[10px] uppercase text-slate-500">puan</div></div></div>
+        <div class="flex flex-wrap gap-2" id="avPick">${AVATARS.map(a => `<button class="att-b ${a === av ? 'on' : ''}" style="--c:#03c4fb;font-size:20px" onclick="pickAv('${a}')">${a}</button>`).join('')}</div><input type="hidden" id="pfAv" value="${esc(av)}">
+        <textarea id="pfBio" maxlength="300" rows="3" class="inp" placeholder="Kendini kısaca tanıt...">${esc(p.bio || '')}</textarea>
+        <div class="grid sm:grid-cols-2 gap-2"><input id="pfSkills" maxlength="120" class="inp" placeholder="Yeteneklerin (örn: CAD, Python)" value="${esc(p.skills || '')}"><input id="pfGrade" maxlength="30" class="inp" placeholder="Sınıf (örn: 10-A)" value="${esc(p.grade || '')}"></div>
+        <button onclick="saveProfile()" class="w-full py-2.5 rounded-lg font-esports text-xs font-extrabold uppercase btn-neon-blue">Profili Kaydet</button></div>`);
+    };
+    function pickAv(a) { $('pfAv').value = a; $('avBig').textContent = a; document.querySelectorAll('#avPick .att-b').forEach(b => b.classList.toggle('on', b.textContent === a)); }
+    const saveProfile = () => act('student_profile_save', {p_code: P.code, p_avatar: $('pfAv').value, p_bio: $('pfBio').value, p_skills: $('pfSkills').value, p_grade: $('pfGrade').value}, 'Profil kaydedildi ✔');
+
+    S.scores = () => {
+      const L = P.stu.logs, D = P.stu.disputes;
+      body(`<div class="grid lg:grid-cols-2 gap-4"><div class="cyber-card rounded-2xl p-4"><h3 class="ph">Son Puan Kayıtlarım</h3><div class="space-y-2 mt-3">${L.length ? L.map(l => `<div class="row"><div class="min-w-0 flex-1"><div class="text-sm text-white font-bold break-words">${esc(l.criterion)}</div><div class="text-[11px] text-slate-500">${fDay(l.work_date)}${l.note ? ' • ' + esc(l.note) : ''}</div></div><b class="font-esports ${l.points >= 0 ? 'text-[#22c55e]' : 'text-[#ff4d6a]'}">${l.points > 0 ? '+' : ''}${l.points}</b>${l.dispute ? `<span class="badge">${esc(l.dispute)}</span>` : `<button class="act-b text-xs text-amber-400" onclick="openDispute('${l.id}')">İtiraz</button>`}</div>`).join('') : '<p class="text-slate-500 text-sm">Henüz kayıt yok.</p>'}</div></div>
+        <div class="cyber-card rounded-2xl p-4"><h3 class="ph">İtirazlarım</h3><div class="space-y-2 mt-3">${D.length ? D.map(d => `<div class="row" style="flex-direction:column;align-items:stretch"><div class="flex justify-between gap-2"><span class="text-xs text-amber-400">${esc(d.log_info)}</span><span class="badge">${esc(d.status)}</span></div><div class="text-sm text-slate-200">“${esc(d.reason)}”</div>${d.mentor_reply ? `<div class="text-sm text-[#03c4fb]">↳ Mentör: ${esc(d.mentor_reply)}</div>` : ''}</div>`).join('') : '<p class="text-slate-500 text-sm">İtirazın yok.</p>'}</div></div></div>`);
+    };
+    function openDispute(id) { pModal(`<h3 class="ph mb-3">⚖️ Puana İtiraz Et</h3><textarea id="dpReason" maxlength="500" rows="4" class="inp" placeholder="İtiraz gerekçeni yaz (en az 5 karakter)"></textarea><button onclick="sendDispute('${id}')" class="w-full mt-3 py-2.5 rounded-lg font-esports text-xs font-extrabold uppercase btn-neon-blue">Gönder</button>`); }
+    async function sendDispute(id) { const r = $('dpReason').value.trim(); if (r.length < 5) return toast('Gerekçeni biraz daha açıkla.'); closeM('pModal'); await act('student_dispute', {p_code: P.code, p_log_id: id, p_reason: r}, 'İtirazın mentörlere iletildi ✔'); }
+
+    S.msg = () => {
+      const M = P.stu.messages, C = P.stu.coaches;
+      body(`<div class="grid lg:grid-cols-2 gap-4"><div class="cyber-card rounded-2xl p-4 space-y-2"><h3 class="ph">Mentöre Mesaj Bırak</h3><select id="msCoach" class="inp"><option value="">Tüm mentörler</option>${C.map(c => `<option value="${c.id}">${esc(c.full_name)}${c.title ? ' — ' + esc(c.title) : ''}</option>`).join('')}</select><textarea id="msBody" maxlength="800" rows="5" class="inp" placeholder="Mesajını yaz..."></textarea><button onclick="sendMsg()" class="w-full py-2.5 rounded-lg font-esports text-xs font-extrabold uppercase btn-neon-blue">Gönder</button></div>
+        <div class="cyber-card rounded-2xl p-4"><h3 class="ph">Gönderdiklerim</h3><div class="space-y-2 mt-3">${M.length ? M.map(m => `<div class="row" style="flex-direction:column;align-items:stretch"><div class="flex justify-between gap-2"><b class="text-xs text-slate-300">→ ${esc(m.coach_name || 'Mentör')}</b><span class="badge">${esc(m.status)}</span></div><div class="text-sm text-slate-200 break-words">${esc(m.body)}</div>${m.reply ? `<div class="text-sm text-[#03c4fb] break-words">↳ ${esc(m.reply)}</div>` : ''}<div class="text-[10px] text-slate-500">${fmtD(m.created_at)}</div></div>`).join('') : '<p class="text-slate-500 text-sm">Henüz mesajın yok.</p>'}</div></div></div>`);
+    };
+    async function sendMsg() { const b = $('msBody').value.trim(); if (b.length < 2) return toast('Mesajını yaz.'); await act('student_message', {p_code: P.code, p_coach_id: $('msCoach').value || null, p_body: b}, 'Mesajın mentöre iletildi ✔'); }
+
+    S.meal = () => {
+      const ev = P.stu.events.filter(e => e.kind === 'Çalışma' && e.event_date >= todayStr()); P._ev = ev;
+      body(ev.length ? `<p class="text-xs text-slate-400 mb-3">Çalışma gününden önce ne yemek istediğini yaz; mentörler toplu sipariş verecek.</p><div class="grid md:grid-cols-2 gap-3">${ev.map((e, i) => { const m = P.stu.meals.find(x => x.event_id === e.id) || {};
+        return `<div class="cyber-card rounded-2xl p-4 space-y-2"><div class="flex justify-between"><b class="text-white">${fDay(e.event_date)}</b><span class="text-xs text-slate-400">${esc(e.start_time || '')}</span></div><div class="text-xs text-slate-400">${esc(e.title)}</div>${e.meal_open ? `<input id="ml${i}" maxlength="120" class="inp" placeholder="Ne yemek istersin? (örn: tavuk dürüm, ayran)" value="${esc(m.meal || '')}"><input id="mn${i}" maxlength="120" class="inp" placeholder="Not (acısız, soğansız...)" value="${esc(m.note || '')}"><button onclick="saveMeal(${i})" class="w-full py-2 rounded-lg font-esports text-[11px] font-extrabold uppercase btn-neon-blue">${m.meal ? 'Güncelle' : 'Kaydet'}</button>` : `<div class="text-amber-400 text-sm">Sipariş kapandı${m.meal ? ': <b>' + esc(m.meal) + '</b>' : ''}</div>`}</div>`; }).join('')}</div>` : empty('Yaklaşan çalışma günü yok.'));
+    };
+    const saveMeal = i => act('student_meal_set', {p_code: P.code, p_event_id: P._ev[i].id, p_meal: $('ml' + i).value, p_note: $('mn' + i).value}, 'Yemek tercihin kaydedildi 🍽');
+
+    S.cal = () => { const ev = P.stu.events.filter(e => e.event_date >= todayStr()); body(ev.length ? `<div class="grid md:grid-cols-2 gap-2">${ev.map(calCard).join('')}</div>` : empty('Yaklaşan etkinlik yok.')); };
+
+    S.tasks = () => {
+      const T = P.stu.tasks;
+      body(T.length ? `<div class="grid md:grid-cols-2 gap-3">${T.map((t, i) => `<div class="cyber-card rounded-2xl p-4 space-y-2"><div class="flex justify-between gap-2"><b class="text-white break-words">${esc(t.title)}</b><span class="badge" style="border-color:${PCOL[t.priority]};color:${PCOL[t.priority]}">${esc(t.priority)}</span></div>${t.description ? `<div class="text-sm text-slate-300">${esc(t.description)}</div>` : ''}${t.due_date ? `<div class="text-xs text-amber-400">Son tarih: ${fDay(t.due_date)}</div>` : ''}
+        <select id="ts${i}" class="inp">${TSTAT.map(x => `<option ${x === t.status ? 'selected' : ''}>${x}</option>`).join('')}</select>
+        <div class="flex items-center gap-2"><input id="tp${i}" type="range" min="0" max="100" step="5" value="${t.progress}" class="flex-1" oninput="$('tpv${i}').textContent=this.value+'%'"><b id="tpv${i}" class="text-[#03c4fb] w-12 text-right">${t.progress}%</b></div>
+        <input id="tn${i}" maxlength="300" class="inp" placeholder="İlerleme notu" value="${esc(t.last_note || '')}"><button onclick="saveTask(${i})" class="w-full py-2 rounded-lg font-esports text-[11px] font-extrabold uppercase btn-neon-blue">İlerlemeyi Kaydet</button></div>`).join('')}</div>` : empty('Sana atanmış görev yok.'));
+    };
+    const saveTask = i => act('student_task_update', {p_code: P.code, p_task_id: P.stu.tasks[i].id, p_status: $('ts' + i).value, p_progress: parseInt($('tp' + i).value, 10), p_note: $('tn' + i).value}, 'Görev güncellendi ✔');
+
+    // ---- YÖNETİM SEKMELERİ ----
+    A.codes = async () => {
+      const [c, p] = await Promise.all([sb('member_codes').select('*'), sb('member_profiles').select('*')]); if (c.error) return setupErr(c.error);
+      const cm = Object.fromEntries((c.data || []).map(x => [x.member_id, x.code])), pm = Object.fromEntries((p.data || []).map(x => [x.member_id, x])); P.cm = cm;
+      const list = [...allMembers].sort((a, b) => a.full_name.localeCompare(b.full_name, 'tr'));
+      body(`<div class="cyber-card rounded-2xl p-4"><div class="flex flex-wrap gap-2 items-center justify-between mb-3"><div><h3 class="ph">Öğrenci Giriş Kodları</h3><p class="text-xs text-slate-400">Kaptanlar dahil herkese kod üretebilirsin. Öğrenci Portal'dan bu kodla girer.</p></div><div class="flex gap-2"><button class="chip" onclick="genMissing()">⚡ Eksikleri Üret</button><button class="chip" onclick="copyCodes()">📋 Listeyi Kopyala</button></div></div>
+        <div class="space-y-2">${list.map(m => { const k = cm[m.id], pr = pm[m.id]; return `<div class="row flex-wrap"><div class="text-2xl">${esc(pr?.avatar || '👤')}</div><div class="min-w-0 flex-1"><div class="font-bold text-white truncate">${esc(m.full_name)}</div><div class="text-[10px] uppercase text-slate-500">${esc(m.department)} • ${esc(m.role_type || '')}${pr?.grade ? ' • ' + esc(pr.grade) : ''}</div>${pr?.bio ? `<div class="text-xs text-slate-400 break-words">${esc(pr.bio)}</div>` : ''}</div>
+          ${k ? `<code class="font-esports text-[#03c4fb] tracking-widest">${k}</code><button class="act-b text-xs" onclick="copyTxt('${k}')">⧉</button><button class="act-b text-xs text-amber-400" onclick="genCodeFor('${m.id}')" title="Yenile">↻</button><button class="act-b text-xs text-[#ff003c]" onclick="delCode('${m.id}')">✕</button>` : `<button class="act-b text-xs text-[#03c4fb]" onclick="genCodeFor('${m.id}')">Kod Üret</button>`}</div>`; }).join('')}</div></div>`);
+    };
+    async function genCodeFor(id) { for (let t = 0; t < 3; t++) { const { error } = await sb('member_codes').upsert({member_id: id, code: code8()}, {onConflict: 'member_id'}); if (!error) { toast('Kod hazır ✔', 'ok'); return A.codes(); } if (error.code !== '23505') return toast(error.message); } }
+    async function genMissing() {
+      const miss = allMembers.filter(m => !P.cm[m.id]); if (!miss.length) return toast('Tüm üyelerin kodu var.');
+      const { error } = await sb('member_codes').insert(miss.map(m => ({member_id: m.id, code: code8()}))); if (error) return toast(error.message);
+      toast(miss.length + ' kod üretildi ✔', 'ok'); A.codes();
+    }
+    async function delCode(id) { if (!confirm('Bu kod iptal edilsin mi? Öğrenci giriş yapamaz.')) return; const { error } = await sb('member_codes').delete().eq('member_id', id); if (error) return toast(error.message); A.codes(); }
+    function copyCodes() { copyTxt(allMembers.filter(m => P.cm[m.id]).map(m => `${m.full_name}: ${P.cm[m.id]}`).join('\n')); }
+
+    A.disp = async () => {
+      const { data, error } = await sb('score_disputes').select('*, members(full_name)').order('created_at', {ascending: false}).limit(100); if (error) return setupErr(error); P._dsp = data;
+      body(data.length ? `<div class="grid lg:grid-cols-2 gap-3">${data.map((d, i) => `<div class="cyber-card rounded-2xl p-4 space-y-2"><div class="flex flex-wrap justify-between gap-2"><b class="text-white">${esc(d.members?.full_name || '?')}</b><span class="badge">${esc(d.status)}</span></div><div class="text-xs text-amber-400">${esc(d.log_info)}</div><div class="text-sm text-slate-200">“${esc(d.reason)}”</div><div class="text-[11px] text-slate-500">${fmtD(d.created_at)}</div><input id="dr${i}" class="inp" maxlength="500" placeholder="Mentör yanıtı" value="${esc(d.mentor_reply || '')}">
+        <div class="flex flex-wrap gap-2"><button class="act-b text-xs text-[#22c55e]" onclick="resDisp(${i},'Kabul Edildi')">✔ Kabul</button><button class="act-b text-xs text-[#ff003c]" onclick="resDisp(${i},'Reddedildi')">✕ Reddet</button><button class="act-b text-xs text-slate-300" onclick="resDisp(${i},'İnceleniyor')">İnceleniyor</button>${d.log_id ? `<button class="act-b text-xs text-amber-400" onclick="undoLogFor(${i})">↶ Puanı Geri Al</button>` : ''}<button class="act-b text-xs text-[#ff003c] ml-auto" onclick="delRow2('score_disputes','${d.id}','disp')">🗑</button></div></div>`).join('')}</div>` : empty('Henüz itiraz yok.'));
+    };
+    async function resDisp(i, st) { const d = P._dsp[i]; const { error } = await sb('score_disputes').update({status: st, mentor_reply: $('dr' + i).value.trim() || null}).eq('id', d.id); if (error) return toast(error.message); toast('Güncellendi ✔', 'ok'); A.disp(); }
+    async function undoLogFor(i) {
+      const d = P._dsp[i]; if (!confirm('Puan kaydı silinsin ve puan geri alınsın mı?')) return;
+      const { error } = await sb('score_logs').delete().eq('id', d.log_id); if (error) return toast(error.message);
+      await sb('score_disputes').update({status: 'Kabul Edildi', log_id: null, mentor_reply: $('dr' + i).value.trim() || 'Puan geri alındı.'}).eq('id', d.id);
+      toast('Puan geri alındı ✔', 'ok'); loadDashboard(); A.disp();
+    }
+    async function delRow2(tbl, id, tab) { if (!confirm('Kayıt silinsin mi?')) return; const { error } = await sb(tbl).delete().eq('id', id); if (error) return toast(error.message); A[tab](); }
+
+    A.msgs = async () => {
+      const { data, error } = await sb('mentor_messages').select('*, members(full_name, department)').order('created_at', {ascending: false}).limit(100); if (error) return setupErr(error);
+      P._msgs = data; const names = [...new Set(data.map(m => m.coach_name).filter(Boolean))], list = data.map((m, i) => ({m, i})).filter(x => !P.mf || x.m.coach_name === P.mf);
+      body(`<div class="flex flex-wrap items-center gap-2 mb-3"><select class="inp" style="width:auto" onchange="P.mf=this.value;A.msgs()"><option value="">Tüm mesajlar (${data.length})</option>${names.map(n => `<option ${P.mf === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select><span class="text-xs text-slate-400">${data.filter(m => m.status === 'Yeni').length} yeni mesaj</span></div>
+        ${list.length ? `<div class="grid lg:grid-cols-2 gap-3">${list.map(({m, i}) => `<div class="cyber-card rounded-2xl p-4 space-y-2"><div class="flex flex-wrap justify-between gap-2"><b class="text-white">${esc(m.members?.full_name || '?')} <span class="text-xs text-slate-500">${esc(m.members?.department || '')}</span></b><span class="badge">${esc(m.status)}</span></div><div class="text-xs text-[#a78bfa]">→ ${esc(m.coach_name || 'Tüm mentörler')} • ${fmtD(m.created_at)}</div><div class="text-sm text-slate-200 break-words">${esc(m.body)}</div><input id="mr${i}" class="inp" maxlength="800" placeholder="Yanıt yaz" value="${esc(m.reply || '')}">
+          <div class="flex flex-wrap gap-2"><button class="act-b text-xs text-[#03c4fb]" onclick="replyMsg(${i})">Yanıtla</button><button class="act-b text-xs text-slate-300" onclick="markMsg(${i})">Okundu</button><button class="act-b text-xs text-[#ff003c] ml-auto" onclick="delRow2('mentor_messages','${m.id}','msgs')">🗑</button></div></div>`).join('')}</div>` : empty('Mesaj yok.')}`);
+    };
+    async function replyMsg(i) { const r = $('mr' + i).value.trim(); if (!r) return toast('Yanıt yaz.'); const { error } = await sb('mentor_messages').update({reply: r, status: 'Yanıtlandı'}).eq('id', P._msgs[i].id); if (error) return toast(error.message); toast('Yanıt gönderildi ✔', 'ok'); A.msgs(); }
+    async function markMsg(i) { const { error } = await sb('mentor_messages').update({status: 'Okundu'}).eq('id', P._msgs[i].id); if (error) return toast(error.message); A.msgs(); }
+
+    A.meals = async () => {
+      const { data: evs, error } = await sb('cal_events').select('*').eq('kind', 'Çalışma').gte('event_date', todayStr()).order('event_date').limit(20); if (error) return setupErr(error);
+      if (!evs.length) return body(empty('Önce Takvim sekmesinden bir <b>Çalışma</b> günü ekle.'));
+      if (!P.mealEv || !evs.some(e => e.id === P.mealEv)) P.mealEv = evs[0].id;
+      const ev = evs.find(e => e.id === P.mealEv), { data: ords } = await sb('meal_orders').select('*').eq('event_id', ev.id).order('person_name'); const O = ords || [];
+      const g = {}; O.forEach(o => { const k = o.meal.toLowerCase().replace(/\s+/g, ' ').trim(); g[k] = g[k] || {meal: o.meal.trim(), n: 0, people: [], notes: []}; g[k].n++; g[k].people.push(o.person_name); if (o.note) g[k].notes.push(o.person_name.split(' ')[0] + ': ' + o.note); });
+      const groups = Object.values(g).sort((a, b) => b.n - a.n), done = new Set(O.filter(o => o.member_id).map(o => o.member_id)), missing = allMembers.filter(m => !done.has(m.id));
+      P._ord = {ev, O, text: `Mega Meka • ${fDay(ev.event_date)} yemek siparişi\n` + groups.map(x => `${x.n}× ${x.meal}${x.notes.length ? ' (' + x.notes.join(', ') + ')' : ''}`).join('\n') + `\nToplam: ${O.length} kişi`};
+      body(`<div class="space-y-4"><div class="flex flex-wrap gap-2 items-center">${evs.map(e => `<button class="chip ${e.id === ev.id ? 'on' : ''}" onclick="P.mealEv='${e.id}';A.meals()">${fDay(e.event_date)}</button>`).join('')}</div>
+        <div class="cyber-card rounded-2xl p-4"><div class="flex flex-wrap items-center justify-between gap-2 mb-3"><div><h3 class="ph">Toplu Sipariş • ${fDay(ev.event_date)}</h3><p class="text-xs text-slate-400">${O.length} kişi yazdı • ${missing.length} üye henüz yazmadı</p></div><div class="flex gap-2"><button class="chip" onclick="copyTxt(P._ord.text)">📋 Siparişi Kopyala</button><button class="chip" onclick="toggleMeal('${ev.id}',${!ev.meal_open})">${ev.meal_open ? '🔒 Siparişi Kapat' : '🔓 Siparişi Aç'}</button></div></div>
+          ${groups.length ? `<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">${groups.map(x => `<div class="kcard"><div class="flex items-center gap-3"><span class="font-esports text-3xl font-black text-[#03c4fb]">${x.n}×</span><b class="text-white break-words">${esc(x.meal)}</b></div><div class="text-[11px] text-slate-400">${x.people.map(esc).join(', ')}</div>${x.notes.length ? `<div class="text-[11px] text-amber-400">${x.notes.map(esc).join(' • ')}</div>` : ''}</div>`).join('')}</div>` : '<p class="text-slate-500 text-sm">Henüz sipariş yok.</p>'}</div>
+        <div class="grid lg:grid-cols-2 gap-4"><div class="cyber-card rounded-2xl p-4 space-y-2"><h3 class="ph">Koç / Mentör Adına Ekle</h3><input id="maName" class="inp" maxlength="60" placeholder="İsim"><input id="maMeal" class="inp" maxlength="120" placeholder="Yemek"><input id="maNote" class="inp" maxlength="120" placeholder="Not"><button onclick="addMealAdmin()" class="w-full py-2 rounded-lg font-esports text-[11px] font-extrabold uppercase btn-neon-blue">Ekle</button>
+          <div class="text-xs text-slate-400 pt-2">Henüz yazmayanlar:</div><div class="flex flex-wrap gap-1.5">${missing.length ? missing.map(m => `<span class="badge" style="border-color:#475569;color:#cbd5e1">${esc(m.full_name)}</span>`).join('') : '<span class="text-xs text-[#22c55e]">Herkes yazdı 🎉</span>'}</div></div>
+          <div class="cyber-card rounded-2xl p-4"><h3 class="ph mb-2">Kişi Bazlı Liste</h3><div class="space-y-1.5 max-h-80 overflow-y-auto">${O.map(o => `<div class="row"><div class="min-w-0 flex-1"><b class="text-white text-sm">${esc(o.person_name)}</b> <span class="text-sm text-slate-300">— ${esc(o.meal)}</span>${o.note ? `<div class="text-[11px] text-amber-400">${esc(o.note)}</div>` : ''}</div><button class="act-b text-xs text-[#ff003c]" onclick="delRow2('meal_orders','${o.id}','meals')">✕</button></div>`).join('') || '<p class="text-slate-500 text-sm">Boş.</p>'}</div></div></div></div>`);
+    };
+    async function toggleMeal(id, open) { const { error } = await sb('cal_events').update({meal_open: open}).eq('id', id); if (error) return toast(error.message); A.meals(); }
+    async function addMealAdmin() {
+      const n = $('maName').value.trim(), m = $('maMeal').value.trim(); if (!n || !m) return toast('İsim ve yemek gir.');
+      const { error } = await sb('meal_orders').upsert({event_id: P.mealEv, person_name: n, meal: m, note: $('maNote').value.trim() || null, person_key: 'n:' + n.toLowerCase()}, {onConflict: 'event_id,person_key'});
+      if (error) return toast(error.message); A.meals();
+    }
+
+    A.cal = async () => {
+      const { data, error } = await sb('cal_events').select('*').order('event_date', {ascending: true}).limit(200); if (error) return setupErr(error);
+      const up = data.filter(e => e.event_date >= todayStr()), past = data.filter(e => e.event_date < todayStr()).reverse().slice(0, 15), card = e => `<div class="flex items-center gap-1.5">${calCard(e).replace('class="row"', 'class="row flex-1"')}<div class="flex flex-col gap-1"><button class="act-b text-[10px] text-[#ff003c]" onclick="delRow2('cal_events','${e.id}','cal')">✕</button></div></div>`;
+      body(`<div class="grid lg:grid-cols-3 gap-4"><div class="cyber-card rounded-2xl p-4 space-y-2 lg:col-span-1 h-fit"><h3 class="ph">➕ Etkinlik / Çalışma Günü</h3><input id="ceTitle" class="inp" maxlength="100" placeholder="Başlık (örn: Mekanik atölye çalışması)"><input id="ceDate" type="date" class="inp" value="${todayStr()}"><div class="grid grid-cols-2 gap-2"><input id="ceStart" type="time" class="inp"><input id="ceEnd" type="time" class="inp"></div><select id="ceKind" class="inp">${KINDS.map(k => `<option>${k}</option>`).join('')}</select><input id="ceNote" class="inp" maxlength="300" placeholder="Not (isteğe bağlı)"><button onclick="addEvent()" class="w-full py-2.5 rounded-lg font-esports text-xs font-extrabold uppercase btn-neon-blue">Takvime Ekle</button><p class="text-[11px] text-slate-500">Tüm üyeler portalda görür. “Çalışma” günleri yemek siparişine açılır.</p></div>
+        <div class="lg:col-span-2 space-y-2"><h3 class="ph">Yaklaşanlar</h3>${up.length ? up.map(card).join('') : '<p class="text-slate-500 text-sm">Yaklaşan etkinlik yok.</p>'}${past.length ? `<details class="pt-2"><summary class="text-xs text-slate-400 cursor-pointer">Geçmiş (${past.length})</summary><div class="space-y-2 mt-2">${past.map(card).join('')}</div></details>` : ''}</div></div>`);
+    };
+    async function addEvent() {
+      const title = $('ceTitle').value.trim(), d = $('ceDate').value; if (!title || !d) return toast('Başlık ve tarih gerekli.');
+      const { error } = await sb('cal_events').insert({title, event_date: d, start_time: $('ceStart').value || null, end_time: $('ceEnd').value || null, kind: $('ceKind').value, note: $('ceNote').value.trim() || null});
+      if (error) return toast(error.message); toast('Takvime eklendi ✔', 'ok'); A.cal();
+    }
+
+    A.board = async () => {
+      const { data, error } = await sb('tasks').select('*').order('created_at', {ascending: false}).limit(300); if (error) return setupErr(error); P._tasks = data;
+      const who = [...new Set(data.map(t => t.assignee_name).filter(Boolean))].sort(), list = data.filter(t => !P.tf || t.assignee_name === P.tf), today = todayStr();
+      body(`<div class="flex flex-wrap items-center gap-2 mb-3"><button class="chip" style="border-color:#03c4fb;color:#03c4fb" onclick="openTask()">➕ Yeni Görev</button><select class="inp" style="width:auto" onchange="P.tf=this.value;A.board()"><option value="">Herkes</option>${who.map(n => `<option ${P.tf === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
+        <div class="grid md:grid-cols-2 xl:grid-cols-4 gap-3">${TSTAT.map((st, si) => { const c = list.filter(t => t.status === st); return `<div class="kcol"><div class="flex justify-between mb-2"><b class="ph">${st}</b><span class="badge">${c.length}</span></div><div class="space-y-2">${c.map(t => `<div class="kcard"><div class="flex justify-between gap-2"><b class="text-white text-sm break-words">${esc(t.title)}</b><span class="w-2 h-2 rounded-full mt-1.5 shrink-0" style="background:${PCOL[t.priority]}"></span></div>${t.assignee_name ? `<div class="text-[11px] text-[#a78bfa]">👤 ${esc(t.assignee_name)}</div>` : ''}${t.due_date ? `<div class="text-[11px] ${t.due_date < today && st !== 'Tamamlandı' ? 'text-[#ff4d6a]' : 'text-slate-400'}">📅 ${fDay(t.due_date)}</div>` : ''}<div class="pbar"><i style="width:${t.progress}%"></i></div><div class="text-[10px] text-slate-500">${t.progress}%${t.last_note ? ' • ' + esc(t.last_note) : ''}</div>
+          <div class="flex gap-1.5">${si > 0 ? `<button class="act-b text-xs" onclick="moveTask('${t.id}',-1)">◀</button>` : ''}${si < 3 ? `<button class="act-b text-xs" onclick="moveTask('${t.id}',1)">▶</button>` : ''}<button class="act-b text-xs text-[#03c4fb] ml-auto" onclick="openTask('${t.id}')">✎</button><button class="act-b text-xs text-[#ff003c]" onclick="delRow2('tasks','${t.id}','board')">✕</button></div></div>`).join('') || '<p class="text-[11px] text-slate-600 text-center py-2">Boş</p>'}</div></div>`; }).join('')}</div>`);
+    };
+    async function moveTask(id, d) {
+      const t = P._tasks.find(x => x.id === id), i = TSTAT.indexOf(t.status) + d; if (i < 0 || i > 3) return;
+      const row = {status: TSTAT[i], updated_at: new Date().toISOString()}; if (TSTAT[i] === 'Tamamlandı') row.progress = 100;
+      const { error } = await sb('tasks').update(row).eq('id', id); if (error) return toast(error.message); A.board();
+    }
+    function openTask(id) {
+      const t = id ? P._tasks.find(x => x.id === id) : {}; P.tid = id || null;
+      pModal(`<h3 class="ph mb-3">${id ? '✎ Görevi Düzenle' : '➕ Yeni Görev'}</h3><div class="space-y-2"><input id="tkTitle" class="inp" maxlength="120" placeholder="Görev başlığı *" value="${esc(t.title || '')}"><textarea id="tkDesc" class="inp" rows="2" maxlength="500" placeholder="Açıklama">${esc(t.description || '')}</textarea>
+        <select id="tkWho" class="inp"><option value="">— Atanmamış —</option><optgroup label="Öğrenciler">${allMembers.map(m => `<option value="m:${m.id}" ${t.assignee_id === m.id ? 'selected' : ''}>${esc(m.full_name)}</option>`).join('')}</optgroup><optgroup label="Koçlar">${coachesList.map(c => `<option value="n:${esc(c.full_name)}" ${!t.assignee_id && t.assignee_name === c.full_name ? 'selected' : ''}>${esc(c.full_name)}</option>`).join('')}</optgroup></select>
+        <div class="grid grid-cols-2 gap-2"><input id="tkDue" type="date" class="inp" value="${t.due_date || ''}"><select id="tkPri" class="inp">${['Düşük','Normal','Yüksek'].map(x => `<option ${x === (t.priority || 'Normal') ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+        <select id="tkSt" class="inp">${TSTAT.map(x => `<option ${x === (t.status || 'Yapılacak') ? 'selected' : ''}>${x}</option>`).join('')}</select><div class="flex items-center gap-2"><input id="tkPg" type="range" min="0" max="100" step="5" value="${t.progress || 0}" class="flex-1" oninput="$('tkPgv').textContent=this.value+'%'"><b id="tkPgv" class="text-[#03c4fb] w-12 text-right">${t.progress || 0}%</b></div>
+        <button onclick="saveTaskAdmin()" class="w-full py-2.5 rounded-lg font-esports text-xs font-extrabold uppercase btn-neon-blue">Kaydet</button></div>`);
+    }
+    async function saveTaskAdmin() {
+      const title = $('tkTitle').value.trim(); if (!title) return toast('Başlık gerekli.');
+      const w = $('tkWho').value, mem = w.startsWith('m:') ? allMembers.find(m => m.id === w.slice(2)) : null, st = $('tkSt').value;
+      const row = {title, description: $('tkDesc').value.trim() || null, assignee_id: mem ? mem.id : null, assignee_name: mem ? mem.full_name : (w.startsWith('n:') ? w.slice(2) : null), due_date: $('tkDue').value || null, priority: $('tkPri').value, status: st, progress: st === 'Tamamlandı' ? 100 : parseInt($('tkPg').value, 10), updated_at: new Date().toISOString()};
+      const { error } = P.tid ? await sb('tasks').update(row).eq('id', P.tid) : await sb('tasks').insert(row);
+      if (error) return toast(error.message); closeM('pModal'); toast('Görev kaydedildi ✔', 'ok'); A.board();
+    }
+
+    A.spons = async () => {
+      const { data, error } = await sb('site_sponsors').select('*').order('sort').order('created_at'); if (error) return setupErr(error);
+      body(`<div class="grid lg:grid-cols-3 gap-4"><div class="cyber-card rounded-2xl p-4 space-y-2 h-fit"><h3 class="ph">➕ Sponsor Ekle</h3><input id="spName" class="inp" maxlength="60" placeholder="Firma adı *"><input id="spTag" class="inp" maxlength="40" placeholder="Etiket (örn: Resmi Sponsor)"><input id="spLogo" type="file" accept="image/*" class="text-xs text-slate-300 w-full"><button id="spSave" onclick="addSponsor()" class="w-full py-2.5 rounded-lg font-esports text-xs font-extrabold uppercase btn-neon-blue">Ekle</button><p class="text-[11px] text-slate-500">Eklediğin sponsorlar ana sayfada görünür. Liste doluysa varsayılan sponsorlar yerini bunlara bırakır.</p></div>
+        <div class="lg:col-span-2 space-y-2"><div class="flex items-center justify-between"><h3 class="ph">Yayındaki Sponsorlar</h3>${data.length ? '' : '<button class="chip" onclick="importSponsors()">⬇ Mevcut sponsorları içe aktar</button>'}</div>${data.length ? data.map(x => `<div class="row">${x.logo_url ? `<div class="logo-tile" style="width:90px;height:52px;padding:.25rem;flex:none"><img src="${esc(x.logo_url)}" alt=""></div>` : '<div class="text-2xl w-[90px] text-center">🏢</div>'}<div class="min-w-0 flex-1"><b class="text-white">${esc(x.name)}</b><div class="text-[11px] text-slate-400">${esc(x.tag || '')}</div></div><button class="act-b text-xs text-[#ff003c]" onclick="delRow2('site_sponsors','${x.id}','spons')">✕ Kaldır</button></div>`).join('') : '<p class="text-slate-500 text-sm">Veritabanında sponsor yok; ana sayfada varsayılan liste gösteriliyor.</p>'}</div></div>`);
+    };
+    async function addSponsor() {
+      const name = $('spName').value.trim(); if (!name) return toast('Firma adı gerekli.');
+      const btn = $('spSave'); btn.disabled = true; let logo_url = null; const file = $('spLogo').files[0];
+      if (file) { try { const blob = await shrink(file), path = 'sponsors/' + Date.now() + '.jpg'; const { error: ue } = await supabaseClient.storage.from('store-images').upload(path, blob, {contentType: 'image/jpeg'}); if (ue) throw ue; logo_url = supabaseClient.storage.from('store-images').getPublicUrl(path).data.publicUrl; } catch (e) { btn.disabled = false; return toast('Logo yüklenemedi: ' + e.message); } }
+      const { error } = await sb('site_sponsors').insert({name, tag: $('spTag').value.trim() || 'Resmi Sponsor', logo_url, sort: Date.now() % 1e9});
+      btn.disabled = false; if (error) return toast(error.message); toast('Sponsor eklendi ✔', 'ok'); A.spons();
+    }
+    async function importSponsors() { const { error } = await sb('site_sponsors').insert(SPONSORS.map((x, i) => ({name: x.name, tag: x.tag, logo_url: x.logo || null, sort: i}))); if (error) return toast(error.message); toast('Aktarıldı ✔', 'ok'); A.spons(); }
+
+    supabaseClient.auth.onAuthStateChange(() => { if (!$('portalMain').classList.contains('hidden')) setTimeout(loadPortal, 400); });
+    addEventListener('keydown', e => { if (e.key === 'Escape') closeM('pModal'); });
 
     checkAuth();
   </script>
