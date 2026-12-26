@@ -199,6 +199,12 @@ window.addEventListener('error',function(e){if(!e.message||/^Script error/.test(
     .sp-bronze .spc{min-height:118px;padding:.7rem;gap:.3rem}
     .sp-bronze .logo-tile{height:62px;padding:.35rem}.sp-bronze .spc .font-bold{font-size:.8rem}.sp-bronze .mono{width:38px;height:38px;font-size:15px}
     @media (max-width:639px){.tier-h{font-size:11px;letter-spacing:.14em}.sp-gold .logo-tile{height:130px}.sp-gold .spc{min-height:200px}}
+  
+    .gal{columns:2;column-gap:.6rem}@media(min-width:768px){.gal{columns:3}}@media(min-width:1024px){.gal{columns:4}}
+    .gal img{width:100%;display:block;margin-bottom:.6rem;border-radius:.6rem;cursor:zoom-in;break-inside:avoid;filter:var(--fi,none);transition:.2s}.gal img:hover{transform:scale(1.02)}
+    #galPrev img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:.6rem;cursor:zoom-in;filter:var(--fi,none)}
+    .lb-b{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:26px;line-height:1;z-index:2}
+    .mini-bar{height:6px;background:#1e293b;border-radius:3px;overflow:hidden}.mini-bar i{display:block;height:100%;background:linear-gradient(90deg,#03c4fb,#ec1824)}
   </style>
 </head>
 <body class="min-h-screen pb-16">
@@ -321,6 +327,13 @@ window.addEventListener('error',function(e){if(!e.message||/^Script error/.test(
         <button onclick="showView('score')" class="lcard text-left" style="--c:#03c4fb"><div class="text-4xl">🏆</div><div class="font-esports font-extrabold text-white mt-2">CANLI SKOR PLATFORMU</div><p class="text-sm text-slate-400 mt-1">Takım içi performans puanları, liderlik tablosu ve komuta kadrosu.</p><span class="lgo">Görüntüle →</span></button>
         <button onclick="showView('store')" class="lcard text-left" style="--c:#ec1824"><div class="text-4xl">🛒</div><div class="font-esports font-extrabold text-white mt-2">MEGAMEKA STORE</div><p class="text-sm text-slate-400 mt-1">Takım ürünlerini incele, sipariş ver; ödeme okulda elden teslimde.</p><span class="lgo">Mağazaya git →</span></button>
         <button onclick="showView('portal')" class="lcard text-left" style="--c:#a78bfa"><div class="text-4xl">👤</div><div class="font-esports font-extrabold text-white mt-2">TAKIM PORTALI</div><p class="text-sm text-slate-400 mt-1">Kodunla giriş yap: profil, itiraz, mesaj, yemek, takvim ve görevler.</p><span class="lgo">Giriş yap →</span></button>
+      </section>
+
+      <!-- GALERİ ÖNİZLEME -->
+      <section id="galeriSec" class="hidden">
+        <h3 class="sec-t text-center">Mega Meka <span class="text-[#ec1824]">Galeri</span></h3>
+        <div id="galPrev" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-6"></div>
+        <div class="text-center mt-4"><button onclick="showView('gallery')" class="chip">📸 Tüm Fotoğraflar →</button></div>
       </section>
 
       <!-- SPONSORLAR -->
@@ -762,6 +775,22 @@ window.addEventListener('error',function(e){if(!e.message||/^Script error/.test(
   </main>
   <div id="pModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4" onclick="if(event.target===this)closeM('pModal')">
     <div class="cyber-card rounded-2xl p-5 w-full max-w-lg"><div id="pModalBody"></div></div>
+  </div>
+
+  <!-- ===== GALERİ ===== -->
+  <main id="galleryMain" class="hidden relative z-10 max-w-7xl mx-auto px-4 mt-6 space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div><h2 class="font-esports text-xl sm:text-2xl font-extrabold text-white">📸 MEGA MEKA <span class="text-[#ec1824]">GALERİ</span></h2><p class="text-xs text-slate-400 mt-1">Geçmiş sezonlardan bugüne anılarımız.</p></div>
+      <button onclick="showView('landing')" class="chip">← Ana Sayfa</button>
+    </div>
+    <div id="galChips" class="flex flex-wrap gap-1.5"></div>
+    <div id="galGrid" class="gal"></div>
+  </main>
+  <div id="lbModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/90 p-2" onclick="if(event.target===this)closeLb()">
+    <button onclick="lbNav(-1)" class="lb-b" style="left:.5rem" aria-label="Önceki">‹</button>
+    <figure class="max-w-full text-center"><img id="lbImg" alt="" class="max-h-[82vh] max-w-full mx-auto rounded-lg"><figcaption id="lbCap" class="text-sm text-slate-300 mt-2"></figcaption></figure>
+    <button onclick="lbNav(1)" class="lb-b" style="right:.5rem" aria-label="Sonraki">›</button>
+    <button onclick="closeLb()" class="lb-b" style="right:.5rem;top:.5rem;transform:none" aria-label="Kapat">✕</button>
   </div>
 
   <!-- Sepet -->
@@ -1303,16 +1332,17 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
     const openM = id => { $(id).classList.remove('hidden'); $(id).classList.add('flex'); };
     const closeM = id => { $(id).classList.add('hidden'); $(id).classList.remove('flex'); };
     const isAdmin = () => document.body.classList.contains('admin-on');
-    const VIEWS = {landing: 'landingMain', score: 'homeMain', store: 'storeMain', portal: 'portalMain'};
-    const hashView = () => { try { return {'#store': 'store', '#score': 'score', '#portal': 'portal'}[location.hash] || 'landing'; } catch (e) { return 'landing'; } };
+    const VIEWS = {landing: 'landingMain', score: 'homeMain', store: 'storeMain', portal: 'portalMain', gallery: 'galleryMain'};
+    const hashView = () => { try { return {'#store': 'store', '#score': 'score', '#portal': 'portal', '#gallery': 'gallery'}[location.hash] || 'landing'; } catch (e) { return 'landing'; } };
     let landingInit = false;
     function applyView(v) {
       Object.entries(VIEWS).forEach(([k, id]) => $(id).classList.toggle('hidden', k !== v));
       document.body.classList.toggle('v-score', v === 'score'); document.body.classList.toggle('in-store', v === 'store');
-      document.title = {landing: "MEGA MEKA #12531 | Gaziantep'in İlk Resmi FRC Takımı", score: 'Skor Platformu | MEGA MEKA #12531', store: 'MegaMeka Store | MEGA MEKA #12531', portal: 'Takım Portalı | MEGA MEKA #12531'}[v];
+      document.title = {landing: "MEGA MEKA #12531 | Gaziantep'in İlk Resmi FRC Takımı", score: 'Skor Platformu | MEGA MEKA #12531', store: 'MegaMeka Store | MEGA MEKA #12531', portal: 'Takım Portalı | MEGA MEKA #12531', gallery: 'Galeri | MEGA MEKA #12531'}[v];
       scrollTo({top: 0});
       if (v === 'store' && typeof loadStore === 'function') loadStore();
       if (v === 'portal' && typeof loadPortal === 'function') loadPortal();
+      if (v === 'gallery' && typeof loadGallery === 'function') loadGallery();
       if (v === 'landing' && !landingInit) { landingInit = true; if (typeof countUp === 'function') { countUp('lsStu', 22); countUp('lsMen', 2); countUp('lsUnit', 4); } }
     }
     function showView(v) {
@@ -1702,6 +1732,31 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
 
 </script>
 <script>
+    // ===== GALERİ (herkese açık) =====
+    let GAL = [], galYear = '', lbI = 0, galList = [], galPrevList = [];
+    async function loadGallery() {
+      const { data } = await supabaseClient.from('gallery_photos').select('*').order('year', {ascending: false}).order('created_at', {ascending: false}).limit(500);
+      GAL = data || []; renderGallery();
+    }
+    function renderGallery() {
+      const years = [...new Set(GAL.map(p => p.year))];
+      $('galChips').innerHTML = years.length ? ['', ...years].map(y => `<button class="chip ${String(galYear) === String(y) ? 'on' : ''}" onclick="galYear='${y}';renderGallery()">${y === '' ? 'Tümü' : y}</button>`).join('') : '';
+      galList = GAL.filter(p => !galYear || String(p.year) === String(galYear));
+      $('galGrid').innerHTML = galList.length ? galList.map((p, i) => `<img src="${esc(p.thumb_url || p.image_url)}" alt="${esc(p.caption || 'Mega Meka ' + p.year)}" loading="lazy" decoding="async" onclick="openLb(${i})">`).join('') : '<p class="text-center text-slate-500 py-10">Henüz fotoğraf eklenmedi.</p>';
+    }
+    function showLb() { const p = galList[lbI]; if (!p) return; $('lbImg').src = p.image_url; $('lbCap').textContent = [p.year, p.album, p.caption].filter(Boolean).join(' • '); }
+    function openLb(i) { lbI = i; showLb(); $('lbModal').classList.remove('hidden'); $('lbModal').classList.add('flex'); }
+    function lbNav(d) { if (!galList.length) return; lbI = (lbI + d + galList.length) % galList.length; showLb(); }
+    function closeLb() { $('lbModal').classList.add('hidden'); $('lbModal').classList.remove('flex'); }
+    addEventListener('keydown', e => { if ($('lbModal').classList.contains('hidden')) return; if (e.key === 'Escape') closeLb(); if (e.key === 'ArrowLeft') lbNav(-1); if (e.key === 'ArrowRight') lbNav(1); });
+    { let x0 = null; const m = $('lbModal'); m.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, {passive: true}); m.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) lbNav(dx < 0 ? 1 : -1); x0 = null; }); }
+    // Ana sayfa önizlemesi (fotoğraf yoksa bölüm görünmez)
+    supabaseClient.from('gallery_photos').select('*').order('created_at', {ascending: false}).limit(8).then(({ data }) => {
+      if (!data || !data.length) return; galPrevList = data; $('galeriSec').classList.remove('hidden');
+      $('galPrev').innerHTML = data.map((p, i) => `<img src="${esc(p.thumb_url || p.image_url)}" alt="${esc(p.caption || 'Mega Meka galeri')}" loading="lazy" decoding="async" onclick="galList=galPrevList;openLb(${i})">`).join('');
+    });
+</script>
+<script>
     // ===== TAKIM PORTALI =====
     const P = {mode: 'none', tab: '', code: '', stu: null}, S = {}, A = {};
     try { P.code = localStorage.getItem('mm_code') || ''; } catch (e) {}
@@ -1711,7 +1766,7 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
     const KINDS = ['Çalışma','Etkinlik','Yarışma','Toplantı','Diğer'], KCOL = {'Çalışma': '#03c4fb', 'Etkinlik': '#a78bfa', 'Yarışma': '#ec1824', 'Toplantı': '#fbbf24', 'Diğer': '#94a3b8'};
     const TSTAT = ['Yapılacak','Devam Ediyor','İncelemede','Tamamlandı'], PCOL = {'Yüksek': '#ec1824', 'Normal': '#03c4fb', 'Düşük': '#94a3b8'};
     const STU_TABS = [['profile','👤 Profil'],['scores','🏆 Puanlarım'],['msg','✉️ Mesaj'],['meal','🍽 Yemek'],['cal','📅 Takvim'],['tasks','✅ Görevler']];
-    const ADM_TABS = [['codes','🔑 Kodlar'],['disp','⚖️ İtirazlar'],['msgs','✉️ Mesajlar'],['meals','🍽 Yemek'],['cal','📅 Takvim'],['board','📋 Görevler'],['spons','🤝 Sponsorlar']];
+    const ADM_TABS = [['codes','🔑 Kodlar'],['disp','⚖️ İtirazlar'],['msgs','✉️ Mesajlar'],['meals','🍽 Yemek'],['rest','🍴 Restoranlar'],['cal','📅 Takvim'],['board','📋 Görevler'],['spons','🤝 Sponsorlar'],['gal','🖼 Galeri']];
     const rpc = (fn, a) => supabaseClient.rpc(fn, a), sb = t => supabaseClient.from(t);
     const nmOf = id => (allMembers.find(m => String(m.id) === String(id)) || {}).full_name || 'Silinmiş üye';
     const deptOf = id => (allMembers.find(m => String(m.id) === String(id)) || {}).department || '';
@@ -1737,7 +1792,7 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
     async function stuLoad() {
       const { data, error } = await rpc('student_dashboard', {p_code: P.code});
       if (error) { stuLogout(true); toast(error.message.includes('Geçersiz') ? 'Geçersiz veya iptal edilmiş kod.' : 'Portal hazır değil: ' + error.message); return; }
-      P.stu = data; P.mode = 'student'; if (!STU_TABS.some(t => t[0] === P.tab)) P.tab = 'profile';
+      P.stu = data; P.mode = 'student'; if (!stuTabs().some(t => t[0] === P.tab)) P.tab = 'profile';
     }
     async function stuLogin() {
       const c = $('codeIn').value.trim().toUpperCase(); if (c.length !== 8) return toast('8 haneli kodunu gir.');
@@ -1747,7 +1802,7 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
     function stuLogout(silent) { P.code = ''; P.stu = null; P.mode = 'none'; try { localStorage.removeItem('mm_code'); } catch (e) {} if (!silent) renderPortal(); }
     function setTab(k) { P.tab = k; renderPortal(); }
     function renderPortal() {
-      const tabs = P.mode === 'admin' ? ADM_TABS : P.mode === 'student' ? STU_TABS : [];
+      const tabs = P.mode === 'admin' ? ADM_TABS : P.mode === 'student' ? stuTabs() : [];
       $('pHead').innerHTML = P.mode === 'student' ? `<div class="flex items-center justify-between gap-3"><div class="min-w-0"><h2 class="font-esports text-lg sm:text-xl font-extrabold text-white truncate">${esc(P.stu.profile?.avatar || '🤖')} ${esc(P.stu.me.full_name)}</h2><p class="text-xs text-slate-400">Takım Portalı</p></div><button onclick="stuLogout()" class="chip">Çıkış</button></div>`
         : P.mode === 'admin' ? '<h2 class="font-esports text-lg sm:text-xl font-extrabold text-white">🛡️ Yönetim Merkezi</h2><p class="text-xs text-slate-400">Kodlar, itirazlar, mesajlar, yemek, takvim, görevler ve sponsorlar.</p>' : '';
       $('pTabs').innerHTML = tabs.map(([k, l]) => `<button class="chip ${P.tab === k ? 'on' : ''}" style="white-space:nowrap" onclick="setTab('${k}')">${l}</button>`).join('');
@@ -1779,19 +1834,7 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
     function openDispute(id) { pModal(`<h3 class="ph mb-3">⚖️ Puana İtiraz Et</h3><textarea id="dpReason" maxlength="500" rows="4" class="inp" placeholder="İtiraz gerekçeni yaz (en az 5 karakter)"></textarea><button onclick="sendDispute('${id}')" class="w-full mt-3 py-2.5 rounded-lg font-esports text-xs font-extrabold uppercase btn-neon-blue">Gönder</button>`); }
     async function sendDispute(id) { const r = $('dpReason').value.trim(); if (r.length < 5) return toast('Gerekçeni biraz daha açıkla.'); closeM('pModal'); await act('student_dispute', {p_code: P.code, p_log_id: id, p_reason: r}, 'İtirazın mentörlere iletildi ✔'); }
 
-    S.msg = () => {
-      const M = P.stu.messages, C = P.stu.coaches;
-      body(`<div class="grid lg:grid-cols-2 gap-4"><div class="cyber-card rounded-2xl p-4 space-y-2"><h3 class="ph">Mentöre Mesaj Bırak</h3><select id="msCoach" class="inp"><option value="">Tüm mentörler</option>${C.map(c => `<option value="${c.id}">${esc(c.full_name)}${c.title ? ' — ' + esc(c.title) : ''}</option>`).join('')}</select><textarea id="msBody" maxlength="800" rows="5" class="inp" placeholder="Mesajını yaz..."></textarea><button onclick="sendMsg()" class="w-full py-2.5 rounded-lg font-esports text-xs font-extrabold uppercase btn-neon-blue">Gönder</button></div>
-        <div class="cyber-card rounded-2xl p-4"><h3 class="ph">Gönderdiklerim</h3><div class="space-y-2 mt-3">${M.length ? M.map(m => `<div class="row" style="flex-direction:column;align-items:stretch"><div class="flex justify-between gap-2"><b class="text-xs text-slate-300">→ ${esc(m.coach_name || 'Mentör')}</b><span class="badge">${esc(m.status)}</span></div><div class="text-sm text-slate-200 break-words">${esc(m.body)}</div>${m.reply ? `<div class="text-sm text-[#03c4fb] break-words">↳ ${esc(m.reply)}</div>` : ''}<div class="text-[10px] text-slate-500">${fmtD(m.created_at)}</div></div>`).join('') : '<p class="text-slate-500 text-sm">Henüz mesajın yok.</p>'}</div></div></div>`);
-    };
-    async function sendMsg() { const b = $('msBody').value.trim(); if (b.length < 2) return toast('Mesajını yaz.'); await act('student_message', {p_code: P.code, p_coach_id: $('msCoach').value || null, p_body: b}, 'Mesajın mentöre iletildi ✔'); }
 
-    S.meal = () => {
-      const ev = P.stu.events.filter(e => e.kind === 'Çalışma' && e.event_date >= todayStr()); P._ev = ev;
-      body(ev.length ? `<p class="text-xs text-slate-400 mb-3">Çalışma gününden önce ne yemek istediğini yaz; mentörler toplu sipariş verecek.</p><div class="grid md:grid-cols-2 gap-3">${ev.map((e, i) => { const m = P.stu.meals.find(x => x.event_id === e.id) || {};
-        return `<div class="cyber-card rounded-2xl p-4 space-y-2"><div class="flex justify-between"><b class="text-white">${fDay(e.event_date)}</b><span class="text-xs text-slate-400">${esc(e.start_time || '')}</span></div><div class="text-xs text-slate-400">${esc(e.title)}</div>${e.meal_open ? `<input id="ml${i}" maxlength="120" class="inp" placeholder="Ne yemek istersin? (örn: tavuk dürüm, ayran)" value="${esc(m.meal || '')}"><input id="mn${i}" maxlength="120" class="inp" placeholder="Not (acısız, soğansız...)" value="${esc(m.note || '')}"><button onclick="saveMeal(${i})" class="w-full py-2 rounded-lg font-esports text-[11px] font-extrabold uppercase btn-neon-blue">${m.meal ? 'Güncelle' : 'Kaydet'}</button>` : `<div class="text-amber-400 text-sm">Sipariş kapandı${m.meal ? ': <b>' + esc(m.meal) + '</b>' : ''}</div>`}</div>`; }).join('')}</div>` : empty('Yaklaşan çalışma günü yok.'));
-    };
-    const saveMeal = i => act('student_meal_set', {p_code: P.code, p_event_id: P._ev[i].id, p_meal: $('ml' + i).value, p_note: $('mn' + i).value}, 'Yemek tercihin kaydedildi 🍽');
 
     S.cal = () => { const ev = P.stu.events.filter(e => e.event_date >= todayStr()); body(ev.length ? `<div class="grid md:grid-cols-2 gap-2">${ev.map(calCard).join('')}</div>` : empty('Yaklaşan etkinlik yok.')); };
 
@@ -1836,6 +1879,7 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
     }
     async function delRow2(tbl, id, tab) { if (!confirm('Kayıt silinsin mi?')) return; const { error } = await sb(tbl).delete().eq('id', id); if (error) return toast(error.message); A[tab](); }
 
+
     A.msgs = async () => {
       const { data, error } = await sb('mentor_messages').select('*').order('created_at', {ascending: false}).limit(100); if (error) return setupErr(error);
       P._msgs = data; const names = [...new Set(data.map(m => m.coach_name).filter(Boolean))], list = data.map((m, i) => ({m, i})).filter(x => !P.mf || x.m.coach_name === P.mf);
@@ -1846,27 +1890,6 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
     async function replyMsg(i) { const r = $('mr' + i).value.trim(); if (!r) return toast('Yanıt yaz.'); const { error } = await sb('mentor_messages').update({reply: r, status: 'Yanıtlandı'}).eq('id', P._msgs[i].id); if (error) return toast(error.message); toast('Yanıt gönderildi ✔', 'ok'); A.msgs(); }
     async function markMsg(i) { const { error } = await sb('mentor_messages').update({status: 'Okundu'}).eq('id', P._msgs[i].id); if (error) return toast(error.message); A.msgs(); }
 
-    A.meals = async () => {
-      const { data: evs, error } = await sb('cal_events').select('*').eq('kind', 'Çalışma').gte('event_date', todayStr()).order('event_date').limit(20); if (error) return setupErr(error);
-      if (!evs.length) return body(empty('Önce Takvim sekmesinden bir <b>Çalışma</b> günü ekle.'));
-      if (!P.mealEv || !evs.some(e => e.id === P.mealEv)) P.mealEv = evs[0].id;
-      const ev = evs.find(e => e.id === P.mealEv), { data: ords } = await sb('meal_orders').select('*').eq('event_id', ev.id).order('person_name'); const O = ords || [];
-      const g = {}; O.forEach(o => { const k = o.meal.toLowerCase().replace(/\s+/g, ' ').trim(); g[k] = g[k] || {meal: o.meal.trim(), n: 0, people: [], notes: []}; g[k].n++; g[k].people.push(o.person_name); if (o.note) g[k].notes.push(o.person_name.split(' ')[0] + ': ' + o.note); });
-      const groups = Object.values(g).sort((a, b) => b.n - a.n), done = new Set(O.filter(o => o.member_id).map(o => String(o.member_id))), missing = allMembers.filter(m => !done.has(String(m.id)));
-      P._ord = {ev, O, text: `Mega Meka • ${fDay(ev.event_date)} yemek siparişi\n` + groups.map(x => `${x.n}× ${x.meal}${x.notes.length ? ' (' + x.notes.join(', ') + ')' : ''}`).join('\n') + `\nToplam: ${O.length} kişi`};
-      body(`<div class="space-y-4"><div class="flex flex-wrap gap-2 items-center">${evs.map(e => `<button class="chip ${e.id === ev.id ? 'on' : ''}" onclick="P.mealEv='${e.id}';A.meals()">${fDay(e.event_date)}</button>`).join('')}</div>
-        <div class="cyber-card rounded-2xl p-4"><div class="flex flex-wrap items-center justify-between gap-2 mb-3"><div><h3 class="ph">Toplu Sipariş • ${fDay(ev.event_date)}</h3><p class="text-xs text-slate-400">${O.length} kişi yazdı • ${missing.length} üye henüz yazmadı</p></div><div class="flex gap-2"><button class="chip" onclick="copyTxt(P._ord.text)">📋 Siparişi Kopyala</button><button class="chip" onclick="toggleMeal('${ev.id}',${!ev.meal_open})">${ev.meal_open ? '🔒 Siparişi Kapat' : '🔓 Siparişi Aç'}</button></div></div>
-          ${groups.length ? `<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">${groups.map(x => `<div class="kcard"><div class="flex items-center gap-3"><span class="font-esports text-3xl font-black text-[#03c4fb]">${x.n}×</span><b class="text-white break-words">${esc(x.meal)}</b></div><div class="text-[11px] text-slate-400">${x.people.map(esc).join(', ')}</div>${x.notes.length ? `<div class="text-[11px] text-amber-400">${x.notes.map(esc).join(' • ')}</div>` : ''}</div>`).join('')}</div>` : '<p class="text-slate-500 text-sm">Henüz sipariş yok.</p>'}</div>
-        <div class="grid lg:grid-cols-2 gap-4"><div class="cyber-card rounded-2xl p-4 space-y-2"><h3 class="ph">Koç / Mentör Adına Ekle</h3><input id="maName" class="inp" maxlength="60" placeholder="İsim"><input id="maMeal" class="inp" maxlength="120" placeholder="Yemek"><input id="maNote" class="inp" maxlength="120" placeholder="Not"><button onclick="addMealAdmin()" class="w-full py-2 rounded-lg font-esports text-[11px] font-extrabold uppercase btn-neon-blue">Ekle</button>
-          <div class="text-xs text-slate-400 pt-2">Henüz yazmayanlar:</div><div class="flex flex-wrap gap-1.5">${missing.length ? missing.map(m => `<span class="badge" style="border-color:#475569;color:#cbd5e1">${esc(m.full_name)}</span>`).join('') : '<span class="text-xs text-[#22c55e]">Herkes yazdı 🎉</span>'}</div></div>
-          <div class="cyber-card rounded-2xl p-4"><h3 class="ph mb-2">Kişi Bazlı Liste</h3><div class="space-y-1.5 max-h-80 overflow-y-auto">${O.map(o => `<div class="row"><div class="min-w-0 flex-1"><b class="text-white text-sm">${esc(o.person_name)}</b> <span class="text-sm text-slate-300">— ${esc(o.meal)}</span>${o.note ? `<div class="text-[11px] text-amber-400">${esc(o.note)}</div>` : ''}</div><button class="act-b text-xs text-[#ff003c]" onclick="delRow2('meal_orders','${o.id}','meals')">✕</button></div>`).join('') || '<p class="text-slate-500 text-sm">Boş.</p>'}</div></div></div></div>`);
-    };
-    async function toggleMeal(id, open) { const { error } = await sb('cal_events').update({meal_open: open}).eq('id', id); if (error) return toast(error.message); A.meals(); }
-    async function addMealAdmin() {
-      const n = $('maName').value.trim(), m = $('maMeal').value.trim(); if (!n || !m) return toast('İsim ve yemek gir.');
-      const { error } = await sb('meal_orders').upsert({event_id: P.mealEv, person_name: n, meal: m, note: $('maNote').value.trim() || null, person_key: 'n:' + n.toLowerCase()}, {onConflict: 'event_id,person_key'});
-      if (error) return toast(error.message); A.meals();
-    }
 
     A.cal = async () => {
       const { data, error } = await sb('cal_events').select('*').order('event_date', {ascending: true}).limit(200); if (error) return setupErr(error);
@@ -1880,33 +1903,6 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
       if (error) return toast(error.message); toast('Takvime eklendi ✔', 'ok'); A.cal();
     }
 
-    A.board = async () => {
-      const { data, error } = await sb('tasks').select('*').order('created_at', {ascending: false}).limit(300); if (error) return setupErr(error); P._tasks = data;
-      const who = [...new Set(data.map(t => t.assignee_name).filter(Boolean))].sort(), list = data.filter(t => !P.tf || t.assignee_name === P.tf), today = todayStr();
-      body(`<div class="flex flex-wrap items-center gap-2 mb-3"><button class="chip" style="border-color:#03c4fb;color:#03c4fb" onclick="openTask()">➕ Yeni Görev</button><select class="inp" style="width:auto" onchange="P.tf=this.value;A.board()"><option value="">Herkes</option>${who.map(n => `<option ${P.tf === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
-        <div class="grid md:grid-cols-2 xl:grid-cols-4 gap-3">${TSTAT.map((st, si) => { const c = list.filter(t => t.status === st); return `<div class="kcol"><div class="flex justify-between mb-2"><b class="ph">${st}</b><span class="badge">${c.length}</span></div><div class="space-y-2">${c.map(t => `<div class="kcard"><div class="flex justify-between gap-2"><b class="text-white text-sm break-words">${esc(t.title)}</b><span class="w-2 h-2 rounded-full mt-1.5 shrink-0" style="background:${PCOL[t.priority]}"></span></div>${t.assignee_name ? `<div class="text-[11px] text-[#a78bfa]">👤 ${esc(t.assignee_name)}</div>` : ''}${t.due_date ? `<div class="text-[11px] ${t.due_date < today && st !== 'Tamamlandı' ? 'text-[#ff4d6a]' : 'text-slate-400'}">📅 ${fDay(t.due_date)}</div>` : ''}<div class="pbar"><i style="width:${t.progress}%"></i></div><div class="text-[10px] text-slate-500">${t.progress}%${t.last_note ? ' • ' + esc(t.last_note) : ''}</div>
-          <div class="flex gap-1.5">${si > 0 ? `<button class="act-b text-xs" onclick="moveTask('${t.id}',-1)">◀</button>` : ''}${si < 3 ? `<button class="act-b text-xs" onclick="moveTask('${t.id}',1)">▶</button>` : ''}<button class="act-b text-xs text-[#03c4fb] ml-auto" onclick="openTask('${t.id}')">✎</button><button class="act-b text-xs text-[#ff003c]" onclick="delRow2('tasks','${t.id}','board')">✕</button></div></div>`).join('') || '<p class="text-[11px] text-slate-600 text-center py-2">Boş</p>'}</div></div>`; }).join('')}</div>`);
-    };
-    async function moveTask(id, d) {
-      const t = P._tasks.find(x => x.id === id), i = TSTAT.indexOf(t.status) + d; if (i < 0 || i > 3) return;
-      const row = {status: TSTAT[i], updated_at: new Date().toISOString()}; if (TSTAT[i] === 'Tamamlandı') row.progress = 100;
-      const { error } = await sb('tasks').update(row).eq('id', id); if (error) return toast(error.message); A.board();
-    }
-    function openTask(id) {
-      const t = id ? P._tasks.find(x => x.id === id) : {}; P.tid = id || null;
-      pModal(`<h3 class="ph mb-3">${id ? '✎ Görevi Düzenle' : '➕ Yeni Görev'}</h3><div class="space-y-2"><input id="tkTitle" class="inp" maxlength="120" placeholder="Görev başlığı *" value="${esc(t.title || '')}"><textarea id="tkDesc" class="inp" rows="2" maxlength="500" placeholder="Açıklama">${esc(t.description || '')}</textarea>
-        <select id="tkWho" class="inp"><option value="">— Atanmamış —</option><optgroup label="Öğrenciler">${allMembers.map(m => `<option value="m:${m.id}" ${String(t.assignee_id) === String(m.id) ? 'selected' : ''}>${esc(m.full_name)}</option>`).join('')}</optgroup><optgroup label="Koçlar">${coachesList.map(c => `<option value="n:${esc(c.full_name)}" ${!t.assignee_id && t.assignee_name === c.full_name ? 'selected' : ''}>${esc(c.full_name)}</option>`).join('')}</optgroup></select>
-        <div class="grid grid-cols-2 gap-2"><input id="tkDue" type="date" class="inp" value="${t.due_date || ''}"><select id="tkPri" class="inp">${['Düşük','Normal','Yüksek'].map(x => `<option ${x === (t.priority || 'Normal') ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
-        <select id="tkSt" class="inp">${TSTAT.map(x => `<option ${x === (t.status || 'Yapılacak') ? 'selected' : ''}>${x}</option>`).join('')}</select><div class="flex items-center gap-2"><input id="tkPg" type="range" min="0" max="100" step="5" value="${t.progress || 0}" class="flex-1" oninput="$('tkPgv').textContent=this.value+'%'"><b id="tkPgv" class="text-[#03c4fb] w-12 text-right">${t.progress || 0}%</b></div>
-        <button onclick="saveTaskAdmin()" class="w-full py-2.5 rounded-lg font-esports text-xs font-extrabold uppercase btn-neon-blue">Kaydet</button></div>`);
-    }
-    async function saveTaskAdmin() {
-      const title = $('tkTitle').value.trim(); if (!title) return toast('Başlık gerekli.');
-      const w = $('tkWho').value, mem = w.startsWith('m:') ? allMembers.find(m => String(m.id) === w.slice(2)) : null, st = $('tkSt').value;
-      const row = {title, description: $('tkDesc').value.trim() || null, assignee_id: mem ? String(mem.id) : null, assignee_name: mem ? mem.full_name : (w.startsWith('n:') ? w.slice(2) : null), due_date: $('tkDue').value || null, priority: $('tkPri').value, status: st, progress: st === 'Tamamlandı' ? 100 : parseInt($('tkPg').value, 10), updated_at: new Date().toISOString()};
-      const { error } = P.tid ? await sb('tasks').update(row).eq('id', P.tid) : await sb('tasks').insert(row);
-      if (error) return toast(error.message); closeM('pModal'); toast('Görev kaydedildi ✔', 'ok'); A.board();
-    }
 
     const TIER_LIST = ['Altın', 'Gümüş', 'Bronz'], TIER_E = {'Altın': '🥇', 'Gümüş': '🥈', 'Bronz': '🥉'};
     const tierOpts = cur => TIER_LIST.map(t => `<option value="${t}" ${t === cur ? 'selected' : ''}>${TIER_E[t]} ${t}</option>`).join('');
@@ -1926,6 +1922,260 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
       btn.disabled = false; if (error) return tierErr(error); toast('Sponsor eklendi ✔', 'ok'); A.spons();
     }
     async function importSponsors() { const { error } = await sb('site_sponsors').insert(SPONSORS.map((x, i) => ({name: x.name, tier: x.tier || 'Bronz', tag: x.tag, logo_url: x.logo || null, sort: i}))); if (error) return tierErr(error); toast('Aktarıldı ✔', 'ok'); A.spons(); }
+
+    // ===== v2: roller, restoran/anket/menü, görev yetkileri, galeri yönetimi =====
+    const DEPTS = ['PR', 'Mekanik', 'Yazılım', 'Elektronik'];
+    const stuTabs = () => { const t = [...STU_TABS], r = P.stu && P.stu.role; if (r === 'leader') t.splice(1, 0, ['unit', '🧭 Birim']); if (r === 'captain') t.splice(1, 0, ['give', '📌 Görev Ver']); return t; };
+    const mny = v => '₺' + Number(v || 0).toLocaleString('tr-TR', {maximumFractionDigits: 2});
+    const mondayOf = d => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x.toLocaleDateString('en-CA'); };
+    const loadScript = src => new Promise((res, rej) => { if (document.querySelector(`script[data-src="${src}"]`)) return res(); const sc = document.createElement('script'); sc.src = src; sc.dataset.src = src; sc.onload = res; sc.onerror = () => rej(new Error('Kütüphane yüklenemedi')); document.head.appendChild(sc); });
+    const taskCard = t => `<div class="flex justify-between gap-2"><b class="text-white break-words">${esc(t.title)}</b><span class="badge" style="border-color:${PCOL[t.priority]};color:${PCOL[t.priority]}">${esc(t.priority)}</span></div>${t.description ? `<div class="text-sm text-slate-300">${esc(t.description)}</div>` : ''}<div class="text-[11px] text-slate-500">${t.created_by_name ? 'Veren: ' + esc(t.created_by_name) : ''}${t.due_date ? ' • Son: ' + fDay(t.due_date) : ''}</div>`;
+
+    // ---- Öğrenci: mesaj ----
+    S.msg = () => {
+      const M = P.stu.messages, C = P.stu.coaches, d = P.stu.dept, r = P.stu.role;
+      body(`<div class="grid lg:grid-cols-2 gap-4"><div class="cyber-card rounded-2xl p-4 space-y-2"><h3 class="ph">Mesaj Bırak</h3><select id="msCoach" class="inp"><option value="">Tüm mentörler</option>${d && r !== 'leader' ? `<option value="dept:${esc(d)}">🧭 Birim liderim (${esc(d)})</option>` : ''}${C.map(c => `<option value="${c.id}">${esc(c.full_name)}${c.title ? ' — ' + esc(c.title) : ''}</option>`).join('')}</select><textarea id="msBody" maxlength="800" rows="5" class="inp" placeholder="Mesajını yaz..."></textarea><button onclick="sendMsg()" class="w-full py-2.5 rounded-lg font-esports text-xs font-extrabold uppercase btn-neon-blue">Gönder</button></div>
+        <div class="cyber-card rounded-2xl p-4"><h3 class="ph">Gönderdiklerim</h3><div class="space-y-2 mt-3">${M.length ? M.map(m => `<div class="row" style="flex-direction:column;align-items:stretch"><div class="flex justify-between gap-2"><b class="text-xs text-slate-300">→ ${esc(m.coach_name || 'Mentör')}</b><span class="badge">${esc(m.status)}</span></div><div class="text-sm text-slate-200 break-words">${esc(m.body)}</div>${m.reply ? `<div class="text-sm text-[#03c4fb] break-words">↳ ${esc(m.reply)}</div>` : ''}<div class="text-[10px] text-slate-500">${fmtD(m.created_at)}</div></div>`).join('') : '<p class="text-slate-500 text-sm">Henüz mesajın yok.</p>'}</div></div></div>`);
+    };
+    async function sendMsg() {
+      const b = $('msBody').value.trim(), v = $('msCoach').value; if (b.length < 2) return toast('Mesajını yaz.');
+      await act('student_message', {p_code: P.code, p_coach_id: v.startsWith('dept:') ? null : (v || null), p_body: b, p_to_dept: v.startsWith('dept:') ? v.slice(5) : null}, 'Mesajın iletildi ✔');
+    }
+
+    // ---- Öğrenci: yemek (anket + sabit menü) ----
+    function ocHtml(i) {
+      const e = P._ev[i], st = P.ord[i], R = P.stu.restaurants || [], r = R.find(x => x.id === st.rid), m = P.stu.meals.find(x => x.event_id === e.id);
+      if (!e.meal_open) return `<div class="text-amber-400 text-sm">Sipariş kapandı${m && m.meal ? ': <b>' + esc(m.meal) + '</b>' : ''}</div>`;
+      if (!R.length) return '<p class="text-sm text-slate-500">Henüz restoran / menü eklenmedi.</p>';
+      const tot = r ? r.items.reduce((a, it) => a + (st.q[it.id] || 0) * it.price, 0) : 0, cnt = Object.values(st.q).reduce((a, b) => a + b, 0); let last = null;
+      const menu = r ? r.items.map(it => { const h = it.category && it.category !== last ? `<div class="text-[10px] uppercase tracking-widest text-[#03c4fb] pt-2">${esc(it.category)}</div>` : ''; last = it.category; const q = st.q[it.id] || 0;
+        return h + `<div class="row"><div class="min-w-0 flex-1"><div class="text-sm text-white font-bold break-words">${esc(it.name)}</div><div class="text-[11px] text-slate-400">${mny(it.price)}</div></div><div class="flex items-center gap-1"><button class="att-b" style="--c:#94a3b8" onclick="ordQty(${i},'${it.id}',-1)">−</button><b class="w-6 text-center ${q ? 'text-[#03c4fb]' : 'text-slate-500'}">${q}</b><button class="att-b" style="--c:#03c4fb" onclick="ordQty(${i},'${it.id}',1)">+</button></div></div>`; }).join('') : '';
+      return `${R.length > 1 ? `<select class="inp" onchange="ordRest(${i},this.value)"><option value="">Restoran seç…</option>${R.map(x => `<option value="${x.id}" ${x.id === st.rid ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>` : `<div class="text-sm font-bold text-white">🍴 ${esc(R[0].name)}</div>`}
+        <div class="space-y-1.5 max-h-72 overflow-y-auto">${menu || '<p class="text-xs text-slate-500">Önce restoran seç.</p>'}</div>
+        <input maxlength="120" class="inp" placeholder="Not (acısız, soğansız...)" value="${esc(st.note)}" oninput="P.ord[${i}].note=this.value">
+        <div class="flex items-center justify-between text-sm"><span class="text-slate-400">${cnt} ürün</span><b class="text-amber-400">${mny(tot)}</b></div>
+        <div class="flex gap-2"><button onclick="saveMeal(${i})" class="flex-1 py-2 rounded-lg font-esports text-[11px] font-extrabold uppercase btn-neon-blue">${m ? 'Güncelle' : 'Siparişi Kaydet'}</button>${m ? `<button onclick="clearMeal(${i})" class="chip">İptal Et</button>` : ''}</div>`;
+    }
+    S.meal = () => {
+      const ev = P.stu.events.filter(e => e.kind === 'Çalışma' && e.event_date >= todayStr()), R = P.stu.restaurants || [], pl = P.stu.poll; P._ev = ev; P.ord = {};
+      ev.forEach((e, i) => { const m = P.stu.meals.find(x => x.event_id === e.id), q = {}; ((m && m.items) || []).forEach(it => q[it.id] = it.qty); P.ord[i] = {rid: (m && m.restaurant_id) || (R.length === 1 ? R[0].id : ''), q, note: (m && m.note) || ''}; });
+      const win = pl && pl.status === 'Kapalı' ? pl.options.filter(o => (pl.winner_ids || []).includes(o.id)).map(o => o.name) : [];
+      const pollH = pl ? `<div class="cyber-card rounded-2xl p-4 mb-4"><h3 class="ph">🗳 Haftalık Restoran Anketi</h3>${pl.status === 'Açık' ? '<p class="text-xs text-slate-400 mt-1">En çok oy alan 2 restorandan sipariş vereceğiz. Oyunu istediğin zaman değiştirebilirsin.</p>' : `<p class="text-xs text-[#22c55e] mt-1">Anket kapandı${win.length ? '. Bu haftanın restoranları: <b>' + win.map(esc).join(' • ') + '</b>' : '.'}</p>`}
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 mt-3">${pl.options.map(o => { const n = (pl.counts || {})[o.id] || 0, mine = pl.my_vote === o.id; return `<button ${pl.status === 'Açık' ? `onclick="votePoll('${o.id}')"` : 'disabled'} class="row" style="justify-content:space-between;${mine ? 'border-color:#03c4fb' : ''}"><span class="font-bold text-white text-left">${mine ? '✔ ' : ''}${esc(o.name)}</span><span class="badge">${n} oy</span></button>`; }).join('') || '<p class="text-xs text-slate-500">Henüz restoran eklenmedi.</p>'}</div></div>` : '';
+      body(pollH + (ev.length ? `<p class="text-xs text-slate-400 mb-3">Çalışma gününden önce menüden seç; sipariş toplu verilecek. Ödeme tutarları bilgilendirme amaçlıdır.</p><div class="grid md:grid-cols-2 gap-3">${ev.map((e, i) => `<div class="cyber-card rounded-2xl p-4 space-y-2"><div class="flex justify-between"><b class="text-white">${fDay(e.event_date)}</b><span class="text-xs text-slate-400">${esc(e.start_time || '')}</span></div><div class="text-xs text-slate-400">${esc(e.title)}</div><div id="oc${i}" class="space-y-2">${ocHtml(i)}</div></div>`).join('')}</div>` : empty('Yaklaşan çalışma günü yok.')));
+    };
+    const votePoll = rid => act('student_poll_vote', {p_code: P.code, p_poll_id: P.stu.poll.id, p_restaurant_id: rid}, 'Oyun kaydedildi 🗳');
+    function ordRest(i, rid) { P.ord[i].rid = rid; P.ord[i].q = {}; $('oc' + i).innerHTML = ocHtml(i); }
+    function ordQty(i, id, d) { const q = P.ord[i].q; q[id] = Math.max(0, Math.min(10, (q[id] || 0) + d)); if (!q[id]) delete q[id]; $('oc' + i).innerHTML = ocHtml(i); }
+    function saveMeal(i) {
+      const st = P.ord[i], items = Object.entries(st.q).filter(([, n]) => n > 0).map(([id, qty]) => ({id, qty}));
+      if (!st.rid || !items.length) return toast('Restoran seç ve en az bir ürün ekle.');
+      return act('student_meal_set', {p_code: P.code, p_event_id: P._ev[i].id, p_restaurant_id: st.rid, p_items: items, p_note: st.note}, 'Siparişin kaydedildi 🍽');
+    }
+    const clearMeal = i => act('student_meal_set', {p_code: P.code, p_event_id: P._ev[i].id, p_restaurant_id: P.ord[i].rid || null, p_items: [], p_note: ''}, 'Siparişin iptal edildi');
+
+    // ---- Kaptan / Birim lideri sekmeleri ----
+    function taskForm(dept) {
+      return `<div class="cyber-card rounded-2xl p-4 space-y-2 h-fit"><h3 class="ph">➕ Yeni Görev</h3><input id="sgT" class="inp" maxlength="120" placeholder="Görev başlığı *"><textarea id="sgD" class="inp" rows="2" maxlength="500" placeholder="Açıklama"></textarea>${dept ? `<select id="sgDept" class="inp"><option value="">Hangi birime? *</option>${DEPTS.map(x => `<option>${x}</option>`).join('')}</select>` : ''}<div class="grid grid-cols-2 gap-2"><input id="sgDue" type="date" class="inp"><select id="sgPri" class="inp">${['Düşük','Normal','Yüksek'].map(x => `<option ${x === 'Normal' ? 'selected' : ''}>${x}</option>`).join('')}</select></div><button onclick="staffCreate()" class="w-full py-2.5 rounded-lg font-esports text-xs font-extrabold uppercase btn-neon-blue">Görevi Ver</button><p class="text-[11px] text-slate-500">${dept ? 'Görev birime verilir; kişiyi o birimin lideri belirler.' : 'Görev biriminde kalır; kişiyi sen atarsın.'}</p></div>`;
+    }
+    async function staffCreate() {
+      const t = $('sgT').value.trim(); if (!t) return toast('Görev başlığı gerekli.');
+      const { error } = await rpc('staff_task_create', {p_code: P.code, p_title: t, p_desc: $('sgD').value, p_department: $('sgDept') ? $('sgDept').value : '', p_due: $('sgDue').value || null, p_priority: $('sgPri').value});
+      if (error) return toast(error.message); toast('Görev verildi ✔', 'ok'); S[P.tab]();
+    }
+    S.unit = async () => {
+      const { data, error } = await rpc('staff_overview', {p_code: P.code}); if (error) return body(empty(esc(error.message))); P._so = data; const T = data.tasks, M = data.members, Q = data.messages;
+      body(`<div class="grid xl:grid-cols-3 gap-4"><div class="xl:col-span-2 space-y-3"><h3 class="ph">🧭 ${esc(data.dept)} Birimi • Görevler</h3>${T.length ? T.map(t => `<div class="cyber-card rounded-2xl p-4 space-y-2">${taskCard(t)}<div class="flex flex-wrap items-center gap-2"><select class="inp" style="width:auto;flex:1;min-width:150px" onchange="assignTask('${t.id}',this.value)"><option value="">${t.assignee_id ? '— Atamayı kaldır —' : '⏳ Kişi ata…'}</option>${M.map(m => `<option value="${m.id}" ${String(t.assignee_id) === String(m.id) ? 'selected' : ''}>${esc(m.full_name)}</option>`).join('')}</select><span class="badge">${esc(t.status)} • ${t.progress}%</span><button class="act-b text-xs text-[#ff003c]" onclick="staffDel('${t.id}')">✕</button></div>${t.last_note ? `<div class="text-[11px] text-slate-400">Not: ${esc(t.last_note)}</div>` : ''}</div>`).join('') : '<p class="text-slate-500 text-sm">Biriminize verilmiş görev yok.</p>'}
+        <h3 class="ph pt-3">✉️ Birim Mesajları</h3>${Q.length ? Q.map((m, i) => `<div class="cyber-card rounded-2xl p-4 space-y-2"><div class="flex justify-between gap-2"><b class="text-white">${esc(m.sender || '?')}</b><span class="badge">${esc(m.status)}</span></div><div class="text-sm text-slate-200 break-words">${esc(m.body)}</div><div class="text-[10px] text-slate-500">${fmtD(m.created_at)}</div><input id="lr${i}" class="inp" maxlength="800" placeholder="Yanıt yaz" value="${esc(m.reply || '')}"><button class="act-b text-xs text-[#03c4fb]" onclick="leaderReply(${i})">Yanıtla</button></div>`).join('') : '<p class="text-slate-500 text-sm">Birim mesajı yok.</p>'}</div>${taskForm(false)}</div>`);
+    };
+    const assignTask = async (id, v) => { const { error } = await rpc('leader_task_assign', {p_code: P.code, p_task_id: id, p_assignee: v}); if (error) toast(error.message); else toast('Atama güncellendi ✔', 'ok'); S.unit(); };
+    const staffDel = async id => { if (!confirm('Görev silinsin mi?')) return; const { error } = await rpc('staff_task_delete', {p_code: P.code, p_task_id: id}); if (error) toast(error.message); else toast('Silindi', 'ok'); S[P.tab](); };
+    async function leaderReply(i) { const r = $('lr' + i).value.trim(); if (!r) return toast('Yanıt yaz.'); const { error } = await rpc('leader_message_reply', {p_code: P.code, p_msg_id: P._so.messages[i].id, p_reply: r}); if (error) return toast(error.message); toast('Yanıt gönderildi ✔', 'ok'); S.unit(); }
+    S.give = async () => {
+      const { data, error } = await rpc('staff_overview', {p_code: P.code}); if (error) return body(empty(esc(error.message))); const T = data.tasks, me = String(P.stu.me.id);
+      body(`<div class="grid xl:grid-cols-3 gap-4"><div class="xl:col-span-2 space-y-4">${DEPTS.map(d => { const L = T.filter(t => t.department === d); return `<div><h3 class="ph mb-2">${esc(d)} <span class="badge">${L.length}</span></h3><div class="space-y-2">${L.length ? L.map(t => `<div class="row" style="flex-direction:column;align-items:stretch">${taskCard(t)}<div class="flex flex-wrap items-center gap-2"><span class="badge">${esc(t.status)} • ${t.progress}%</span>${t.assignee_name ? `<span class="text-xs text-[#a78bfa]">👤 ${esc(t.assignee_name)}</span>` : '<span class="text-xs text-amber-400">⏳ Birim lideri kişi atayacak</span>'}${String(t.created_by) === me ? `<button class="act-b text-xs text-[#ff003c] ml-auto" onclick="staffDel('${t.id}')">✕</button>` : ''}</div></div>`).join('') : '<p class="text-slate-600 text-xs">Görev yok.</p>'}</div></div>`; }).join('')}</div>${taskForm(true)}</div>`);
+    };
+
+    // ---- Mentör: görev panosu (birim + kişi) ----
+    A.board = async () => {
+      const { data, error } = await sb('tasks').select('*').order('created_at', {ascending: false}).limit(300); if (error) return setupErr(error); P._tasks = data;
+      const who = [...new Set(data.map(t => t.assignee_name).filter(Boolean))].sort(), list = data.filter(t => (!P.tf || t.assignee_name === P.tf) && (!P.td || t.department === P.td)), today = todayStr();
+      body(`<div class="flex flex-wrap items-center gap-2 mb-3"><button class="chip" style="border-color:#03c4fb;color:#03c4fb" onclick="openTask()">➕ Yeni Görev</button><select class="inp" style="width:auto" onchange="P.td=this.value;A.board()"><option value="">Tüm birimler</option>${DEPTS.map(d => `<option ${P.td === d ? 'selected' : ''}>${d}</option>`).join('')}</select><select class="inp" style="width:auto" onchange="P.tf=this.value;A.board()"><option value="">Herkes</option>${who.map(n => `<option ${P.tf === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
+        <div class="grid md:grid-cols-2 xl:grid-cols-4 gap-3">${TSTAT.map((st, si) => { const c = list.filter(t => t.status === st); return `<div class="kcol"><div class="flex justify-between mb-2"><b class="ph">${st}</b><span class="badge">${c.length}</span></div><div class="space-y-2">${c.map(t => `<div class="kcard"><div class="flex justify-between gap-2"><b class="text-white text-sm break-words">${esc(t.title)}</b><span class="w-2 h-2 rounded-full mt-1.5 shrink-0" style="background:${PCOL[t.priority]}"></span></div>${t.department ? `<div class="text-[11px] text-[#03c4fb]">🧭 ${esc(t.department)}</div>` : ''}${t.assignee_name ? `<div class="text-[11px] text-[#a78bfa]">👤 ${esc(t.assignee_name)}</div>` : (t.department ? '<div class="text-[11px] text-amber-400">⏳ Birim lideri atayacak</div>' : '')}${t.due_date ? `<div class="text-[11px] ${t.due_date < today && st !== 'Tamamlandı' ? 'text-[#ff4d6a]' : 'text-slate-400'}">📅 ${fDay(t.due_date)}</div>` : ''}<div class="pbar"><i style="width:${t.progress}%"></i></div><div class="text-[10px] text-slate-500">${t.progress}%${t.created_by_name ? ' • ' + esc(t.created_by_name) : ''}${t.last_note ? ' • ' + esc(t.last_note) : ''}</div>
+          <div class="flex gap-1.5">${si > 0 ? `<button class="act-b text-xs" onclick="moveTask('${t.id}',-1)">◀</button>` : ''}${si < 3 ? `<button class="act-b text-xs" onclick="moveTask('${t.id}',1)">▶</button>` : ''}<button class="act-b text-xs text-[#03c4fb] ml-auto" onclick="openTask('${t.id}')">✎</button><button class="act-b text-xs text-[#ff003c]" onclick="delRow2('tasks','${t.id}','board')">✕</button></div></div>`).join('') || '<p class="text-[11px] text-slate-600 text-center py-2">Boş</p>'}</div></div>`; }).join('')}</div>`);
+    };
+    async function moveTask(id, d) {
+      const t = P._tasks.find(x => x.id === id), i = TSTAT.indexOf(t.status) + d; if (i < 0 || i > 3) return;
+      const row = {status: TSTAT[i], updated_at: new Date().toISOString()}; if (TSTAT[i] === 'Tamamlandı') row.progress = 100;
+      const { error } = await sb('tasks').update(row).eq('id', id); if (error) return toast(error.message); A.board();
+    }
+    function openTask(id) {
+      const t = id ? P._tasks.find(x => x.id === id) : {}; P.tid = id || null;
+      pModal(`<h3 class="ph mb-3">${id ? '✎ Görevi Düzenle' : '➕ Yeni Görev'}</h3><div class="space-y-2"><input id="tkTitle" class="inp" maxlength="120" placeholder="Görev başlığı *" value="${esc(t.title || '')}"><textarea id="tkDesc" class="inp" rows="2" maxlength="500" placeholder="Açıklama">${esc(t.description || '')}</textarea>
+        <select id="tkDept" class="inp"><option value="">— Birim seç (kişiyi lider atar) —</option>${DEPTS.map(d => `<option ${t.department === d ? 'selected' : ''}>${d}</option>`).join('')}</select>
+        <select id="tkWho" class="inp"><option value="">— Kişi: birim lideri atasın —</option><optgroup label="Öğrenciler">${allMembers.map(m => `<option value="m:${m.id}" ${String(t.assignee_id) === String(m.id) ? 'selected' : ''}>${esc(m.full_name)} (${esc(m.department || '')})</option>`).join('')}</optgroup><optgroup label="Koçlar">${coachesList.map(c => `<option value="n:${esc(c.full_name)}" ${!t.assignee_id && t.assignee_name === c.full_name ? 'selected' : ''}>${esc(c.full_name)}</option>`).join('')}</optgroup></select>
+        <div class="grid grid-cols-2 gap-2"><input id="tkDue" type="date" class="inp" value="${t.due_date || ''}"><select id="tkPri" class="inp">${['Düşük','Normal','Yüksek'].map(x => `<option ${x === (t.priority || 'Normal') ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+        <select id="tkSt" class="inp">${TSTAT.map(x => `<option ${x === (t.status || 'Yapılacak') ? 'selected' : ''}>${x}</option>`).join('')}</select><div class="flex items-center gap-2"><input id="tkPg" type="range" min="0" max="100" step="5" value="${t.progress || 0}" class="flex-1" oninput="$('tkPgv').textContent=this.value+'%'"><b id="tkPgv" class="text-[#03c4fb] w-12 text-right">${t.progress || 0}%</b></div>
+        <button onclick="saveTaskAdmin()" class="w-full py-2.5 rounded-lg font-esports text-xs font-extrabold uppercase btn-neon-blue">Kaydet</button></div>`);
+    }
+    async function saveTaskAdmin() {
+      const title = $('tkTitle').value.trim(); if (!title) return toast('Başlık gerekli.');
+      const w = $('tkWho').value, mem = w.startsWith('m:') ? allMembers.find(m => String(m.id) === w.slice(2)) : null, st = $('tkSt').value;
+      const row = {title, description: $('tkDesc').value.trim() || null, department: $('tkDept').value || (mem ? mem.department : null) || null, assignee_id: mem ? String(mem.id) : null, assignee_name: mem ? mem.full_name : (w.startsWith('n:') ? w.slice(2) : null), due_date: $('tkDue').value || null, priority: $('tkPri').value, status: st, progress: st === 'Tamamlandı' ? 100 : parseInt($('tkPg').value, 10), updated_at: new Date().toISOString()};
+      if (!P.tid) { row.created_by = 'mentor'; row.created_by_name = 'Mentör'; }
+      const { error } = P.tid ? await sb('tasks').update(row).eq('id', P.tid) : await sb('tasks').insert(row);
+      if (error) return toast(error.message); closeM('pModal'); toast('Görev kaydedildi ✔', 'ok'); A.board();
+    }
+
+    // ---- Mentör: yemek (restorana göre toplu sipariş) ----
+    A.meals = async () => {
+      const { data: evs, error } = await sb('cal_events').select('*').eq('kind', 'Çalışma').gte('event_date', todayStr()).order('event_date').limit(20); if (error) return setupErr(error);
+      if (!evs.length) return body(empty('Önce Takvim sekmesinden bir <b>Çalışma</b> günü ekle.'));
+      if (!P.mealEv || !evs.some(e => e.id === P.mealEv)) P.mealEv = evs[0].id;
+      const ev = evs.find(e => e.id === P.mealEv), [o, rs, mi] = await Promise.all([sb('meal_orders').select('*').eq('event_id', ev.id).order('person_name'), sb('restaurants').select('*'), sb('menu_items').select('*')]);
+      const O = o.data || [], RM = Object.fromEntries((rs.data || []).map(r => [r.id, r])); P._menus = {rests: rs.data || [], items: mi.data || []};
+      const G = {}; // restoran -> ürün -> {qty, price, people}
+      O.forEach(x => { const rk = (x.items && x.items.length && x.restaurant_id) || 'free'; G[rk] = G[rk] || {}; const lines = (x.items && x.items.length) ? x.items : [{id: 'f:' + x.meal.toLowerCase().replace(/\s+/g, ' ').trim(), name: x.meal.trim(), price: 0, qty: 1}];
+        lines.forEach(it => { const g = G[rk][it.id] = G[rk][it.id] || {name: it.name, price: Number(it.price) || 0, qty: 0, people: []}; g.qty += it.qty; g.people.push(x.person_name.split(' ')[0] + (it.qty > 1 ? '×' + it.qty : '')); }); });
+      const notes = O.filter(x => x.note).map(x => x.person_name.split(' ')[0] + ': ' + x.note);
+      const secs = Object.entries(G).map(([rk, items]) => { const r = RM[rk], L = Object.values(items).sort((a, b) => b.qty - a.qty), sub = L.reduce((a, g) => a + g.qty * g.price, 0); return {title: r ? r.name : 'Serbest yazılanlar (eski)', phone: r ? r.phone : '', L, sub}; });
+      const done = new Set(O.filter(x => x.member_id).map(x => String(x.member_id))), missing = allMembers.filter(m => !done.has(String(m.id)));
+      P._ord = {ev, O, text: `Mega Meka • ${fDay(ev.event_date)} yemek siparişi\n` + secs.map(x => `\n🍴 ${x.title}${x.phone ? ' (' + x.phone + ')' : ''}\n` + x.L.map(g => `${g.qty}× ${g.name}`).join('\n') + (x.sub ? `\nAra toplam: ${mny(x.sub)}` : '')).join('\n') + (notes.length ? `\n\nNotlar: ${notes.join('; ')}` : '') + `\n\nToplam: ${O.length} kişi`};
+      body(`<div class="space-y-4"><div class="flex flex-wrap gap-2 items-center">${evs.map(e => `<button class="chip ${e.id === ev.id ? 'on' : ''}" onclick="P.mealEv='${e.id}';A.meals()">${fDay(e.event_date)}</button>`).join('')}</div>
+        <div class="cyber-card rounded-2xl p-4"><div class="flex flex-wrap items-center justify-between gap-2 mb-3"><div><h3 class="ph">Toplu Sipariş • ${fDay(ev.event_date)}</h3><p class="text-xs text-slate-400">${O.length} kişi sipariş verdi • ${missing.length} üye henüz vermedi</p></div><div class="flex gap-2"><button class="chip" onclick="copyTxt(P._ord.text)">📋 Siparişi Kopyala</button><button class="chip" onclick="toggleMeal('${ev.id}',${!ev.meal_open})">${ev.meal_open ? '🔒 Siparişi Kapat' : '🔓 Siparişi Aç'}</button></div></div>
+          ${secs.length ? `<div class="grid lg:grid-cols-2 gap-3">${secs.map(x => `<div class="kcard"><div class="flex justify-between gap-2"><b class="text-white">🍴 ${esc(x.title)}</b>${x.phone ? `<a class="text-xs text-[#03c4fb]" href="tel:${esc(x.phone)}">📞 ${esc(x.phone)}</a>` : ''}</div>${x.L.map(g => `<div class="flex items-start gap-3"><span class="font-esports text-2xl font-black text-[#03c4fb] w-12">${g.qty}×</span><div class="min-w-0"><div class="text-white font-bold break-words">${esc(g.name)}</div><div class="text-[11px] text-slate-400">${g.people.map(esc).join(', ')}</div></div></div>`).join('')}${x.sub ? `<div class="text-right text-amber-400 font-bold text-sm">Ara toplam ${mny(x.sub)}</div>` : ''}</div>`).join('')}</div>${notes.length ? `<div class="text-xs text-amber-400 mt-3">Notlar: ${notes.map(esc).join(' • ')}</div>` : ''}` : '<p class="text-slate-500 text-sm">Henüz sipariş yok.</p>'}</div>
+        <div class="grid lg:grid-cols-2 gap-4"><div class="cyber-card rounded-2xl p-4 space-y-2"><h3 class="ph">Koç / Mentör Adına Sipariş</h3><button class="chip" onclick="openAdminOrder()">➕ Sipariş Ekle</button><div class="text-xs text-slate-400 pt-2">Henüz sipariş vermeyenler:</div><div class="flex flex-wrap gap-1.5">${missing.length ? missing.map(m => `<span class="badge" style="border-color:#475569;color:#cbd5e1">${esc(m.full_name)}</span>`).join('') : '<span class="text-xs text-[#22c55e]">Herkes verdi 🎉</span>'}</div></div>
+          <div class="cyber-card rounded-2xl p-4"><h3 class="ph mb-2">Kişi Bazlı Liste</h3><div class="space-y-1.5 max-h-80 overflow-y-auto">${O.map(x => `<div class="row"><div class="min-w-0 flex-1"><b class="text-white text-sm">${esc(x.person_name)}</b> <span class="text-sm text-slate-300">— ${esc(x.meal)}</span>${x.total ? ` <span class="text-xs text-amber-400">${mny(x.total)}</span>` : ''}${x.note ? `<div class="text-[11px] text-amber-400">${esc(x.note)}</div>` : ''}</div><button class="act-b text-xs text-[#ff003c]" onclick="delRow2('meal_orders','${x.id}','meals')">✕</button></div>`).join('') || '<p class="text-slate-500 text-sm">Boş.</p>'}</div></div></div></div>`);
+    };
+    async function toggleMeal(id, open) { const { error } = await sb('cal_events').update({meal_open: open}).eq('id', id); if (error) return toast(error.message); A.meals(); }
+    function openAdminOrder() {
+      const R = P._menus.rests.filter(r => r.active);
+      pModal(`<h3 class="ph mb-3">Koç / Mentör Adına Sipariş</h3><div class="space-y-2"><input id="aoName" class="inp" maxlength="60" placeholder="İsim *"><select id="aoRest" class="inp" onchange="aoMenu()"><option value="">Restoran seç…</option>${R.map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join('')}</select><div id="aoMenu" class="space-y-1.5 max-h-64 overflow-y-auto"></div><input id="aoNote" class="inp" maxlength="120" placeholder="Not"><button onclick="saveAdminOrder()" class="w-full py-2.5 rounded-lg font-esports text-xs font-extrabold uppercase btn-neon-blue">Kaydet</button></div>`);
+    }
+    function aoMenu() { const rid = $('aoRest').value; $('aoMenu').innerHTML = P._menus.items.filter(i => i.restaurant_id === rid).sort((a, b) => a.sort - b.sort).map(i => `<div class="row"><div class="flex-1 text-sm text-white">${esc(i.name)} <span class="text-xs text-slate-400">${mny(i.price)}</span></div><input type="number" min="0" max="10" value="0" data-id="${i.id}" class="inp" style="width:64px;padding:.3rem"></div>`).join('') || '<p class="text-xs text-slate-500">Bu restoranın menüsü boş.</p>'; }
+    async function saveAdminOrder() {
+      const name = $('aoName').value.trim(), rid = $('aoRest').value; if (!name || !rid) return toast('İsim ve restoran gerekli.');
+      const items = [...document.querySelectorAll('#aoMenu input')].map(i => ({it: P._menus.items.find(x => x.id === i.dataset.id), qty: Math.min(10, parseInt(i.value, 10) || 0)})).filter(x => x.qty > 0).map(x => ({id: x.it.id, name: x.it.name, price: Number(x.it.price), qty: x.qty}));
+      if (!items.length) return toast('En az bir ürün seç.');
+      const row = {event_id: P.mealEv, member_id: null, person_name: name, restaurant_id: rid, items, total: items.reduce((a, x) => a + x.price * x.qty, 0), meal: items.map(x => x.qty + '× ' + x.name).join(', ').slice(0, 120), note: $('aoNote').value.trim() || null, person_key: 'n:' + name.toLowerCase()};
+      const { error } = await sb('meal_orders').upsert(row, {onConflict: 'event_id,person_key'}); if (error) return toast(error.message); closeM('pModal'); A.meals();
+    }
+
+    // ---- Mentör: restoranlar, menü, anket, menü OKUMA (OCR) ----
+    A.rest = async () => {
+      const wk = mondayOf(todayStr());
+      const [r, it, pl, vt] = await Promise.all([sb('restaurants').select('*').order('name'), sb('menu_items').select('*').order('sort').order('name'), sb('restaurant_polls').select('*').order('week_start', {ascending: false}).limit(8), sb('poll_votes').select('poll_id,restaurant_id')]);
+      if (r.error) return setupErr(r.error); P._rests = r.data; P._items = it.data || [];
+      const cur = (pl.data || []).find(p => p.week_start === wk), cnt = {}; (vt.data || []).filter(v => cur && v.poll_id === cur.id).forEach(v => cnt[v.restaurant_id] = (cnt[v.restaurant_id] || 0) + 1); P._poll = cur; P._cnt = cnt;
+      const act2 = r.data.filter(x => x.active), mx = Math.max(1, ...Object.values(cnt));
+      const pollH = !cur ? `<p class="text-sm text-slate-400">Bu hafta için anket açılmadı.</p><button class="chip mt-2" onclick="createPoll('${wk}')">🗳 Bu Haftanın Anketini Aç</button>`
+        : `<div class="flex items-center gap-2 mb-2"><span class="badge" style="${cur.status === 'Açık' ? '' : 'border-color:#22c55e;color:#22c55e'}">${cur.status}</span><span class="text-xs text-slate-400">${fDay(cur.week_start)} haftası • ${Object.values(cnt).reduce((a, b) => a + b, 0)} oy</span></div><div class="space-y-1.5">${act2.map(x => `<div><div class="flex justify-between text-sm"><span class="text-white">${(cur.winner_ids || []).includes(x.id) ? '🏆 ' : ''}${esc(x.name)}</span><b class="text-[#03c4fb]">${cnt[x.id] || 0}</b></div><div class="mini-bar"><i style="width:${(cnt[x.id] || 0) / mx * 100}%"></i></div></div>`).join('') || '<p class="text-xs text-slate-500">Önce restoran ekle.</p>'}</div>
+          <div class="flex flex-wrap gap-2 mt-3">${cur.status === 'Açık' ? `<button class="chip" onclick="closePoll()">✅ Anketi Kapat (ilk 2'yi seç)</button>` : `<button class="chip" onclick="editWinners()">✎ Kazananları Düzenle</button><button class="chip" onclick="reopenPoll()">🔓 Yeniden Aç</button>`}<button class="act-b text-xs text-[#ff003c]" onclick="delRow2('restaurant_polls','${cur.id}','rest')">🗑</button></div>`;
+      body(`<div class="space-y-4"><div class="cyber-card rounded-2xl p-4"><h3 class="ph mb-2">🗳 Haftalık Restoran Anketi</h3>${pollH}<p class="text-[11px] text-slate-500 mt-2">Anket kapanınca en çok oy alan 2 restoran seçilir; öğrenciler yalnızca bu restoranların menüsünden sipariş verir.</p></div>
+        <div class="cyber-card rounded-2xl p-4 space-y-2"><h3 class="ph">➕ Restoran Ekle</h3><div class="grid sm:grid-cols-3 gap-2"><input id="rsName" class="inp" maxlength="60" placeholder="Restoran adı *"><input id="rsPhone" class="inp" maxlength="30" placeholder="Telefon"><input id="rsNote" class="inp" maxlength="200" placeholder="Not"></div><button onclick="addRestaurant()" class="chip">Ekle</button></div>
+        <div class="grid lg:grid-cols-2 gap-4">${r.data.map(x => { const L = P._items.filter(i => i.restaurant_id === x.id); return `<div class="cyber-card rounded-2xl p-4 space-y-2" style="${x.active ? '' : 'opacity:.6'}"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><b class="text-white text-lg">🍴 ${esc(x.name)}</b><div class="text-xs text-slate-400">${esc(x.phone || '')} ${esc(x.note || '')}</div></div><div class="flex gap-1.5"><button class="act-b text-xs ${x.active ? 'text-[#22c55e]' : 'text-slate-400'}" onclick="toggleRest('${x.id}',${!x.active})">${x.active ? 'Aktif' : 'Pasif'}</button><button class="act-b text-xs text-[#ff003c]" onclick="delRow2('restaurants','${x.id}','rest')">✕</button></div></div>
+          <div class="space-y-1 max-h-60 overflow-y-auto">${L.length ? L.map(i => `<div class="row" style="padding:.3rem .5rem"><div class="flex-1 min-w-0 text-sm text-white break-words">${esc(i.name)} <span class="text-[10px] text-slate-500">${esc(i.category || '')}</span></div><b class="text-amber-400 text-sm">${mny(i.price)}</b><button class="act-b text-[10px] text-[#ff003c]" onclick="delRow2('menu_items','${i.id}','rest')">✕</button></div>`).join('') : '<p class="text-xs text-slate-500">Menü boş.</p>'}</div>
+          <div class="grid grid-cols-5 gap-1.5"><input id="ni_${x.id}" class="inp col-span-2" maxlength="80" placeholder="Ürün"><input id="np_${x.id}" type="number" min="0" step="0.5" class="inp" placeholder="₺"><input id="nc_${x.id}" class="inp col-span-2" maxlength="40" placeholder="Kategori"></div>
+          <div class="flex gap-2"><button class="chip" onclick="addMenuItem('${x.id}')">➕ Ürün Ekle</button><button class="chip" onclick="openMenuImport('${x.id}')">📷 Menüyü Oku / Toplu Ekle</button></div></div>`; }).join('') || '<p class="text-slate-500 text-sm">Henüz restoran eklenmedi.</p>'}</div></div>`);
+    };
+    async function createPoll(wk) { const { error } = await sb('restaurant_polls').insert({week_start: wk}); if (error) return toast(error.message); toast('Anket açıldı ✔', 'ok'); A.rest(); }
+    async function closePoll() {
+      const R = P._rests.filter(r => r.active).map(r => ({id: r.id, n: r.name, v: P._cnt[r.id] || 0})).filter(x => x.v > 0).sort((a, b) => b.v - a.v || a.n.localeCompare(b.n, 'tr')), win = R.slice(0, 2).map(x => x.id);
+      const { error } = await sb('restaurant_polls').update({status: 'Kapalı', winner_ids: win}).eq('id', P._poll.id); if (error) return toast(error.message);
+      toast(win.length ? 'Anket kapandı: ' + R.slice(0, 2).map(x => x.n).join(' + ') : 'Anket kapandı (oy yok: tüm restoranlar açık)', 'ok'); A.rest();
+    }
+    const reopenPoll = async () => { const { error } = await sb('restaurant_polls').update({status: 'Açık', winner_ids: []}).eq('id', P._poll.id); if (error) return toast(error.message); A.rest(); };
+    function editWinners() { pModal(`<h3 class="ph mb-3">Haftanın Restoranları</h3><div class="space-y-1.5">${P._rests.filter(r => r.active).map(r => `<label class="row"><input type="checkbox" class="wn" value="${r.id}" ${(P._poll.winner_ids || []).includes(r.id) ? 'checked' : ''}> <span class="text-white">${esc(r.name)}</span></label>`).join('')}</div><button onclick="saveWinners()" class="w-full mt-3 py-2.5 rounded-lg font-esports text-xs font-extrabold uppercase btn-neon-blue">Kaydet</button>`); }
+    async function saveWinners() { const w = [...document.querySelectorAll('.wn:checked')].map(i => i.value); const { error } = await sb('restaurant_polls').update({winner_ids: w}).eq('id', P._poll.id); if (error) return toast(error.message); closeM('pModal'); A.rest(); }
+    async function addRestaurant() { const n = $('rsName').value.trim(); if (!n) return toast('Restoran adı gerekli.'); const { error } = await sb('restaurants').insert({name: n, phone: $('rsPhone').value.trim() || null, note: $('rsNote').value.trim() || null}); if (error) return toast(error.message); A.rest(); }
+    async function toggleRest(id, v) { const { error } = await sb('restaurants').update({active: v}).eq('id', id); if (error) return toast(error.message); A.rest(); }
+    async function addMenuItem(rid) {
+      const n = $('ni_' + rid).value.trim(), p = parseFloat($('np_' + rid).value); if (!n || isNaN(p) || p < 0) return toast('Ürün adı ve fiyat gerekli.');
+      const { error } = await sb('menu_items').insert({restaurant_id: rid, name: n, price: p, category: $('nc_' + rid).value.trim() || null, sort: P._items.filter(i => i.restaurant_id === rid).length}); if (error) return toast(error.message); A.rest();
+    }
+    function parseMenuText(text) {
+      const out = []; let cat = null;
+      for (const raw of String(text).split(/\r?\n/)) {
+        const l = raw.replace(/[\u00a0\t]+/g, ' ').trim(); if (!l) continue;
+        if (l.startsWith('#')) { cat = l.replace(/^#+\s*/, '').trim().slice(0, 40) || null; continue; }
+        let name, price;
+        if (l.includes(';')) { const k = l.lastIndexOf(';'); name = l.slice(0, k); price = l.slice(k + 1); }
+        else { const m = l.match(/^(.*?\S)[\s.·…_\-–—]*?(\d{1,4}(?:[.,]\d{1,2})?)\s*(?:₺|TL|tl|Tl|TRY)?\s*$/); if (!m) { if (l.length <= 32 && !/\d/.test(l) && l === l.toLocaleUpperCase('tr')) cat = l.slice(0, 40); continue; } name = m[1]; price = m[2]; }
+        name = name.replace(/[.·…_\-–—\s]+$/, '').replace(/^[\s•*·\-–—]+/, '').trim().slice(0, 80);
+        const p = parseFloat(String(price).replace(/[^\d,.]/g, '').replace(',', '.')); if (!name || isNaN(p) || p < 0) continue;
+        out.push({name, price: p, category: cat});
+      }
+      return out;
+    }
+    function formatMenu(items) { let c = null; const o = []; items.forEach(i => { if (i.category !== c) { c = i.category; if (c) o.push('# ' + c); } o.push(i.name + ' ; ' + i.price); }); return o.join('\n'); }
+    function openMenuImport(rid) {
+      P.mrid = rid; const r = P._rests.find(x => x.id === rid);
+      pModal(`<h3 class="ph mb-2">📷 ${esc(r.name)} • Menü Yükle</h3><p class="text-xs text-slate-400 mb-2">Menü <b>fotoğrafı veya PDF</b> seç, sistem tarayıcında okusun (ücretsiz, veri dışarı gitmez). Sonra metni kontrol edip düzelt. Satır biçimi: <b>Ürün adı ; Fiyat</b> — kategori için <b>#Kategori</b> satırı. Metni elle de yapıştırabilirsin.</p><input id="miFile" type="file" accept="image/*,application/pdf" class="text-xs text-slate-300 w-full mb-2"><button id="miRead" onclick="runMenuOcr()" class="chip mb-2">🔍 Dosyayı Oku</button><div id="miProg" class="text-xs text-[#03c4fb] mb-1"></div><textarea id="miText" rows="10" class="inp" style="font-family:monospace" placeholder="# Dürümler&#10;Tavuk Dürüm ; 120&#10;Adana Dürüm ; 180"></textarea><label class="flex items-center gap-2 text-xs text-slate-300 mt-2"><input type="checkbox" id="miReplace"> Mevcut menüyü silip bunu yükle</label><button onclick="saveMenuImport()" class="w-full mt-3 py-2.5 rounded-lg font-esports text-xs font-extrabold uppercase btn-neon-blue">Menüye Ekle</button>`);
+    }
+    const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', PDFJS_W = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js', TESS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+    function pdfLines(items) { const rows = {}; items.forEach(it => { if (!it.str.trim()) return; const y = Math.round(it.transform[5] / 4); (rows[y] = rows[y] || []).push({x: it.transform[4], s: it.str}); }); return Object.keys(rows).map(Number).sort((a, b) => b - a).map(y => rows[y].sort((a, b) => a.x - b.x).map(o => o.s).join(' ')).join('\n'); }
+    async function fileToInput(file) {
+      if (file.type === 'application/pdf') {
+        await loadScript(PDFJS); pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_W;
+        const pdf = await pdfjsLib.getDocument({data: await file.arrayBuffer()}).promise, n = Math.min(pdf.numPages, 6); let txt = '';
+        for (let p = 1; p <= n; p++) txt += pdfLines((await (await pdf.getPage(p)).getTextContent()).items) + '\n';
+        if (parseMenuText(txt).length >= 2) return {text: txt};           // PDF'te gerçek metin varsa OCR gerekmez
+        const cvs = []; for (let p = 1; p <= n; p++) { const pg = await pdf.getPage(p), vp = pg.getViewport({scale: 2.2}), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; await pg.render({canvasContext: c.getContext('2d'), viewport: vp}).promise; cvs.push(c); }
+        return {canvases: cvs};
+      }
+      return new Promise((res, rej) => { const img = new Image(); img.onload = () => { const r = Math.min(1, 2400 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * r); c.height = Math.round(img.height * r); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); res({canvases: [c]}); }; img.onerror = () => rej(new Error('Görsel açılamadı')); img.src = URL.createObjectURL(file); });
+    }
+    async function runMenuOcr() {
+      const file = $('miFile').files[0]; if (!file) return toast('Önce bir fotoğraf veya PDF seç.');
+      const prog = t => { $('miProg').textContent = t; }; $('miRead').disabled = true;
+      try {
+        prog('Dosya hazırlanıyor…'); const r = await fileToInput(file); let text = r.text;
+        if (!text) {
+          prog('OCR modülü yükleniyor (ilk seferde 1-2 dk sürebilir)…'); await loadScript(TESS); const parts = [];
+          for (let i = 0; i < r.canvases.length; i++) { const { data } = await Tesseract.recognize(r.canvases[i], 'tur', {logger: m => { if (m.status === 'recognizing text') prog(`Okunuyor ${i + 1}/${r.canvases.length}: %${Math.round(m.progress * 100)}`); }}); parts.push(data.text); }
+          text = parts.join('\n');
+        }
+        const items = parseMenuText(text); $('miText').value = items.length ? formatMenu(items) : text;
+        prog(items.length ? `${items.length} ürün bulundu. Lütfen kontrol edip düzeltin.` : 'Fiyatlı satır bulunamadı; okunan ham metin aşağıda, elle düzeltebilirsiniz.');
+      } catch (e) { prog(''); toast('Okuma hatası: ' + e.message); } finally { $('miRead').disabled = false; }
+    }
+    async function saveMenuImport() {
+      const items = parseMenuText($('miText').value); if (!items.length) return toast('Eklenecek ürün bulunamadı. Satır biçimi: Ürün ; Fiyat');
+      if ($('miReplace').checked) { const { error } = await sb('menu_items').delete().eq('restaurant_id', P.mrid); if (error) return toast(error.message); }
+      const base = $('miReplace').checked ? 0 : P._items.filter(i => i.restaurant_id === P.mrid).length;
+      const { error } = await sb('menu_items').insert(items.map((i, k) => ({restaurant_id: P.mrid, name: i.name, price: i.price, category: i.category, sort: base + k}))); if (error) return toast(error.message);
+      closeM('pModal'); toast(items.length + ' ürün eklendi ✔', 'ok'); A.rest();
+    }
+
+    // ---- Mentör: galeri yönetimi ----
+    function resizeImg(file, max, q) { return new Promise((res, rej) => { const img = new Image(); img.onload = () => { const r = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * r); c.height = Math.round(img.height * r); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); c.toBlob(b => b ? res(b) : rej(new Error('Görsel işlenemedi')), 'image/jpeg', q); }; img.onerror = () => rej(new Error('Geçersiz görsel')); img.src = URL.createObjectURL(file); }); }
+    const fmtMB = b => (b / 1048576).toFixed(1) + ' MB';
+    A.gal = async () => {
+      const { data, error } = await sb('gallery_photos').select('*').order('year', {ascending: false}).order('created_at', {ascending: false}).limit(1000); if (error) return setupErr(error); P._gal = data;
+      const used = data.reduce((a, p) => a + (p.bytes || 0), 0), pct = Math.min(100, used / 1073741824 * 100), yr = new Date().getFullYear(), albums = [...new Set(data.map(p => p.album).filter(Boolean))], years = [...new Set(data.map(p => p.year))];
+      body(`<div class="grid lg:grid-cols-3 gap-4"><div class="space-y-3 h-fit"><div class="cyber-card rounded-2xl p-4 space-y-2"><h3 class="ph">➕ Fotoğraf Yükle</h3><select id="gaYear" class="inp">${Array.from({length: 10}, (_, k) => yr + 1 - k).map(y => `<option ${y === yr ? 'selected' : ''}>${y}</option>`).join('')}</select><input id="gaAlbum" list="gaAlbums" class="inp" maxlength="60" placeholder="Albüm (örn: Haliç Regional)"><datalist id="gaAlbums">${albums.map(a => `<option value="${esc(a)}">`).join('')}</datalist><input id="gaCap" class="inp" maxlength="120" placeholder="Açıklama (isteğe bağlı)"><input id="gaFiles" type="file" accept="image/*" multiple class="text-xs text-slate-300 w-full"><button id="gaBtn" onclick="uploadGallery()" class="w-full py-2.5 rounded-lg font-esports text-xs font-extrabold uppercase btn-neon-blue">Yükle (en fazla 30)</button><div id="gaProg" class="text-xs text-[#03c4fb]"></div><p class="text-[11px] text-slate-500">Fotoğraflar otomatik küçültülür (≈250 KB) ve ayrıca küçük önizleme üretilir; böylece depolama ve trafik düşük kalır.</p></div>
+        <div class="cyber-card rounded-2xl p-4"><h3 class="ph mb-2">Depolama Kullanımı</h3><div class="mini-bar"><i style="width:${pct}%"></i></div><p class="text-xs text-slate-400 mt-2">${data.length} fotoğraf • ${fmtMB(used)} / 1024 MB (Supabase ücretsiz plan dosya depolama sınırı)</p></div></div>
+        <div class="lg:col-span-2 space-y-4">${years.map(y => `<div><h3 class="ph mb-2">${y}</h3><div class="grid grid-cols-3 sm:grid-cols-5 gap-2">${data.filter(p => p.year === y).map(p => `<div class="relative"><img src="${esc(p.thumb_url || p.image_url)}" alt="" loading="lazy" class="w-full aspect-square object-cover rounded-lg" style="filter:var(--fi,none)"><button class="act-b text-[10px] text-[#ff003c] absolute top-1 right-1" style="background:#000a" onclick="delGal('${p.id}')">✕</button>${p.album ? `<div class="text-[9px] text-slate-400 truncate">${esc(p.album)}</div>` : ''}</div>`).join('')}</div></div>`).join('') || '<p class="text-slate-500 text-sm">Henüz fotoğraf yok.</p>'}</div></div>`);
+    };
+    async function uploadGallery() {
+      const files = [...$('gaFiles').files].slice(0, 30); if (!files.length) return toast('Fotoğraf seç.');
+      const year = parseInt($('gaYear').value, 10), album = $('gaAlbum').value.trim() || null, cap = $('gaCap').value.trim() || null, btn = $('gaBtn'), st = supabaseClient.storage.from('store-images'); btn.disabled = true; let ok = 0;
+      for (let i = 0; i < files.length; i++) {
+        try {
+          $('gaProg').textContent = `Yükleniyor ${i + 1}/${files.length}…`;
+          const [big, th] = await Promise.all([resizeImg(files[i], 1600, .8), resizeImg(files[i], 480, .7)]), base = `gallery/${year}/${Date.now()}-${i}`;
+          const u1 = await st.upload(base + '.jpg', big, {contentType: 'image/jpeg'}); if (u1.error) throw u1.error;
+          const u2 = await st.upload(base + '-t.jpg', th, {contentType: 'image/jpeg'}); if (u2.error) throw u2.error;
+          const { error } = await sb('gallery_photos').insert({year, album, caption: cap, image_url: st.getPublicUrl(base + '.jpg').data.publicUrl, thumb_url: st.getPublicUrl(base + '-t.jpg').data.publicUrl, bytes: big.size + th.size}); if (error) throw error; ok++;
+        } catch (e) { toast(`${files[i].name}: ${e.message}`); }
+      }
+      btn.disabled = false; $('gaProg').textContent = ''; toast(`${ok} fotoğraf yüklendi ✔`, 'ok'); A.gal();
+    }
+    async function delGal(id) {
+      if (!confirm('Fotoğraf silinsin mi?')) return; const p = P._gal.find(x => x.id === id), paths = [p.image_url, p.thumb_url].filter(Boolean).map(u => decodeURIComponent((u.split('/store-images/')[1] || '').split('?')[0])).filter(Boolean);
+      if (paths.length) await supabaseClient.storage.from('store-images').remove(paths);
+      const { error } = await sb('gallery_photos').delete().eq('id', id); if (error) return toast(error.message); A.gal();
+    }
 
     supabaseClient.auth.onAuthStateChange(() => { if (!$('portalMain').classList.contains('hidden')) setTimeout(loadPortal, 400); });
     addEventListener('keydown', e => { if (e.key === 'Escape') closeM('pModal'); });
