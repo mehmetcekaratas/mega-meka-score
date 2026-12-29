@@ -774,7 +774,7 @@ window.addEventListener('error',function(e){if(!e.message||/^Script error/.test(
     <div id="pBody"></div>
   </main>
   <div id="pModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4" onclick="if(event.target===this)closeM('pModal')">
-    <div class="cyber-card rounded-2xl p-5 w-full max-w-lg"><div id="pModalBody"></div></div>
+    <div class="cyber-card rounded-2xl p-5 w-full max-w-2xl max-h-[90vh] overflow-y-auto"><div id="pModalBody"></div></div>
   </div>
 
   <!-- ===== GALERİ ===== -->
@@ -1766,7 +1766,7 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
     const KINDS = ['Çalışma','Etkinlik','Yarışma','Toplantı','Diğer'], KCOL = {'Çalışma': '#03c4fb', 'Etkinlik': '#a78bfa', 'Yarışma': '#ec1824', 'Toplantı': '#fbbf24', 'Diğer': '#94a3b8'};
     const TSTAT = ['Yapılacak','Devam Ediyor','İncelemede','Tamamlandı'], PCOL = {'Yüksek': '#ec1824', 'Normal': '#03c4fb', 'Düşük': '#94a3b8'};
     const STU_TABS = [['profile','👤 Profil'],['scores','🏆 Puanlarım'],['msg','✉️ Mesaj'],['meal','🍽 Yemek'],['cal','📅 Takvim'],['tasks','✅ Görevler']];
-    const ADM_TABS = [['codes','🔑 Kodlar'],['disp','⚖️ İtirazlar'],['msgs','✉️ Mesajlar'],['meals','🍽 Yemek'],['rest','🍴 Restoranlar'],['cal','📅 Takvim'],['board','📋 Görevler'],['spons','🤝 Sponsorlar'],['gal','🖼 Galeri']];
+    const ADM_TABS = [['codes','🔑 Kodlar'],['disp','⚖️ İtirazlar'],['msgs','✉️ Mesajlar'],['meals','🍽 Yemek'],['rest','🍴 Restoranlar'],['cal','📅 Takvim'],['board','📋 Görevler'],['spons','🤝 Sponsorlar'],['acc','💰 Muhasebe'],['mail','📧 Oto-Mail'],['gal','🖼 Galeri']];
     const rpc = (fn, a) => supabaseClient.rpc(fn, a), sb = t => supabaseClient.from(t);
     const nmOf = id => (allMembers.find(m => String(m.id) === String(id)) || {}).full_name || 'Silinmiş üye';
     const deptOf = id => (allMembers.find(m => String(m.id) === String(id)) || {}).department || '';
@@ -1803,8 +1803,10 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
     function setTab(k) { P.tab = k; renderPortal(); }
     function renderPortal() {
       const tabs = P.mode === 'admin' ? ADM_TABS : P.mode === 'student' ? stuTabs() : [];
-      $('pHead').innerHTML = P.mode === 'student' ? `<div class="flex items-center justify-between gap-3"><div class="min-w-0"><h2 class="font-esports text-lg sm:text-xl font-extrabold text-white truncate">${esc(P.stu.profile?.avatar || '🤖')} ${esc(P.stu.me.full_name)}</h2><p class="text-xs text-slate-400">Takım Portalı</p></div><button onclick="stuLogout()" class="chip">Çıkış</button></div>`
-        : P.mode === 'admin' ? '<h2 class="font-esports text-lg sm:text-xl font-extrabold text-white">🛡️ Yönetim Merkezi</h2><p class="text-xs text-slate-400">Kodlar, itirazlar, mesajlar, yemek, takvim, görevler ve sponsorlar.</p>' : '';
+      const needMailBanner = P.mode === 'student' && !(P.stu?.profile?.email) && P.tab !== 'profile'
+        ? `<div class="mt-2 rounded-xl border border-[#03c4fb]/40 bg-[#03c4fb]/10 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-200"><span>📧 Yılbaşı ve özel gün kutlama mailleri için <b>e-posta adresini</b> henüz eklemedin.</span><button onclick="setTab('profile')" class="chip on" style="padding:.25rem .65rem;font-size:11px">E-postamı Ekle</button></div>` : '';
+      $('pHead').innerHTML = P.mode === 'student' ? `<div class="flex items-center justify-between gap-3"><div class="min-w-0"><h2 class="font-esports text-lg sm:text-xl font-extrabold text-white truncate">${esc(P.stu.profile?.avatar || '🤖')} ${esc(P.stu.me.full_name)}</h2><p class="text-xs text-slate-400">Takım Portalı</p></div><button onclick="stuLogout()" class="chip">Çıkış</button></div>${needMailBanner}`
+        : P.mode === 'admin' ? '<h2 class="font-esports text-lg sm:text-xl font-extrabold text-white">🛡️ Yönetim Merkezi</h2><p class="text-xs text-slate-400">Kodlar, itirazlar, mesajlar, yemek, restoranlar, takvim, görevler, sponsorlar, muhasebe ve otomatik mail.</p>' : '';
       $('pTabs').innerHTML = tabs.map(([k, l]) => `<button class="chip ${P.tab === k ? 'on' : ''}" style="white-space:nowrap" onclick="setTab('${k}')">${l}</button>`).join('');
       if (P.mode === 'none') return body(`<div class="max-w-md mx-auto cyber-card rounded-2xl p-6 text-center space-y-3"><img src="${LOGO}" class="h-20 mx-auto" alt=""><h2 class="font-esports font-extrabold text-white uppercase">Takım Portalı</h2><p class="text-sm text-slate-400">Mentörlerinden aldığın <b class="text-slate-200">8 haneli kodla</b> giriş yap: profilini düzenle, puanlarına itiraz et, mentöre mesaj bırak, yemek yaz, takvim ve görevlerini takip et.</p><input id="codeIn" maxlength="8" placeholder="KODUN" class="inp text-center font-esports tracking-[.4em] uppercase text-lg" onkeydown="if(event.key==='Enter')stuLogin()"><button onclick="stuLogin()" class="w-full py-2.5 rounded-lg font-esports text-xs font-extrabold uppercase btn-neon-blue">Giriş Yap</button><p class="text-[11px] text-slate-500">Mentör / koç musun? Sağ üstteki mentör girişini kullan.</p></div>`);
       const f = (P.mode === 'admin' ? A : S)[P.tab]; body(empty('Yükleniyor…')); Promise.resolve(f()).catch(e => toast(e.message));
@@ -1819,12 +1821,13 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
       const m = P.stu.me, p = P.stu.profile || {}, av = p.avatar || '🤖';
       body(`<div class="cyber-card rounded-2xl p-5 space-y-3"><div class="flex items-center gap-4"><div class="text-5xl" id="avBig">${esc(av)}</div><div><div class="font-bold text-white text-lg">${esc(m.full_name)}</div><div class="text-xs uppercase text-slate-400">${esc(m.department)} • ${esc(m.role_type || '')}</div></div><div class="ml-auto text-right"><div class="font-esports text-3xl font-black text-[#03c4fb]">${m.score}</div><div class="text-[10px] uppercase text-slate-500">puan</div></div></div>
         <div class="flex flex-wrap gap-2" id="avPick">${AVATARS.map(a => `<button class="att-b ${a === av ? 'on' : ''}" style="--c:#03c4fb;font-size:20px" onclick="pickAv('${a}')">${a}</button>`).join('')}</div><input type="hidden" id="pfAv" value="${esc(av)}">
+        <div class="rounded-xl border border-[#03c4fb]/35 bg-[#03c4fb]/5 p-3 space-y-1.5"><label class="text-xs font-bold text-[#03c4fb] block">📧 E-posta Adresin (Özel Gün Kutlamaları & Takım Bildirimleri)</label><input id="pfEmail" type="email" maxlength="120" class="inp" placeholder="ornek@gmail.com" value="${esc(p.email || '')}"><p class="text-[11px] text-slate-400">Yılbaşı ve özel günlerde puanlarına göre kişiye özel Mega Meka kutlama maili alabilmen için e-posta adresini ekle.</p></div>
         <textarea id="pfBio" maxlength="300" rows="3" class="inp" placeholder="Kendini kısaca tanıt...">${esc(p.bio || '')}</textarea>
         <div class="grid sm:grid-cols-2 gap-2"><input id="pfSkills" maxlength="120" class="inp" placeholder="Yeteneklerin (örn: CAD, Python)" value="${esc(p.skills || '')}"><input id="pfGrade" maxlength="30" class="inp" placeholder="Sınıf (örn: 10-A)" value="${esc(p.grade || '')}"></div>
         <button onclick="saveProfile()" class="w-full py-2.5 rounded-lg font-esports text-xs font-extrabold uppercase btn-neon-blue">Profili Kaydet</button></div>`);
     };
     function pickAv(a) { $('pfAv').value = a; $('avBig').textContent = a; document.querySelectorAll('#avPick .att-b').forEach(b => b.classList.toggle('on', b.textContent === a)); }
-    const saveProfile = () => act('student_profile_save', {p_code: P.code, p_avatar: $('pfAv').value, p_bio: $('pfBio').value, p_skills: $('pfSkills').value, p_grade: $('pfGrade').value}, 'Profil kaydedildi ✔');
+    const saveProfile = () => act('student_profile_save', {p_code: P.code, p_avatar: $('pfAv').value, p_bio: $('pfBio').value, p_skills: $('pfSkills').value, p_grade: $('pfGrade').value, p_email: $('pfEmail').value.trim()}, 'Profil kaydedildi ✔');
 
     S.scores = () => {
       const L = P.stu.logs, D = P.stu.disputes;
@@ -1853,7 +1856,7 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
       const cm = Object.fromEntries((c.data || []).map(x => [x.member_id, x.code])), pm = Object.fromEntries((p.data || []).map(x => [x.member_id, x])); P.cm = cm;
       const list = [...allMembers].sort((a, b) => a.full_name.localeCompare(b.full_name, 'tr'));
       body(`<div class="cyber-card rounded-2xl p-4"><div class="flex flex-wrap gap-2 items-center justify-between mb-3"><div><h3 class="ph">Öğrenci Giriş Kodları</h3><p class="text-xs text-slate-400">Kaptanlar dahil herkese kod üretebilirsin. Öğrenci Portal'dan bu kodla girer.</p></div><div class="flex gap-2"><button class="chip" onclick="genMissing()">⚡ Eksikleri Üret</button><button class="chip" onclick="copyCodes()">📋 Listeyi Kopyala</button></div></div>
-        <div class="space-y-2">${list.map(m => { const k = cm[m.id], pr = pm[m.id]; return `<div class="row flex-wrap"><div class="text-2xl">${esc(pr?.avatar || '👤')}</div><div class="min-w-0 flex-1"><div class="font-bold text-white truncate">${esc(m.full_name)}</div><div class="text-[10px] uppercase text-slate-500">${esc(m.department)} • ${esc(m.role_type || '')}${pr?.grade ? ' • ' + esc(pr.grade) : ''}</div>${pr?.bio ? `<div class="text-xs text-slate-400 break-words">${esc(pr.bio)}</div>` : ''}</div>
+        <div class="space-y-2">${list.map(m => { const k = cm[m.id], pr = pm[m.id]; return `<div class="row flex-wrap"><div class="text-2xl">${esc(pr?.avatar || '👤')}</div><div class="min-w-0 flex-1"><div class="font-bold text-white truncate">${esc(m.full_name)}</div><div class="text-[10px] uppercase text-slate-500">${esc(m.department)} • ${esc(m.role_type || '')}${pr?.grade ? ' • ' + esc(pr.grade) : ''}</div><div class="text-[11px] ${pr?.email ? 'text-[#22c55e]' : 'text-amber-400'}">${pr?.email ? '📧 ' + esc(pr.email) : '📧 E-posta henüz eklenmedi'}</div>${pr?.bio ? `<div class="text-xs text-slate-400 break-words">${esc(pr.bio)}</div>` : ''}</div>
           ${k ? `<code class="font-esports text-[#03c4fb] tracking-widest">${k}</code><button class="act-b text-xs" onclick="copyTxt('${k}')">⧉</button><button class="act-b text-xs text-amber-400" onclick="genCodeFor('${m.id}')" title="Yenile">↻</button><button class="act-b text-xs text-[#ff003c]" onclick="delCode('${m.id}')">✕</button>` : `<button class="act-b text-xs text-[#03c4fb]" onclick="genCodeFor('${m.id}')">Kod Üret</button>`}</div>`; }).join('')}</div></div>`);
     };
     async function genCodeFor(id) { for (let t = 0; t < 3; t++) { const { error } = await sb('member_codes').upsert({member_id: String(id), code: code8()}, {onConflict: 'member_id'}); if (!error) { toast('Kod hazır ✔', 'ok'); return A.codes(); } if (error.code !== '23505') return toast(error.message); } }
@@ -1960,8 +1963,8 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
       const ev = P.stu.events.filter(e => e.kind === 'Çalışma' && e.event_date >= todayStr()), R = P.stu.restaurants || [], pl = P.stu.poll; P._ev = ev; P.ord = {};
       ev.forEach((e, i) => { const m = P.stu.meals.find(x => x.event_id === e.id), q = {}; ((m && m.items) || []).forEach(it => q[it.id] = it.qty); P.ord[i] = {rid: (m && m.restaurant_id) || (R.length === 1 ? R[0].id : ''), q, note: (m && m.note) || ''}; });
       const win = pl && pl.status === 'Kapalı' ? pl.options.filter(o => (pl.winner_ids || []).includes(o.id)).map(o => o.name) : [];
-      const pollH = pl ? `<div class="cyber-card rounded-2xl p-4 mb-4"><h3 class="ph">🗳 Haftalık Restoran Anketi</h3>${pl.status === 'Açık' ? '<p class="text-xs text-slate-400 mt-1">En çok oy alan 2 restorandan sipariş vereceğiz. Oyunu istediğin zaman değiştirebilirsin.</p>' : `<p class="text-xs text-[#22c55e] mt-1">Anket kapandı${win.length ? '. Bu haftanın restoranları: <b>' + win.map(esc).join(' • ') + '</b>' : '.'}</p>`}
-        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 mt-3">${pl.options.map(o => { const n = (pl.counts || {})[o.id] || 0, mine = pl.my_vote === o.id; return `<button ${pl.status === 'Açık' ? `onclick="votePoll('${o.id}')"` : 'disabled'} class="row" style="justify-content:space-between;${mine ? 'border-color:#03c4fb' : ''}"><span class="font-bold text-white text-left">${mine ? '✔ ' : ''}${esc(o.name)}</span><span class="badge">${n} oy</span></button>`; }).join('') || '<p class="text-xs text-slate-500">Henüz restoran eklenmedi.</p>'}</div></div>` : '';
+      const pollH = pl ? `<div class="cyber-card rounded-2xl p-4 mb-4"><h3 class="ph">🗳 Haftalık Restoran Anketi <span class="text-[11px] font-normal text-slate-400">• Güneykent / Bahçeşehir Koleji çevresi</span></h3>${pl.status === 'Açık' ? '<p class="text-xs text-slate-400 mt-1">En çok oy alan 2 restorandan sipariş vereceğiz. Oyunu istediğin zaman değiştirebilirsin.</p>' : `<p class="text-xs text-[#22c55e] mt-1">Anket kapandı${win.length ? '. Bu haftanın restoranları: <b>' + win.map(esc).join(' • ') + '</b>' : '.'}</p>`}
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 mt-3">${pl.options.map(o => { const n = (pl.counts || {})[o.id] || 0, mine = pl.my_vote === o.id; return `<div class="row" style="justify-content:space-between;${mine ? 'border-color:#03c4fb;background:rgba(3,196,251,.08)' : ''}"><button ${pl.status === 'Açık' ? `onclick="votePoll('${o.id}')"` : 'disabled'} class="flex-1 text-left min-w-0"><div class="font-bold text-white truncate">${mine ? '✔ ' : ''}${esc(o.name)}</div>${o.cuisine ? `<div class="text-[10px] text-slate-400 truncate">${esc(o.cuisine)}</div>` : ''}</button><div class="flex items-center gap-1.5 shrink-0">${o.maps_url ? `<a href="${esc(o.maps_url)}" target="_blank" rel="noopener noreferrer" class="text-xs text-slate-400 hover:text-[#03c4fb]" title="Google Maps'te gör">📍</a>` : ''}<span class="badge">${n} oy</span></div></div>`; }).join('') || '<p class="text-xs text-slate-500">Henüz restoran eklenmedi.</p>'}</div></div>` : '';
       body(pollH + (ev.length ? `<p class="text-xs text-slate-400 mb-3">Çalışma gününden önce menüden seç; sipariş toplu verilecek. Ödeme tutarları bilgilendirme amaçlıdır.</p><div class="grid md:grid-cols-2 gap-3">${ev.map((e, i) => `<div class="cyber-card rounded-2xl p-4 space-y-2"><div class="flex justify-between"><b class="text-white">${fDay(e.event_date)}</b><span class="text-xs text-slate-400">${esc(e.start_time || '')}</span></div><div class="text-xs text-slate-400">${esc(e.title)}</div><div id="oc${i}" class="space-y-2">${ocHtml(i)}</div></div>`).join('')}</div>` : empty('Yaklaşan çalışma günü yok.')));
     };
     const votePoll = rid => act('student_poll_vote', {p_code: P.code, p_poll_id: P.stu.poll.id, p_restaurant_id: rid}, 'Oyun kaydedildi 🗳');
@@ -2061,22 +2064,37 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
       const { error } = await sb('meal_orders').upsert(row, {onConflict: 'event_id,person_key'}); if (error) return toast(error.message); closeM('pModal'); A.meals();
     }
 
-    // ---- Mentör: restoranlar, menü, anket, menü OKUMA (OCR) ----
+    // ---- Edge Function çağrı yardımcısı (sadece admin JWT ile) ----
+    async function callEdgeFn(slug, payload) {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      const token = session && session.access_token;
+      if (!token) throw new Error('Önce admin/mentör girişi yapmalısınız.');
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/${slug}`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${token}`},
+        body: JSON.stringify(payload || {})
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Sunucu hatası (HTTP ${res.status})`);
+      return data;
+    }
+
+    // ---- Mentör: restoranlar, menü, anket, AI + gelişmiş OCR menü okuma ----
     A.rest = async () => {
       const wk = mondayOf(todayStr());
       const [r, it, pl, vt] = await Promise.all([sb('restaurants').select('*').order('name'), sb('menu_items').select('*').order('sort').order('name'), sb('restaurant_polls').select('*').order('week_start', {ascending: false}).limit(8), sb('poll_votes').select('poll_id,restaurant_id')]);
       if (r.error) return setupErr(r.error); P._rests = r.data; P._items = it.data || [];
       const cur = (pl.data || []).find(p => p.week_start === wk), cnt = {}; (vt.data || []).filter(v => cur && v.poll_id === cur.id).forEach(v => cnt[v.restaurant_id] = (cnt[v.restaurant_id] || 0) + 1); P._poll = cur; P._cnt = cnt;
       const act2 = r.data.filter(x => x.active), mx = Math.max(1, ...Object.values(cnt));
-      const pollH = !cur ? `<p class="text-sm text-slate-400">Bu hafta için anket açılmadı.</p><button class="chip mt-2" onclick="createPoll('${wk}')">🗳 Bu Haftanın Anketini Aç</button>`
-        : `<div class="flex items-center gap-2 mb-2"><span class="badge" style="${cur.status === 'Açık' ? '' : 'border-color:#22c55e;color:#22c55e'}">${cur.status}</span><span class="text-xs text-slate-400">${fDay(cur.week_start)} haftası • ${Object.values(cnt).reduce((a, b) => a + b, 0)} oy</span></div><div class="space-y-1.5">${act2.map(x => `<div><div class="flex justify-between text-sm"><span class="text-white">${(cur.winner_ids || []).includes(x.id) ? '🏆 ' : ''}${esc(x.name)}</span><b class="text-[#03c4fb]">${cnt[x.id] || 0}</b></div><div class="mini-bar"><i style="width:${(cnt[x.id] || 0) / mx * 100}%"></i></div></div>`).join('') || '<p class="text-xs text-slate-500">Önce restoran ekle.</p>'}</div>
+      const pollH = !cur ? `<p class="text-sm text-slate-400">Bu hafta için anket açılmadı (${act2.length} aktif restoran ankete dahil edilecek).</p><button class="chip mt-2" onclick="createPoll('${wk}')">🗳 Bu Haftanın Anketini Aç (${act2.length} Restoran)</button>`
+        : `<div class="flex items-center gap-2 mb-2"><span class="badge" style="${cur.status === 'Açık' ? '' : 'border-color:#22c55e;color:#22c55e'}">${cur.status}</span><span class="text-xs text-slate-400">${fDay(cur.week_start)} haftası • ${Object.values(cnt).reduce((a, b) => a + b, 0)} oy • ${act2.length} restoran</span></div><div class="space-y-1.5">${act2.map(x => `<div><div class="flex justify-between text-sm"><span class="text-white">${(cur.winner_ids || []).includes(x.id) ? '🏆 ' : ''}${esc(x.name)}${x.cuisine ? ` <span class="text-[11px] text-slate-400">(${esc(x.cuisine)})</span>` : ''}</span><b class="text-[#03c4fb]">${cnt[x.id] || 0}</b></div><div class="mini-bar"><i style="width:${(cnt[x.id] || 0) / mx * 100}%"></i></div></div>`).join('') || '<p class="text-xs text-slate-500">Önce restoran ekle.</p>'}</div>
           <div class="flex flex-wrap gap-2 mt-3">${cur.status === 'Açık' ? `<button class="chip" onclick="closePoll()">✅ Anketi Kapat (ilk 2'yi seç)</button>` : `<button class="chip" onclick="editWinners()">✎ Kazananları Düzenle</button><button class="chip" onclick="reopenPoll()">🔓 Yeniden Aç</button>`}<button class="act-b text-xs text-[#ff003c]" onclick="delRow2('restaurant_polls','${cur.id}','rest')">🗑</button></div>`;
-      body(`<div class="space-y-4"><div class="cyber-card rounded-2xl p-4"><h3 class="ph mb-2">🗳 Haftalık Restoran Anketi</h3>${pollH}<p class="text-[11px] text-slate-500 mt-2">Anket kapanınca en çok oy alan 2 restoran seçilir; öğrenciler yalnızca bu restoranların menüsünden sipariş verir.</p></div>
-        <div class="cyber-card rounded-2xl p-4 space-y-2"><h3 class="ph">➕ Restoran Ekle</h3><div class="grid sm:grid-cols-3 gap-2"><input id="rsName" class="inp" maxlength="60" placeholder="Restoran adı *"><input id="rsPhone" class="inp" maxlength="30" placeholder="Telefon"><input id="rsNote" class="inp" maxlength="200" placeholder="Not"></div><button onclick="addRestaurant()" class="chip">Ekle</button></div>
-        <div class="grid lg:grid-cols-2 gap-4">${r.data.map(x => { const L = P._items.filter(i => i.restaurant_id === x.id); return `<div class="cyber-card rounded-2xl p-4 space-y-2" style="${x.active ? '' : 'opacity:.6'}"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><b class="text-white text-lg">🍴 ${esc(x.name)}</b><div class="text-xs text-slate-400">${esc(x.phone || '')} ${esc(x.note || '')}</div></div><div class="flex gap-1.5"><button class="act-b text-xs ${x.active ? 'text-[#22c55e]' : 'text-slate-400'}" onclick="toggleRest('${x.id}',${!x.active})">${x.active ? 'Aktif' : 'Pasif'}</button><button class="act-b text-xs text-[#ff003c]" onclick="delRow2('restaurants','${x.id}','rest')">✕</button></div></div>
-          <div class="space-y-1 max-h-60 overflow-y-auto">${L.length ? L.map(i => `<div class="row" style="padding:.3rem .5rem"><div class="flex-1 min-w-0 text-sm text-white break-words">${esc(i.name)} <span class="text-[10px] text-slate-500">${esc(i.category || '')}</span></div><b class="text-amber-400 text-sm">${mny(i.price)}</b><button class="act-b text-[10px] text-[#ff003c]" onclick="delRow2('menu_items','${i.id}','rest')">✕</button></div>`).join('') : '<p class="text-xs text-slate-500">Menü boş.</p>'}</div>
+      body(`<div class="space-y-4"><div class="cyber-card rounded-2xl p-4"><h3 class="ph mb-2">🗳 Haftalık Restoran Anketi • Güneykent Bahçeşehir Koleji Çevresi</h3>${pollH}<p class="text-[11px] text-slate-500 mt-2">Anket kapanınca en çok oy alan 2 restoran seçilir; öğrenciler yalnızca bu restoranların menüsünden sipariş verir. Aktif restoran listesini aşağıdan düzenleyebilirsiniz.</p></div>
+        <div class="cyber-card rounded-2xl p-4 space-y-2"><h3 class="ph">➕ Restoran Ekle</h3><div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-2"><input id="rsName" class="inp" maxlength="60" placeholder="Restoran adı *"><input id="rsCuisine" class="inp" maxlength="40" placeholder="Mutfak (ör: Döner, Pizza)"><input id="rsPhone" class="inp" maxlength="30" placeholder="Telefon"><input id="rsNote" class="inp" maxlength="200" placeholder="Not / Adres"><input id="rsMaps" class="inp" maxlength="300" placeholder="Google Maps / Menü linki"></div><button onclick="addRestaurant()" class="chip">Ekle</button></div>
+        <div class="grid lg:grid-cols-2 gap-4">${r.data.map(x => { const L = P._items.filter(i => i.restaurant_id === x.id); return `<div class="cyber-card rounded-2xl p-4 space-y-2" style="${x.active ? '' : 'opacity:.6'}"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="flex flex-wrap items-center gap-2"><b class="text-white text-lg">🍴 ${esc(x.name)}</b><span class="badge">${L.length} ürün</span>${x.cuisine ? `<span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-[#03c4fb]">${esc(x.cuisine)}</span>` : ''}</div><div class="text-xs text-slate-400 mt-0.5">${esc(x.phone || '')} ${esc(x.note || x.address || '')}${x.maps_url ? ` • <a href="${esc(x.maps_url)}" target="_blank" rel="noopener noreferrer" class="text-[#03c4fb] hover:underline">📍 Harita</a>` : ''}</div></div><div class="flex gap-1.5 shrink-0"><button class="act-b text-xs ${x.active ? 'text-[#22c55e]' : 'text-slate-400'}" onclick="toggleRest('${x.id}',${!x.active})">${x.active ? 'Aktif' : 'Pasif'}</button><button class="act-b text-xs text-[#ff003c]" onclick="delRow2('restaurants','${x.id}','rest')">✕</button></div></div>
+          <div class="space-y-1 max-h-60 overflow-y-auto">${L.length ? L.map(i => `<div class="row" style="padding:.3rem .5rem"><div class="flex-1 min-w-0 text-sm text-white break-words">${esc(i.name)} <span class="text-[10px] text-slate-500">${esc(i.category || '')}</span></div><b class="text-amber-400 text-sm">${mny(i.price)}</b><button class="act-b text-[10px] text-[#ff003c]" onclick="delRow2('menu_items','${i.id}','rest')">✕</button></div>`).join('') : '<p class="text-xs text-slate-500">Menü boş. Aşağıdan tek tek ekleyebilir veya AI / dosya ile toplu yükleyebilirsin.</p>'}</div>
           <div class="grid grid-cols-5 gap-1.5"><input id="ni_${x.id}" class="inp col-span-2" maxlength="80" placeholder="Ürün"><input id="np_${x.id}" type="number" min="0" step="0.5" class="inp" placeholder="₺"><input id="nc_${x.id}" class="inp col-span-2" maxlength="40" placeholder="Kategori"></div>
-          <div class="flex gap-2"><button class="chip" onclick="addMenuItem('${x.id}')">➕ Ürün Ekle</button><button class="chip" onclick="openMenuImport('${x.id}')">📷 Menüyü Oku / Toplu Ekle</button></div></div>`; }).join('') || '<p class="text-slate-500 text-sm">Henüz restoran eklenmedi.</p>'}</div></div>`);
+          <div class="flex flex-wrap gap-2"><button class="chip" onclick="addMenuItem('${x.id}')">➕ Ürün Ekle</button><button class="chip" style="border-color:#03c4fb;color:#03c4fb" onclick="openMenuImport('${x.id}')">🤖 AI / Dosya ile Menü Yükle</button></div></div>`; }).join('') || '<p class="text-slate-500 text-sm">Henüz restoran eklenmedi.</p>'}</div></div>`);
     };
     async function createPoll(wk) { const { error } = await sb('restaurant_polls').insert({week_start: wk}); if (error) return toast(error.message); toast('Anket açıldı ✔', 'ok'); A.rest(); }
     async function closePoll() {
@@ -2087,64 +2105,543 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
     const reopenPoll = async () => { const { error } = await sb('restaurant_polls').update({status: 'Açık', winner_ids: []}).eq('id', P._poll.id); if (error) return toast(error.message); A.rest(); };
     function editWinners() { pModal(`<h3 class="ph mb-3">Haftanın Restoranları</h3><div class="space-y-1.5">${P._rests.filter(r => r.active).map(r => `<label class="row"><input type="checkbox" class="wn" value="${r.id}" ${(P._poll.winner_ids || []).includes(r.id) ? 'checked' : ''}> <span class="text-white">${esc(r.name)}</span></label>`).join('')}</div><button onclick="saveWinners()" class="w-full mt-3 py-2.5 rounded-lg font-esports text-xs font-extrabold uppercase btn-neon-blue">Kaydet</button>`); }
     async function saveWinners() { const w = [...document.querySelectorAll('.wn:checked')].map(i => i.value); const { error } = await sb('restaurant_polls').update({winner_ids: w}).eq('id', P._poll.id); if (error) return toast(error.message); closeM('pModal'); A.rest(); }
-    async function addRestaurant() { const n = $('rsName').value.trim(); if (!n) return toast('Restoran adı gerekli.'); const { error } = await sb('restaurants').insert({name: n, phone: $('rsPhone').value.trim() || null, note: $('rsNote').value.trim() || null}); if (error) return toast(error.message); A.rest(); }
+    async function addRestaurant() {
+      const n = $('rsName').value.trim(); if (!n) return toast('Restoran adı gerekli.');
+      const row = {name: n, phone: $('rsPhone').value.trim() || null, note: $('rsNote').value.trim() || null, cuisine: $('rsCuisine') ? ($('rsCuisine').value.trim() || null) : null, maps_url: $('rsMaps') ? ($('rsMaps').value.trim() || null) : null};
+      const { error } = await sb('restaurants').insert(row); if (error) return toast(error.message); toast('Restoran eklendi ✔', 'ok'); A.rest();
+    }
     async function toggleRest(id, v) { const { error } = await sb('restaurants').update({active: v}).eq('id', id); if (error) return toast(error.message); A.rest(); }
     async function addMenuItem(rid) {
       const n = $('ni_' + rid).value.trim(), p = parseFloat($('np_' + rid).value); if (!n || isNaN(p) || p < 0) return toast('Ürün adı ve fiyat gerekli.');
       const { error } = await sb('menu_items').insert({restaurant_id: rid, name: n, price: p, category: $('nc_' + rid).value.trim() || null, sort: P._items.filter(i => i.restaurant_id === rid).length}); if (error) return toast(error.message); A.rest();
     }
+    function parseTrPrice(s) {
+      const c = String(s || '').replace(/[^\d.,]/g, ''); if (!c) return NaN;
+      const n = parseFloat(c.replace(/\.(?=\d{3}(?:[.,]|$))/g, '').replace(',', '.'));
+      return Number.isFinite(n) && n >= 0 && n <= 50000 ? Math.round(n * 100) / 100 : NaN;
+    }
     function parseMenuText(text) {
-      const out = []; let cat = null;
-      for (const raw of String(text).split(/\r?\n/)) {
-        const l = raw.replace(/[\u00a0\t]+/g, ' ').trim(); if (!l) continue;
-        if (l.startsWith('#')) { cat = l.replace(/^#+\s*/, '').trim().slice(0, 40) || null; continue; }
-        let name, price;
-        if (l.includes(';')) { const k = l.lastIndexOf(';'); name = l.slice(0, k); price = l.slice(k + 1); }
-        else { const m = l.match(/^(.*?\S)[\s.·…_\-–—]*?(\d{1,4}(?:[.,]\d{1,2})?)\s*(?:₺|TL|tl|Tl|TRY)?\s*$/); if (!m) { if (l.length <= 32 && !/\d/.test(l) && l === l.toLocaleUpperCase('tr')) cat = l.slice(0, 40); continue; } name = m[1]; price = m[2]; }
-        name = name.replace(/[.·…_\-–—\s]+$/, '').replace(/^[\s•*·\-–—]+/, '').trim().slice(0, 80);
-        const p = parseFloat(String(price).replace(/[^\d,.]/g, '').replace(',', '.')); if (!name || isNaN(p) || p < 0) continue;
-        out.push({name, price: p, category: cat});
+      const trimmed = String(text || '').trim(); if (!trimmed) return [];
+      // 1. JSON format desteği
+      if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
+        try {
+          const j = JSON.parse(trimmed), arr = Array.isArray(j) ? j : (Array.isArray(j.items) ? j.items : []);
+          const jOut = arr.map(x => ({name: String(x.name || x.urun || x.ad || '').trim().slice(0, 80), price: parseTrPrice(x.price ?? x.fiyat), category: (x.category || x.kategori || null) ? String(x.category || x.kategori).trim().slice(0, 40) : null})).filter(x => x.name && !isNaN(x.price));
+          if (jOut.length) return jOut;
+        } catch (e) {}
+      }
+      const out = [], seen = new Set(); let cat = null, pendingName = null;
+      const ignoreRe = /^(sepete ekle|ekle|popüler|yeni|indirim|teslimat|min\.?\s*sepet|açık|kapalı|puan|yorum|favori|ara\.\.\.|menüde ara|\d+\s*-\s*\d+\s*dk)$/i;
+      const priceOnlyRe = /^(?:(?:₺|TL|TRY)\s*)?(\d{1,3}(?:\.\d{3})*(?:[.,]\d{1,2})?|\d{1,5}(?:[.,]\d{1,2})?)\s*(?:₺|TL|tl|Tl|TRY|T1|1L)?$/;
+      const inlinePriceRe = /^(.*?\S)[\s.·…_\-–—|]+(?:(?:₺|TL|TRY)\s*)?(\d{1,3}(?:\.\d{3})*(?:[.,]\d{1,2})?|\d{1,5}(?:[.,]\d{1,2})?)\s*(?:₺|TL|tl|Tl|TRY|T1|1L)?\s*$/;
+      const pushItem = (name, p, c) => {
+        const clean = String(name || '').replace(/[.·…_\-–—\s]+$/, '').replace(/^[\s•*·\-–—]+/, '').trim().slice(0, 80);
+        if (!clean || clean.length < 2 || isNaN(p) || p < 0 || /^\d+$/.test(clean)) return;
+        const k = clean.toLocaleLowerCase('tr') + '|' + p; if (seen.has(k)) return; seen.add(k);
+        out.push({name: clean, price: p, category: c ? String(c).trim().slice(0, 40) : null});
+      };
+      for (const raw of trimmed.split(/\r?\n/)) {
+        const l = raw.replace(/[\u00a0\t]+/g, ' ').replace(/\s+/g, ' ').trim(); if (!l || ignoreRe.test(l)) continue;
+        if (l.startsWith('#')) { cat = l.replace(/^#+\s*/, '').trim().slice(0, 40) || null; pendingName = null; continue; }
+        // CSV satırı (kategori,urun,fiyat veya urun,fiyat)
+        if (/^[^,;]+,[^,;]+,\s*\d/.test(l) && !l.includes(';')) {
+          const cols = l.split(','); const p = parseTrPrice(cols[cols.length - 1]);
+          if (!isNaN(p) && cols.length >= 3) { pushItem(cols[1], p, cols[0]); pendingName = null; continue; }
+        }
+        if (l.includes(';')) {
+          const parts = l.split(';');
+          if (parts.length >= 3 && !isNaN(parseTrPrice(parts[2]))) { pushItem(parts[1], parseTrPrice(parts[2]), parts[0] || cat); pendingName = null; continue; }
+          const k = l.lastIndexOf(';'); const p = parseTrPrice(l.slice(k + 1));
+          if (!isNaN(p)) { pushItem(l.slice(0, k), p, cat); pendingName = null; continue; }
+        }
+        // Çok satırlı Yemeksepeti/kart formatı (fiyat alt satırda)
+        const po = l.match(priceOnlyRe);
+        if (po && pendingName) {
+          const p = parseTrPrice(po[1]);
+          if (!isNaN(p) && p > 0) { pushItem(pendingName, p, cat); pendingName = null; continue; }
+        }
+        // Tek satır: Ürün + Fiyat
+        const im = l.match(inlinePriceRe);
+        if (im) {
+          const p = parseTrPrice(im[2]);
+          if (!isNaN(p)) { pushItem(im[1], p, cat); pendingName = null; continue; }
+        }
+        // Başlık vs bir sonraki satırda fiyatı gelecek ürün adı
+        const isCaps = l === l.toLocaleUpperCase('tr') && l !== l.toLocaleLowerCase('tr');
+        if (l.length <= 34 && !/\d/.test(l) && isCaps) { cat = l.slice(0, 40); pendingName = null; }
+        else if (l.length >= 2 && l.length <= 80 && !/^[\d\s.,₺-]+$/.test(l)) {
+          if (!pendingName || (l.length <= 45 && !/[,.]/.test(l))) pendingName = l;
+        }
       }
       return out;
     }
     function formatMenu(items) { let c = null; const o = []; items.forEach(i => { if (i.category !== c) { c = i.category; if (c) o.push('# ' + c); } o.push(i.name + ' ; ' + i.price); }); return o.join('\n'); }
     function openMenuImport(rid) {
-      P.mrid = rid; const r = P._rests.find(x => x.id === rid);
-      pModal(`<h3 class="ph mb-2">📷 ${esc(r.name)} • Menü Yükle</h3><p class="text-xs text-slate-400 mb-2">Menü <b>fotoğrafı veya PDF</b> seç, sistem tarayıcında okusun (ücretsiz, veri dışarı gitmez). Sonra metni kontrol edip düzelt. Satır biçimi: <b>Ürün adı ; Fiyat</b> — kategori için <b>#Kategori</b> satırı. Metni elle de yapıştırabilirsin.</p><input id="miFile" type="file" accept="image/*,application/pdf" class="text-xs text-slate-300 w-full mb-2"><button id="miRead" onclick="runMenuOcr()" class="chip mb-2">🔍 Dosyayı Oku</button><div id="miProg" class="text-xs text-[#03c4fb] mb-1"></div><textarea id="miText" rows="10" class="inp" style="font-family:monospace" placeholder="# Dürümler&#10;Tavuk Dürüm ; 120&#10;Adana Dürüm ; 180"></textarea><label class="flex items-center gap-2 text-xs text-slate-300 mt-2"><input type="checkbox" id="miReplace"> Mevcut menüyü silip bunu yükle</label><button onclick="saveMenuImport()" class="w-full mt-3 py-2.5 rounded-lg font-esports text-xs font-extrabold uppercase btn-neon-blue">Menüye Ekle</button>`);
+      P.mrid = rid; P._miItems = []; const r = P._rests.find(x => x.id === rid);
+      pModal(`<div class="flex items-center justify-between gap-2 mb-2"><h3 class="ph">🤖 ${esc(r.name)} • Akıllı Menü Yükleme</h3><button onclick="closeM('pModal')" class="text-slate-400 text-lg">✕</button></div>
+        <p class="text-xs text-slate-400 mb-3"><b>Ücretsiz AI (Gemini)</b> ile birden fazla menü fotoğrafı, Yemeksepeti ekran görüntüsü, PDF, CSV/JSON veya metni hatasız okuyun; ya da herkese açık menü linkinden çekin. AI anahtarı yoksa gelişmiş tarayıcı OCR otomatik devreye girer.</p>
+        <div class="space-y-2.5">
+          <div class="rounded-xl border border-slate-700/80 bg-slate-900/60 p-3 space-y-2">
+            <div class="text-xs font-bold text-slate-200">1) Dosya Yükle (Fotoğraf / Ekran Görüntüsü [çoklu], PDF, CSV, JSON, TXT)</div>
+            <input id="miFile" type="file" accept="image/*,application/pdf,.csv,.json,.txt" multiple class="text-xs text-slate-300 w-full">
+            <div class="flex flex-wrap gap-2">
+              <button id="miAiBtn" onclick="runMenuAi()" class="chip on">🤖 AI ile Oku (Önerilen • Ücretsiz)</button>
+              <button id="miRead" onclick="runMenuOcr()" class="chip">🔍 Çevrimdışı Tarayıcı OCR</button>
+            </div>
+          </div>
+          <div class="rounded-xl border border-slate-700/80 bg-slate-900/60 p-3 space-y-1.5">
+            <div class="text-xs font-bold text-slate-200">2) veya Herkese Açık Menü / QR Menü Linkinden Çek</div>
+            <div class="flex gap-2"><input id="miUrl" class="inp flex-1" placeholder="https://... (QR menü veya restoran web sitesi)" value="${esc(r.menu_url || '')}"><button id="miUrlBtn" onclick="runMenuUrl()" class="chip shrink-0">🌐 Linkten Çek</button></div>
+            <p class="text-[10px] text-slate-500">Not: Yemeksepeti/Getir bot koruması nedeniyle linkten engellenebilir; ekran görüntüsü yükleyip "AI ile Oku" butonunu kullanın.</p>
+          </div>
+          <div id="miProg" class="text-xs text-[#03c4fb] min-h-[16px]"></div>
+          <div>
+            <div class="flex items-center justify-between mb-1"><span class="text-xs font-bold text-slate-300">Menü Metni (Elle düzenle veya yapıştır)</span><button onclick="syncMenuPreview()" class="text-[11px] text-[#03c4fb] hover:underline">↻ Önizlemeyi Güncelle</button></div>
+            <textarea id="miText" rows="7" class="inp" style="font-family:monospace;font-size:12px" oninput="syncMenuPreview()" placeholder="# Dürümler&#10;Tavuk Dürüm ; 120&#10;Adana Dürüm ; 180&#10;&#10;(Yemeksepeti'nden kopyaladığın metni de doğrudan yapıştırabilirsin)"></textarea>
+          </div>
+          <div id="miPreview" class="space-y-1 max-h-56 overflow-y-auto"></div>
+          <label class="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" id="miReplace"> Mevcut menüyü silip bunu yükle</label>
+          <button onclick="saveMenuImport()" class="w-full py-2.5 rounded-lg font-esports text-xs font-extrabold uppercase btn-neon-blue">Menüye Kaydet</button>
+        </div>`);
     }
+    function syncMenuPreview() {
+      const items = parseMenuText($('miText').value); P._miItems = items;
+      const box = $('miPreview'); if (!box) return;
+      if (!items.length) { box.innerHTML = '<p class="text-[11px] text-slate-500">Henüz geçerli ürün ayrıştırılmadı (biçim: Ürün Adı ; Fiyat).</p>'; return; }
+      box.innerHTML = `<div class="text-xs font-bold text-[#22c55e] mb-1">✔ Önizleme (${items.length} ürün — satırları tıklayıp düzeltebilirsiniz):</div>` +
+        items.map((it, idx) => `<div class="grid grid-cols-12 gap-1 items-center"><input class="inp col-span-3" style="padding:.25rem .4rem;font-size:11px" value="${esc(it.category || '')}" placeholder="Kategori" onchange="editMi(${idx},'category',this.value)"><input class="inp col-span-6" style="padding:.25rem .4rem;font-size:11px" value="${esc(it.name)}" onchange="editMi(${idx},'name',this.value)"><input type="number" step="0.5" min="0" class="inp col-span-2" style="padding:.25rem .4rem;font-size:11px" value="${it.price}" onchange="editMi(${idx},'price',this.value)"><button class="act-b text-[10px] text-[#ff003c] col-span-1" onclick="delMi(${idx})">✕</button></div>`).join('');
+    }
+    function editMi(idx, k, v) { if (!P._miItems[idx]) return; P._miItems[idx][k] = k === 'price' ? Math.max(0, parseFloat(v) || 0) : (v.trim() || null); $('miText').value = formatMenu(P._miItems); }
+    function delMi(idx) { P._miItems.splice(idx, 1); $('miText').value = formatMenu(P._miItems); syncMenuPreview(); }
+
     const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', PDFJS_W = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js', TESS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
     function pdfLines(items) { const rows = {}; items.forEach(it => { if (!it.str.trim()) return; const y = Math.round(it.transform[5] / 4); (rows[y] = rows[y] || []).push({x: it.transform[4], s: it.str}); }); return Object.keys(rows).map(Number).sort((a, b) => b - a).map(y => rows[y].sort((a, b) => a.x - b.x).map(o => o.s).join(' ')).join('\n'); }
-    async function fileToInput(file) {
+    function enhanceCanvasForOcr(src) {
+      const c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+      const ctx = c.getContext('2d'); ctx.drawImage(src, 0, 0);
+      const id = ctx.getImageData(0, 0, c.width, c.height), d = id.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        const v = Math.max(0, Math.min(255, (g - 128) * 1.45 + 128));
+        d[i] = d[i + 1] = d[i + 2] = v;
+      }
+      ctx.putImageData(id, 0, 0); return c;
+    }
+    async function fileToInput(file, maxDim = 2000) {
+      if (/\.(csv|json|txt)$/i.test(file.name) || /^text\//.test(file.type) || file.type === 'application/json') {
+        return {text: await file.text()};
+      }
       if (file.type === 'application/pdf') {
         await loadScript(PDFJS); pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_W;
         const pdf = await pdfjsLib.getDocument({data: await file.arrayBuffer()}).promise, n = Math.min(pdf.numPages, 6); let txt = '';
         for (let p = 1; p <= n; p++) txt += pdfLines((await (await pdf.getPage(p)).getTextContent()).items) + '\n';
-        if (parseMenuText(txt).length >= 2) return {text: txt};           // PDF'te gerçek metin varsa OCR gerekmez
-        const cvs = []; for (let p = 1; p <= n; p++) { const pg = await pdf.getPage(p), vp = pg.getViewport({scale: 2.2}), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; await pg.render({canvasContext: c.getContext('2d'), viewport: vp}).promise; cvs.push(c); }
+        if (parseMenuText(txt).length >= 2) return {text: txt};
+        const cvs = []; for (let p = 1; p <= n; p++) { const pg = await pdf.getPage(p), vp = pg.getViewport({scale: 2.0}), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; await pg.render({canvasContext: c.getContext('2d'), viewport: vp}).promise; cvs.push(c); }
         return {canvases: cvs};
       }
-      return new Promise((res, rej) => { const img = new Image(); img.onload = () => { const r = Math.min(1, 2400 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * r); c.height = Math.round(img.height * r); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); res({canvases: [c]}); }; img.onerror = () => rej(new Error('Görsel açılamadı')); img.src = URL.createObjectURL(file); });
+      return new Promise((res, rej) => { const img = new Image(); img.onload = () => { const r = Math.min(1, maxDim / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * r); c.height = Math.round(img.height * r); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); res({canvases: [c]}); }; img.onerror = () => rej(new Error('Görsel açılamadı')); img.src = URL.createObjectURL(file); });
+    }
+    async function runMenuAi() {
+      const files = [...($('miFile').files || [])].slice(0, 6), rawTxt = $('miText').value.trim();
+      if (!files.length && !rawTxt) return toast('Önce menü dosyası (fotoğraf/PDF/CSV) seç veya metin yapıştır.');
+      const prog = t => { $('miProg').textContent = t; }; $('miAiBtn').disabled = true; $('miRead').disabled = true;
+      try {
+        const images = []; let textAcc = rawTxt;
+        for (let i = 0; i < files.length; i++) {
+          prog(`Dosya hazırlanıyor (${i + 1}/${files.length})…`);
+          const r = await fileToInput(files[i], 1800);
+          if (r.text) textAcc = (textAcc ? textAcc + '\n\n' : '') + r.text;
+          if (r.canvases) {
+            for (const c of r.canvases) {
+              if (images.length >= 6) break;
+              images.push({mimeType: 'image/jpeg', base64: c.toDataURL('image/jpeg', 0.84).split(',')[1]});
+            }
+          }
+        }
+        prog('🤖 Ücretsiz Gemini AI menüyü analiz ediyor…');
+        const rest = P._rests.find(x => x.id === P.mrid);
+        const res = await callEdgeFn('parse-menu', {restaurantName: rest ? rest.name : '', images, text: textAcc});
+        if (res.ok && Array.isArray(res.items) && res.items.length) {
+          $('miText').value = formatMenu(res.items); syncMenuPreview();
+          prog(`✔ ${res.engine}: ${res.items.length} ürün bulundu!${res.warning ? ' (' + res.warning + ')' : ''}${res.noAiKey ? ' (İpucu: Görselleri AI ile okumak için Supabase Secrets\'a ücretsiz GEMINI_API_KEY ekleyin.)' : ''}`);
+        } else if (res.fallback) {
+          prog('ℹ️ GEMINI_API_KEY henüz eklenmemiş — geliştirilmiş tarayıcı OCR başlatılıyor…');
+          $('miAiBtn').disabled = false; $('miRead').disabled = false;
+          return runMenuOcr();
+        } else {
+          prog(res.error || 'Ürün bulunamadı; çevrimdışı OCR veya elle düzenlemeyi deneyin.');
+        }
+      } catch (e) {
+        prog(''); toast('AI okuma hatası: ' + e.message);
+      } finally { if ($('miAiBtn')) $('miAiBtn').disabled = false; if ($('miRead')) $('miRead').disabled = false; }
+    }
+    async function runMenuUrl() {
+      const url = $('miUrl').value.trim(); if (!url) return toast('Önce bir menü linki gir.');
+      const prog = t => { $('miProg').textContent = t; }; $('miUrlBtn').disabled = true;
+      try {
+        prog('🌐 Menü sayfası okunuyor…');
+        const rest = P._rests.find(x => x.id === P.mrid);
+        const res = await callEdgeFn('parse-menu', {restaurantName: rest ? rest.name : '', url});
+        if (res.ok && Array.isArray(res.items) && res.items.length) {
+          $('miText').value = formatMenu(res.items); syncMenuPreview();
+          await sb('restaurants').update({menu_url: url}).eq('id', P.mrid);
+          prog(`✔ ${res.engine} ile linkten ${res.items.length} ürün çekildi!`);
+        } else {
+          prog('⚠️ ' + (res.error || 'Linkten menü çıkarılamadı.'));
+        }
+      } catch (e) { prog(''); toast(e.message); } finally { if ($('miUrlBtn')) $('miUrlBtn').disabled = false; }
     }
     async function runMenuOcr() {
-      const file = $('miFile').files[0]; if (!file) return toast('Önce bir fotoğraf veya PDF seç.');
-      const prog = t => { $('miProg').textContent = t; }; $('miRead').disabled = true;
+      const files = [...($('miFile').files || [])].slice(0, 6); if (!files.length) return toast('Önce bir fotoğraf, PDF veya CSV/JSON seç.');
+      const prog = t => { $('miProg').textContent = t; }; $('miRead').disabled = true; if ($('miAiBtn')) $('miAiBtn').disabled = true;
       try {
-        prog('Dosya hazırlanıyor…'); const r = await fileToInput(file); let text = r.text;
-        if (!text) {
-          prog('OCR modülü yükleniyor (ilk seferde 1-2 dk sürebilir)…'); await loadScript(TESS); const parts = [];
-          for (let i = 0; i < r.canvases.length; i++) { const { data } = await Tesseract.recognize(r.canvases[i], 'tur', {logger: m => { if (m.status === 'recognizing text') prog(`Okunuyor ${i + 1}/${r.canvases.length}: %${Math.round(m.progress * 100)}`); }}); parts.push(data.text); }
-          text = parts.join('\n');
+        const parts = [];
+        for (let fi = 0; fi < files.length; fi++) {
+          prog(`Dosya hazırlanıyor (${fi + 1}/${files.length})…`);
+          const r = await fileToInput(files[fi], 2400);
+          if (r.text) { parts.push(r.text); continue; }
+          prog('OCR modülü yükleniyor…'); await loadScript(TESS);
+          for (let i = 0; i < r.canvases.length; i++) {
+            const enhanced = enhanceCanvasForOcr(r.canvases[i]);
+            const { data } = await Tesseract.recognize(enhanced, 'tur', {logger: m => { if (m.status === 'recognizing text') prog(`Okunuyor (Dosya ${fi + 1}, Sayfa ${i + 1}/${r.canvases.length}): %${Math.round(m.progress * 100)}`); }});
+            parts.push(data.text);
+          }
         }
-        const items = parseMenuText(text); $('miText').value = items.length ? formatMenu(items) : text;
-        prog(items.length ? `${items.length} ürün bulundu. Lütfen kontrol edip düzeltin.` : 'Fiyatlı satır bulunamadı; okunan ham metin aşağıda, elle düzeltebilirsiniz.');
-      } catch (e) { prog(''); toast('Okuma hatası: ' + e.message); } finally { $('miRead').disabled = false; }
+        const text = parts.join('\n');
+        const items = parseMenuText(text); $('miText').value = items.length ? formatMenu(items) : text; syncMenuPreview();
+        prog(items.length ? `✔ ${items.length} ürün bulundu. Aşağıdan kontrol edip düzeltebilirsiniz.` : 'Fiyatlı satır bulunamadı; okunan ham metin aşağıda, elle düzeltebilirsiniz.');
+      } catch (e) { prog(''); toast('Okuma hatası: ' + e.message); } finally { if ($('miRead')) $('miRead').disabled = false; if ($('miAiBtn')) $('miAiBtn').disabled = false; }
     }
     async function saveMenuImport() {
-      const items = parseMenuText($('miText').value); if (!items.length) return toast('Eklenecek ürün bulunamadı. Satır biçimi: Ürün ; Fiyat');
+      const items = (P._miItems && P._miItems.length) ? P._miItems : parseMenuText($('miText').value);
+      if (!items.length) return toast('Eklenecek ürün bulunamadı. Satır biçimi: Ürün ; Fiyat');
       if ($('miReplace').checked) { const { error } = await sb('menu_items').delete().eq('restaurant_id', P.mrid); if (error) return toast(error.message); }
       const base = $('miReplace').checked ? 0 : P._items.filter(i => i.restaurant_id === P.mrid).length;
       const { error } = await sb('menu_items').insert(items.map((i, k) => ({restaurant_id: P.mrid, name: i.name, price: i.price, category: i.category, sort: base + k}))); if (error) return toast(error.message);
-      closeM('pModal'); toast(items.length + ' ürün eklendi ✔', 'ok'); A.rest();
+      closeM('pModal'); toast(items.length + ' ürün menüye kaydedildi ✔', 'ok'); A.rest();
+    }
+
+    // ---- Mentör (SADECE ADMİN): Muhasebe Modülü ----
+    const ACC_CATS = {
+      gelir: ['Sponsorluk', 'Okul / Kurumsal Destek', 'Mağaza Satışı', 'Bağış / Destek', 'Diğer Gelir'],
+      gider: ['Parça / Malzeme', 'Yemek / İkram', 'Yarışma / Kayıt', 'Ulaşım / Konaklama', 'Baskı / PR', 'Atölye / Ekipman', 'Diğer Gider']
+    };
+    const ACC_PAY = ['Banka', 'Nakit', 'Kart', 'Sponsor Doğrudan', 'Diğer'];
+    A.acc = async () => {
+      if (!isAdmin()) return body(empty('Bu bölüm yalnızca adminlere açıktır.'));
+      const [eRes, sRes] = await Promise.all([sb('accounting_entries').select('*').order('entry_date', {ascending: false}).order('created_at', {ascending: false}).limit(500), sb('site_sponsors').select('id,name,tier').order('sort').order('name')]);
+      if (eRes.error) return setupErr(eRes.error);
+      const rows = eRes.data || [], spons = sRes.data || []; P._acc = rows; P._accSpons = spons;
+      const fType = P.accF || 'all', q = (P.accQ || '').toLowerCase();
+      const totIn = rows.filter(x => x.entry_type === 'gelir').reduce((a, x) => a + Number(x.amount), 0);
+      const totOut = rows.filter(x => x.entry_type === 'gider').reduce((a, x) => a + Number(x.amount), 0);
+      const net = totIn - totOut;
+      const sponsIn = rows.filter(x => x.entry_type === 'gelir' && (x.sponsor_id || x.category === 'Sponsorluk')).reduce((a, x) => a + Number(x.amount), 0);
+
+      // Sponsor bazlı özet
+      const spMap = {};
+      spons.forEach(s => { spMap[s.id] = {id: s.id, name: s.name, tier: s.tier, total: 0, count: 0}; });
+      rows.filter(x => x.entry_type === 'gelir' && (x.sponsor_id || x.category === 'Sponsorluk')).forEach(x => {
+        const k = x.sponsor_id || ('ext:' + (x.counterparty || x.title));
+        if (!spMap[k]) spMap[k] = {id: x.sponsor_id || null, name: x.counterparty || x.title, tier: 'Sponsor', total: 0, count: 0};
+        spMap[k].total += Number(x.amount); spMap[k].count++;
+      });
+      const spList = Object.values(spMap).sort((a, b) => b.total - a.total), spMax = Math.max(1, ...spList.map(s => s.total));
+
+      const filtered = rows.filter(x => {
+        if (fType === 'gelir' && x.entry_type !== 'gelir') return false;
+        if (fType === 'gider' && x.entry_type !== 'gider') return false;
+        if (fType === 'sponsor' && !(x.sponsor_id || x.category === 'Sponsorluk')) return false;
+        if (q && ![x.title, x.category, x.counterparty, x.receipt_no, x.note].filter(Boolean).join(' ').toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const ed = P._accEdit ? rows.find(x => x.id === P._accEdit) : null;
+      const curType = ed ? ed.entry_type : (P._accFormType || 'gelir');
+
+      body(`<div class="space-y-4">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="cyber-card rounded-2xl p-4"><div class="text-[10px] uppercase tracking-widest text-slate-400">Güncel Bütçe (Net)</div><div class="font-esports text-2xl font-black mt-1 ${net >= 0 ? 'text-[#22c55e]' : 'text-[#ff4d6a]'}">${mny(net)}</div><div class="text-[11px] text-slate-500 mt-0.5">${rows.length} işlem kayıtlı</div></div>
+          <div class="cyber-card rounded-2xl p-4"><div class="text-[10px] uppercase tracking-widest text-slate-400">Toplam Gelir</div><div class="font-esports text-2xl font-black text-[#03c4fb] mt-1">${mny(totIn)}</div><div class="text-[11px] text-slate-500 mt-0.5">${rows.filter(x => x.entry_type === 'gelir').length} gelir kaydı</div></div>
+          <div class="cyber-card rounded-2xl p-4"><div class="text-[10px] uppercase tracking-widest text-slate-400">Sponsor Destekleri</div><div class="font-esports text-2xl font-black text-amber-400 mt-1">${mny(sponsIn)}</div><div class="text-[11px] text-slate-500 mt-0.5">${spList.filter(s => s.total > 0).length} sponsordan gelir</div></div>
+          <div class="cyber-card rounded-2xl p-4"><div class="text-[10px] uppercase tracking-widest text-slate-400">Toplam Gider</div><div class="font-esports text-2xl font-black text-[#ff4d6a] mt-1">${mny(totOut)}</div><div class="text-[11px] text-slate-500 mt-0.5">${rows.filter(x => x.entry_type === 'gider').length} gider kaydı</div></div>
+        </div>
+
+        <div class="grid xl:grid-cols-3 gap-4">
+          <div class="space-y-4 h-fit">
+            <div class="cyber-card rounded-2xl p-4 space-y-2.5">
+              <div class="flex items-center justify-between"><h3 class="ph">${ed ? '✎ Kaydı Düzenle' : '➕ Gelir / Gider İşle'}</h3>${ed ? `<button class="text-xs text-slate-400 hover:text-white" onclick="P._accEdit=null;A.acc()">İptal</button>` : ''}</div>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="accSetType('gelir')" class="chip ${curType === 'gelir' ? 'on' : ''}" style="${curType === 'gelir' ? 'border-color:#22c55e;color:#22c55e' : ''}">💚 Gelir</button>
+                <button type="button" onclick="accSetType('gider')" class="chip ${curType === 'gider' ? 'on' : ''}" style="${curType === 'gider' ? 'border-color:#ff4d6a;color:#ff4d6a' : ''}">❤️ Gider</button>
+              </div>
+              <input type="hidden" id="acType" value="${curType}">
+              <select id="acCat" class="inp">${ACC_CATS[curType].map(c => `<option ${ed && ed.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+              ${curType === 'gelir' ? `<select id="acSpon" class="inp" onchange="accPickSpon(this)"><option value="">— Sponsor seç (isteğe bağlı) —</option>${spons.map(s => `<option value="${s.id}" data-name="${esc(s.name)}" ${ed && ed.sponsor_id === s.id ? 'selected' : ''}>🤝 ${esc(s.name)} (${esc(s.tier || '')})</option>`).join('')}</select>` : '<input type="hidden" id="acSpon" value="">'}
+              <input id="acTitle" class="inp" maxlength="120" placeholder="Kalem / Açıklama * (ör: 2027 Sponsorluk Ödemesi)" value="${esc(ed ? ed.title : '')}">
+              <div class="grid grid-cols-2 gap-2">
+                <input id="acAmt" type="number" min="0.01" step="0.01" class="inp" placeholder="Tutar (₺) *" value="${ed ? ed.amount : ''}">
+                <input id="acDate" type="date" class="inp" value="${ed ? ed.entry_date : todayStr()}">
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="acParty" class="inp" maxlength="80" placeholder="${curType === 'gelir' ? 'Sponsor / Ödeyen' : 'Firma / Kişi'}" value="${esc(ed ? (ed.counterparty || '') : '')}">
+                <select id="acPay" class="inp">${ACC_PAY.map(p => `<option ${ed && ed.payment_method === p ? 'selected' : ''}>${p}</option>`).join('')}</select>
+              </div>
+              <input id="acRec" class="inp" maxlength="60" placeholder="Fiş / Fatura / Dekont No (isteğe bağlı)" value="${esc(ed ? (ed.receipt_no || '') : '')}">
+              <textarea id="acNote" rows="2" maxlength="400" class="inp" placeholder="Detay / Not (isteğe bağlı)">${esc(ed ? (ed.note || '') : '')}</textarea>
+              <button onclick="accSave()" class="w-full py-2.5 rounded-lg font-esports text-xs font-extrabold uppercase btn-neon-blue">${ed ? 'Değişiklikleri Kaydet' : (curType === 'gelir' ? '💚 Geliri Kaydet' : '❤️ Gideri Kaydet')}</button>
+            </div>
+
+            <div class="cyber-card rounded-2xl p-4 space-y-2">
+              <h3 class="ph">🤝 Sponsor Bazlı Gelirler</h3>
+              <div class="space-y-2">${spList.length ? spList.map(s => `<div><div class="flex items-center justify-between gap-2 text-xs"><span class="text-white font-bold truncate">${esc(s.name)}</span><div class="flex items-center gap-2 shrink-0"><b class="${s.total > 0 ? 'text-amber-400' : 'text-slate-500'}">${mny(s.total)}</b>${s.id ? `<button class="act-b text-[10px] text-[#22c55e]" onclick="accQuickSpon('${s.id}','${esc(s.name).replace(/'/g, "\\'")}')">+ İşle</button>` : ''}</div></div><div class="mini-bar mt-1"><i style="width:${s.total / spMax * 100}%"></i></div></div>`).join('') : '<p class="text-xs text-slate-500">Henüz sponsor geliri işlenmedi.</p>'}</div>
+            </div>
+          </div>
+
+          <div class="xl:col-span-2 cyber-card rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="ph">📒 Gelir / Gider Defteri (${filtered.length})</h3>
+              <button class="chip" onclick="accExportCsv()">📥 Excel / CSV İndir</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5 items-center">
+              ${[['all','Tümü'],['gelir','💚 Gelirler'],['gider','❤️ Giderler'],['sponsor','🤝 Sponsorlar']].map(([k, l]) => `<button class="chip ${fType === k ? 'on' : ''}" onclick="P.accF='${k}';A.acc()">${l}</button>`).join('')}
+              <input class="inp flex-1 min-w-[160px]" placeholder="Ara (başlık, sponsor, fiş no...)" value="${esc(P.accQ || '')}" oninput="P.accQ=this.value;A.acc()">
+            </div>
+            <div class="space-y-2 max-h-[650px] overflow-y-auto">
+              ${filtered.length ? filtered.map(x => `<div class="row flex-wrap" style="border-left:4px solid ${x.entry_type === 'gelir' ? '#22c55e' : '#ff4d6a'}">
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-1.5"><b class="text-white text-sm break-words">${esc(x.title)}</b><span class="badge">${esc(x.category)}</span><span class="text-[10px] text-slate-400">${esc(x.payment_method)}</span></div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">📅 ${fDay(x.entry_date)}${x.counterparty ? ' • ' + esc(x.counterparty) : ''}${x.receipt_no ? ' • Fiş: ' + esc(x.receipt_no) : ''}</div>
+                  ${x.note ? `<div class="text-xs text-slate-300 mt-0.5 break-words">${esc(x.note)}</div>` : ''}
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <b class="font-esports text-base ${x.entry_type === 'gelir' ? 'text-[#22c55e]' : 'text-[#ff4d6a]'}">${x.entry_type === 'gelir' ? '+' : '−'}${mny(x.amount)}</b>
+                  <button class="act-b text-xs text-[#03c4fb]" onclick="P._accEdit='${x.id}';A.acc()" title="Düzenle">✎</button>
+                  <button class="act-b text-xs text-[#ff003c]" onclick="delRow2('accounting_entries','${x.id}','acc')" title="Sil">✕</button>
+                </div>
+              </div>`).join('') : '<p class="text-slate-500 text-sm text-center py-8">Bu filtrede kayıt yok. Sol panelden ilk gelir veya gideri işleyebilirsin.</p>'}
+            </div>
+          </div>
+        </div>
+      </div>`);
+    };
+    function accSetType(t) { P._accFormType = t; if (P._accEdit) { const ed = P._acc.find(x => x.id === P._accEdit); if (ed) ed.entry_type = t; } A.acc(); }
+    function accPickSpon(sel) { const opt = sel.options[sel.selectedIndex]; if (opt && opt.value) { $('acParty').value = opt.dataset.name || ''; $('acCat').value = 'Sponsorluk'; if (!$('acTitle').value.trim()) $('acTitle').value = (opt.dataset.name || '') + ' Sponsorluk Desteği'; } }
+    function accQuickSpon(sid, sname) { P._accEdit = null; P._accFormType = 'gelir'; A.acc().then(() => { if ($('acSpon')) { $('acSpon').value = sid; $('acCat').value = 'Sponsorluk'; $('acParty').value = sname; $('acTitle').value = sname + ' Sponsorluk Desteği'; $('acAmt').focus(); } }); }
+    async function accSave() {
+      const entry_type = $('acType').value, title = $('acTitle').value.trim(), amount = parseFloat($('acAmt').value), entry_date = $('acDate').value;
+      if (!title || isNaN(amount) || amount <= 0 || !entry_date) return toast('Başlık, pozitif tutar ve tarih zorunlu.');
+      const row = {entry_type, category: $('acCat').value, title, amount: Math.round(amount * 100) / 100, entry_date, sponsor_id: ($('acSpon') && $('acSpon').value) ? $('acSpon').value : null, counterparty: $('acParty').value.trim() || null, payment_method: $('acPay').value, receipt_no: $('acRec').value.trim() || null, note: $('acNote').value.trim() || null, created_by: currentUser ? currentUser.email : null};
+      const { error } = P._accEdit ? await sb('accounting_entries').update(row).eq('id', P._accEdit) : await sb('accounting_entries').insert(row);
+      if (error) return toast(error.message);
+      P._accEdit = null; toast('Muhasebe kaydı işlendi ✔', 'ok'); A.acc();
+    }
+    function accExportCsv() {
+      const rows = P._acc || []; if (!rows.length) return toast('İndirilecek kayıt yok.');
+      const qv = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+      const csv = '\uFEFF' + ['Tarih,Tür,Kategori,Başlık,Firma/Sponsor,Ödeme,Fiş No,Tutar (TL),Not', ...rows.map(x => [x.entry_date, x.entry_type === 'gelir' ? 'Gelir' : 'Gider', x.category, x.title, x.counterparty || '', x.payment_method, x.receipt_no || '', x.entry_type === 'gelir' ? x.amount : -x.amount, x.note || ''].map(qv).join(','))].join('\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'})); a.download = `megameka-muhasebe-${todayStr()}.csv`; a.click(); toast('CSV indirildi ✔', 'ok');
+    }
+
+    // ---- Mentör (SADECE ADMİN): Otomatik Mail Sistemi (megamekarobotic@gmail.com • 00:01 TR) ----
+    const MAIL_PRESETS = {
+      yilbasi: {
+        title: '2027 Yılbaşı Kutlaması', occasion_type: 'Yılbaşı', send_date: '2027-01-01', send_time: '00:01',
+        subject: '🎉 Mutlu Yıllar {ad}! Mega Meka #12531 Ailesinden 2027 Mesajı',
+        body: 'Sevgili {ad_soyad},\n\n2027 yılına girerken Mega Meka #12531 ailesinin {birim} birimindeki ({rol}) emeğin ve enerjin için çok teşekkür ederiz!\n\nBu yıl şu ana kadar toplam {puan} puan ({seviye} seviyesi — takım sıralamasında {sira}. sıra) toplayarak takımımıza harika katkılar sağladın.\n{son_aktiviteler}\n\nYeni yılda da birlikte üretmeye, öğrenmeye ve FRC sahasında zirveye yürümeye devam edeceğiz. Sağlık, başarı ve bol robotlu bir 2027 dileriz!\n\nSevgilerle,\nMega Meka #12531 Mentörleri & Takım Yönetimi'
+      },
+      bayram: {
+        title: 'Özel Gün / Bayram Kutlaması', occasion_type: 'Bayram', send_date: todayStr(), send_time: '00:01',
+        subject: '🇹🇷 İyi Bayramlar {ad}! — Mega Meka #12531',
+        body: 'Sevgili {ad_soyad},\n\nBu anlamlı günde Mega Meka #12531 ailesi olarak yanında olduğumuzu bilmeni isteriz. {birim} birimindeki özverili çalışmaların ({puan} puan • {seviye}) ile takımımıza değer katıyorsun.\n{son_aktiviteler}\n\nBayramın kutlu olsun, nice başarılara!\n\nSevgilerle,\nMega Meka #12531'
+      },
+      yarisma: {
+        title: 'FRC Yarışma Motivasyon Mesajı', occasion_type: 'Yarışma', send_date: todayStr(), send_time: '00:01',
+        subject: '🤖 Sahaya Hazır Mısın {ad}? — Mega Meka #12531',
+        body: 'Sevgili {ad_soyad},\n\nBüyük yarışma gününe girerken {birim} biriminde ({rol}) ortaya koyduğun emek ve {puan} puanlık performansınla ({seviye}, #{sira}) gurur duyuyoruz!\n{son_aktiviteler}\n\nSahada her şeyin en iyisini yapacağına inancımız tam. Başarılar!\n\nMega Meka #12531 Mentörleri'
+      }
+    };
+    A.mail = async () => {
+      if (!isAdmin()) return body(empty('Bu bölüm yalnızca adminlere açıktır.'));
+      const [cRes, qRes, pRes, stRes] = await Promise.all([
+        sb('email_campaigns').select('*').order('send_date', {ascending: false}).order('created_at', {ascending: false}).limit(50),
+        sb('email_queue').select('*').order('recipient_name').limit(1000),
+        sb('member_profiles').select('member_id,email'),
+        callEdgeFn('send-scheduled-emails', {mode: 'status'}).catch(e => ({error: e.message}))
+      ]);
+      if (cRes.error) return setupErr(cRes.error);
+      const camps = cRes.data || [], queue = qRes.data || [], profs = pRes.data || [];
+      P._camps = camps; P._queue = queue; P._mProfs = Object.fromEntries(profs.map(p => [String(p.member_id), p.email || '']));
+      const withMail = allMembers.filter(m => P._mProfs[String(m.id)]).length;
+      const cfg = (stRes && stRes.configured) || {};
+      const mailReady = cfg.gmailWebhook || cfg.gmailSmtp || cfg.brevo;
+      const transportLbl = cfg.gmailWebhook ? 'Gmail Webhook ✔' : cfg.gmailSmtp ? 'Gmail SMTP ✔' : cfg.brevo ? 'Brevo API ✔' : '⚠️ Gönderici Şifresi Eksik';
+      const stCol = {'Taslak': '#fbbf24', 'Onaylandı': '#03c4fb', 'Gönderiliyor': '#a78bfa', 'Gönderildi': '#22c55e', 'Kısmi Hata': '#ff4d6a', 'İptal': '#94a3b8'};
+
+      body(`<div class="space-y-4">
+        <div class="cyber-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="ph">📧 Otomatik Özel Gün Mail Sistemi</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Gönderici: <b class="text-white">${esc(stRes?.senderEmail || 'megamekarobotic@gmail.com')}</b> • Zamanlayıcı: <b class="text-[#22c55e]">Aktif (00:01 TR otomatik)</b>${stRes?.istanbulNow ? ` • TR Saat: ${esc(stRes.istanbulNow.comparable)}` : ''}</p>
+          </div>
+          <div class="flex flex-wrap gap-2 items-center">
+            <span class="badge" style="border-color:${mailReady ? '#22c55e' : '#fbbf24'};color:${mailReady ? '#22c55e' : '#fbbf24'}">${transportLbl}</span>
+            <span class="badge" style="border-color:${cfg.gemini ? '#22c55e' : '#94a3b8'};color:${cfg.gemini ? '#22c55e' : '#94a3b8'}">${cfg.gemini ? 'Gemini AI ✔' : 'AI Opsiyonel'}</span>
+            <span class="badge" style="border-color:#03c4fb;color:#03c4fb">👥 ${withMail}/${allMembers.length} üye e-postası</span>
+            <button class="chip" onclick="openTestMail()">🧪 Test Maili</button>
+          </div>
+        </div>
+
+        ${!mailReady ? `<div class="rounded-2xl border border-amber-400/50 bg-amber-400/10 p-4 text-xs text-amber-100 space-y-1.5">
+          <div class="font-bold text-amber-300">⚙️ Son 1 Adım: <code>megamekarobotic@gmail.com</code> Gönderim Anahtarını Supabase Secrets'a Ekleyin</div>
+          <p>Taslakları hemen hazırlayıp onaylayabilirsiniz. Maillerin gerçekten gitmesi için Supabase Dashboard → <b>Edge Functions → Secrets</b> kısmına aşağıdakilerden <b>birini</b> eklemeniz yeterlidir (tamamen ücretsiz):</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><b>Seçenek A (En Kolay — Gmail Uygulama Şifresi):</b> <code>megamekarobotic@gmail.com</code> Google Hesabı → Güvenlik → 2 Adımlı Doğrulama → Uygulama Şifreleri'nden 16 haneli şifre alıp <code>GMAIL_APP_PASSWORD</code> olarak ekleyin.</li>
+            <li><b>Seçenek B (En Güvenilir — Google Apps Script Webhook):</b> <code>megamekarobotic@gmail.com</code> ile script.google.com'da tek dosyalık ücretsiz Web App açıp URL'sini <code>GMAIL_WEBHOOK_URL</code> olarak ekleyin (SMTP port kısıtına asla takılmaz).</li>
+            <li><b>İsteğe Bağlı Ücretsiz AI:</b> Google AI Studio'dan ücretsiz <code>GEMINI_API_KEY</code> eklerseniz hem yemek menüsü okuma hem kişiye özel mail metinleri AI ile güçlenir.</li>
+          </ul>
+        </div>` : ''}
+
+        <details class="cyber-card rounded-2xl p-4">
+          <summary class="ph cursor-pointer">👥 Üye E-Posta Listesi (${withMail} kayıtlı / ${allMembers.length - withMail} eksik) — Tıkla & Yönet</summary>
+          <p class="text-xs text-slate-400 mt-2 mb-3">Üyeler kendi portallarındaki <b>Profil</b> sekmesinden e-postalarını ekleyebilir; isterseniz buradan da doğrudan girip kaydedebilirsiniz.</p>
+          <div class="grid md:grid-cols-2 gap-2">${[...allMembers].sort((a, b) => a.full_name.localeCompare(b.full_name, 'tr')).map(m => { const em = P._mProfs[String(m.id)] || ''; return `<div class="row"><div class="min-w-0 flex-1"><div class="text-sm font-bold text-white truncate">${esc(m.full_name)}</div><div class="text-[10px] text-slate-400">${esc(m.department)} • ${m.score} puan</div></div><input id="me_${m.id}" type="email" class="inp" style="width:190px;padding:.3rem .5rem;font-size:12px" placeholder="ornek@gmail.com" value="${esc(em)}"><button class="act-b text-xs text-[#03c4fb]" onclick="adminSaveEmail('${m.id}')">Kaydet</button></div>`; }).join('')}</div>
+        </details>
+
+        <div class="grid xl:grid-cols-3 gap-4">
+          <div class="cyber-card rounded-2xl p-4 space-y-2.5 h-fit">
+            <h3 class="ph">➕ Yeni Özel Gün Kampanyası</h3>
+            <div class="flex flex-wrap gap-1.5">
+              <button class="chip" style="font-size:11px" onclick="mailPreset('yilbasi')">🎉 Yılbaşı</button>
+              <button class="chip" style="font-size:11px" onclick="mailPreset('bayram')">🇹🇷 Bayram</button>
+              <button class="chip" style="font-size:11px" onclick="mailPreset('yarisma')">🤖 Yarışma</button>
+            </div>
+            <input id="mcTitle" class="inp" maxlength="120" placeholder="Kampanya başlığı * (ör: 2027 Yılbaşı Kutlaması)">
+            <div class="grid grid-cols-3 gap-2">
+              <select id="mcType" class="inp"><option>Yılbaşı</option><option>Bayram</option><option>Yarışma</option><option>Sezon</option><option selected>Özel Gün</option></select>
+              <input id="mcDate" type="date" class="inp" value="2027-01-01">
+              <input id="mcTime" type="time" class="inp" value="00:01">
+            </div>
+            <input id="mcSubj" class="inp" maxlength="200" placeholder="Konu şablonu * (ör: Mutlu Yıllar {ad}!)">
+            <textarea id="mcBody" rows="7" maxlength="4000" class="inp" placeholder="Mesaj şablonu *"></textarea>
+            <div class="text-[10px] text-slate-400">Kullanılabilir değişkenler: <code>{ad}</code>, <code>{ad_soyad}</code>, <code>{birim}</code>, <code>{rol}</code>, <code>{puan}</code>, <code>{seviye}</code>, <code>{sira}</code>, <code>{son_aktiviteler}</code>, <code>{odul_sayisi}</code>, <code>{gorev_sayisi}</code></div>
+            <label class="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" id="mcAi" ${cfg.gemini ? 'checked' : ''}> 🤖 Ücretsiz Gemini AI ile her üyeye özel zenginleştir</label>
+            <button onclick="mailCreateCamp()" class="w-full py-2.5 rounded-lg font-esports text-xs font-extrabold uppercase btn-neon-blue">Taslak Olarak Oluştur</button>
+            <p class="text-[11px] text-slate-500">Önce taslak oluşur; kişiye özel mailleri önizleyip <b>Onayla</b> demeden kesinlikle mail gönderilmez.</p>
+          </div>
+
+          <div class="xl:col-span-2 space-y-3">
+            <h3 class="ph">📬 Kampanyalar & Onay Kuyruğu (${camps.length})</h3>
+            ${camps.length ? camps.map(c => {
+              const qItems = queue.filter(q => q.campaign_id === c.id);
+              const sentN = qItems.filter(q => q.status === 'Gönderildi').length, errN = qItems.filter(q => q.status === 'Hata').length, rdyN = qItems.filter(q => q.status === 'Taslak' || q.status === 'Onaylandı').length;
+              const col = stCol[c.status] || '#94a3b8';
+              return `<div class="cyber-card rounded-2xl p-4 space-y-3" style="border-left:4px solid ${col}">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2"><b class="text-white text-base">${esc(c.title)}</b><span class="badge" style="border-color:${col};color:${col}">${esc(c.status)}</span><span class="text-[10px] text-slate-400">${esc(c.occasion_type)}</span></div>
+                    <div class="text-xs text-slate-400 mt-0.5">⏰ Planlanan gönderim: <b class="text-slate-200">${fDay(c.send_date)} • ${esc(c.send_time)} (TR)</b>${c.approved_by ? ` • Onaylayan: ${esc(c.approved_by)}` : ''}</div>
+                    <div class="text-[11px] text-slate-400 mt-0.5">Kuyruk: <b>${qItems.length}</b> kişi (${rdyN} bekleyen, ${sentN} gönderildi${errN ? `, <span class="text-[#ff4d6a]">${errN} hata</span>` : ''})</div>
+                  </div>
+                  <button class="act-b text-xs text-[#ff003c]" onclick="delRow2('email_campaigns','${c.id}','mail')" title="Kampanyayı sil">🗑</button>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  ${c.status !== 'Gönderildi' ? `<button id="mg_${c.id}" class="chip" onclick="mailGen('${c.id}')">✨ Kişiye Özel Mailleri Hazırla</button>` : ''}
+                  ${qItems.length ? `<button class="chip" onclick="mailReview('${c.id}')">👁 Önizle / Düzenle (${qItems.length})</button>` : ''}
+                  ${c.status === 'Taslak' && qItems.length ? `<button class="chip on" style="border-color:#22c55e;color:#22c55e" onclick="mailApprove('${c.id}')">✅ Onayla ve ${esc(c.send_time)}'de Otomatik Gönder</button>` : ''}
+                  ${c.status === 'Onaylandı' ? `<button class="chip" onclick="mailUnapprove('${c.id}')">⏸ Onayı Geri Çek</button><button class="chip" style="border-color:#a78bfa;color:#a78bfa" onclick="mailSendNow('${c.id}')">🚀 Şimdi Gönder</button>` : ''}
+                  ${c.status === 'Kısmi Hata' ? `<button class="chip" onclick="mailRetryFailed('${c.id}')">↻ Hatalıları Tekrar Dene</button>` : ''}
+                </div>
+              </div>`;
+            }).join('') : empty('Henüz özel gün kampanyası yok. Sol panelden Yılbaşı veya özel gün kampanyası oluşturun.')}
+          </div>
+        </div>
+      </div>`);
+    };
+    function mailPreset(k) { const p = MAIL_PRESETS[k]; if (!p) return; $('mcTitle').value = p.title; $('mcType').value = p.occasion_type; $('mcDate').value = p.send_date; $('mcTime').value = p.send_time; $('mcSubj').value = p.subject; $('mcBody').value = p.body; }
+    async function adminSaveEmail(mid) {
+      const em = $('me_' + mid).value.trim().toLowerCase() || null;
+      if (em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return toast('Geçerli bir e-posta adresi girin.');
+      const { error } = await sb('member_profiles').upsert({member_id: String(mid), email: em, updated_at: new Date().toISOString()}, {onConflict: 'member_id'});
+      if (error) return toast(error.message); toast('E-posta güncellendi ✔', 'ok'); A.mail();
+    }
+    async function mailCreateCamp() {
+      const title = $('mcTitle').value.trim(), send_date = $('mcDate').value, send_time = $('mcTime').value || '00:01', subject_template = $('mcSubj').value.trim(), body_template = $('mcBody').value.trim();
+      if (!title || !send_date || !subject_template || !body_template) return toast('Başlık, tarih, konu ve mesaj şablonu zorunlu.');
+      const { error } = await sb('email_campaigns').insert({title, occasion_type: $('mcType').value, send_date, send_time, subject_template, body_template, use_ai_personalize: $('mcAi').checked, status: 'Taslak'});
+      if (error) return toast(error.message); toast('Kampanya taslağı oluşturuldu ✔ Şimdi "Kişiye Özel Mailleri Hazırla" butonuna basın.', 'ok'); A.mail();
+    }
+    async function mailGen(cid) {
+      const btn = $('mg_' + cid); if (btn) { btn.disabled = true; btn.textContent = '⏳ Hazırlanıyor…'; }
+      try {
+        const res = await callEdgeFn('send-scheduled-emails', {mode: 'personalize', campaign_id: cid});
+        toast(res.message || 'Taslaklar hazır ✔', 'ok');
+        await A.mail();
+        if (res.generated > 0) mailReview(cid);
+      } catch (e) { toast(e.message); if (btn) { btn.disabled = false; btn.textContent = '✨ Kişiye Özel Mailleri Hazırla'; } }
+    }
+    function mailReview(cid) {
+      const c = (P._camps || []).find(x => x.id === cid), items = (P._queue || []).filter(q => q.campaign_id === cid);
+      if (!c) return;
+      pModal(`<div class="flex items-center justify-between gap-2 mb-3"><div><h3 class="ph">👁 ${esc(c.title)} • Kişiye Özel Mailler (${items.length})</h3><p class="text-xs text-slate-400">Her üyenin puanına ve aktivitelerine göre hazırlanan mailleri buradan inceleyip düzenleyebilirsiniz.</p></div><button onclick="closeM('pModal')" class="text-slate-400 text-lg">✕</button></div>
+        <div class="space-y-3">${items.map(q => `<div class="rounded-xl border border-slate-700 bg-slate-900/70 p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2"><div><b class="text-white text-sm">${esc(q.recipient_name)}</b> <span class="text-xs text-[#03c4fb]">&lt;${esc(q.recipient_email)}&gt;</span></div><div class="flex items-center gap-1.5"><span class="badge">${esc(q.status)}</span>${q.status !== 'Gönderildi' ? `<button class="act-b text-xs text-amber-400" onclick="mailToggleSkip('${q.id}','${cid}','${q.status === 'Atlandı' ? 'Taslak' : 'Atlandı'}')">${q.status === 'Atlandı' ? 'Dahil Et' : 'Atla'}</button>` : ''}</div></div>
+          ${q.error_message ? `<div class="text-xs text-[#ff4d6a]">Hata: ${esc(q.error_message)}</div>` : ''}
+          <input id="qs_${q.id}" class="inp" style="font-size:12px" value="${esc(q.subject)}" ${q.status === 'Gönderildi' ? 'disabled' : ''}>
+          <textarea id="qb_${q.id}" rows="5" class="inp" style="font-size:12px" ${q.status === 'Gönderildi' ? 'disabled' : ''}>${esc(q.body_text)}</textarea>
+          ${q.status !== 'Gönderildi' ? `<div class="flex justify-end"><button class="act-b text-xs text-[#03c4fb]" onclick="mailSaveItem('${q.id}','${cid}')">💾 Bu Maili Kaydet</button></div>` : ''}
+        </div>`).join('') || '<p class="text-sm text-slate-400">Kuyrukta mail yok.</p>'}</div>
+        ${c.status === 'Taslak' && items.length ? `<button onclick="closeM('pModal');mailApprove('${cid}')" class="w-full mt-4 py-2.5 rounded-lg font-esports text-xs font-extrabold uppercase btn-neon-blue">✅ Tümünü Onayla ve ${fDay(c.send_date)} ${esc(c.send_time)}'e Planla</button>` : ''}`);
+    }
+    async function mailSaveItem(qid, cid) {
+      const subject = $('qs_' + qid).value.trim(), body_text = $('qb_' + qid).value.trim();
+      if (!subject || !body_text) return toast('Konu ve içerik boş olamaz.');
+      const q = (P._queue || []).find(x => x.id === qid), st = (q && q.stats_snapshot) || {};
+      const pars = body_text.split(/\n{2,}/).map(p => `<p style="margin:0 0 14px;line-height:1.65;color:#e2e8f0;font-size:15px;">${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
+      const body_html = `<!DOCTYPE html><html lang="tr"><body style="margin:0;padding:24px 12px;background:#06080f;font-family:sans-serif;color:#f8fafc;"><div style="max-width:600px;margin:0 auto;background:#0f172a;border:1px solid #1e3a5f;border-radius:18px;overflow:hidden;"><div style="background:linear-gradient(135deg,#082f49,#0f172a 55%,#3b0a1a);padding:24px;border-bottom:2px solid #03c4fb;"><div style="font-size:11px;letter-spacing:2px;color:#03c4fb;font-weight:700;">MEGA MEKA #12531</div><h1 style="margin:8px 0 0;font-size:20px;color:#fff;">${esc(subject)}</h1></div><div style="padding:20px 24px;">${pars}</div><div style="padding:14px 24px;background:#080d19;text-align:center;font-size:12px;color:#64748b;">Mega Meka #12531 • megamekarobotic@gmail.com</div></div></body></html>`;
+      const { error } = await sb('email_queue').update({subject, body_text, body_html}).eq('id', qid);
+      if (error) return toast(error.message); toast('Mail güncellendi ✔', 'ok'); await A.mail(); mailReview(cid);
+    }
+    async function mailToggleSkip(qid, cid, st) { const { error } = await sb('email_queue').update({status: st}).eq('id', qid); if (error) return toast(error.message); await A.mail(); mailReview(cid); }
+    async function mailApprove(cid) {
+      const c = (P._camps || []).find(x => x.id === cid), cnt = (P._queue || []).filter(q => q.campaign_id === cid && q.status !== 'Atlandı' && q.status !== 'Gönderildi').length;
+      if (!cnt) return toast('Onaylanacak mail yok. Önce "Kişiye Özel Mailleri Hazırla" butonuna basın.');
+      if (!confirm(`"${c.title}" kampanyası onaylansın mı?\n\n${cnt} üyeye ${fDay(c.send_date)} saat ${c.send_time} (TR) itibarıyla otomatik mail gönderilecektir.`)) return;
+      const e1 = await sb('email_queue').update({status: 'Onaylandı'}).eq('campaign_id', cid).in('status', ['Taslak', 'Hata']);
+      if (e1.error) return toast(e1.error.message);
+      const e2 = await sb('email_campaigns').update({status: 'Onaylandı', approved_at: new Date().toISOString(), approved_by: currentUser ? currentUser.email : 'Admin'}).eq('id', cid);
+      if (e2.error) return toast(e2.error.message);
+      toast(`Onaylandı ✔ ${fDay(c.send_date)} ${c.send_time}'de otomatik gönderilecek!`, 'ok'); A.mail();
+    }
+    async function mailUnapprove(cid) {
+      await sb('email_queue').update({status: 'Taslak'}).eq('campaign_id', cid).eq('status', 'Onaylandı');
+      const { error } = await sb('email_campaigns').update({status: 'Taslak', approved_at: null, approved_by: null}).eq('id', cid);
+      if (error) return toast(error.message); toast('Onay geri çekildi (Taslak).', 'ok'); A.mail();
+    }
+    async function mailRetryFailed(cid) {
+      await sb('email_queue').update({status: 'Onaylandı', error_message: null}).eq('campaign_id', cid).eq('status', 'Hata');
+      await sb('email_campaigns').update({status: 'Onaylandı'}).eq('id', cid);
+      mailSendNow(cid);
+    }
+    async function mailSendNow(cid) {
+      if (!confirm('Onaylı tüm mailler beklemeden ŞİMDİ gönderilsin mi?')) return;
+      toast('Mailler gönderiliyor…', 'ok');
+      try {
+        const res = await callEdgeFn('send-scheduled-emails', {mode: 'send_now', campaign_id: cid});
+        const s = res.summary && res.summary[0];
+        toast(s ? `Gönderim tamamlandı: ${s.sent} başarılı${s.failed ? ', ' + s.failed + ' hata' : ''} ✔` : 'Gönderilecek onaylı mail bulunamadı.', s && s.failed ? 'err' : 'ok');
+        A.mail();
+      } catch (e) { toast('Gönderim hatası: ' + e.message); A.mail(); }
+    }
+    function openTestMail() {
+      pModal(`<h3 class="ph mb-2">🧪 Test Maili Gönder</h3><p class="text-xs text-slate-400 mb-3"><code>megamekarobotic@gmail.com</code> bağlantısını doğrulamak için kendi adresinize bir test maili gönderin.</p><input id="tmTo" type="email" class="inp mb-3" placeholder="ornek@gmail.com" value="${esc(currentUser ? currentUser.email : '')}"><button id="tmBtn" onclick="sendTestMail()" class="w-full py-2.5 rounded-lg font-esports text-xs font-extrabold uppercase btn-neon-blue">Test Maili Gönder</button>`);
+    }
+    async function sendTestMail() {
+      const to = $('tmTo').value.trim(); if (!to) return toast('Alıcı e-posta girin.');
+      $('tmBtn').disabled = true; $('tmBtn').textContent = 'Gönderiliyor…';
+      try {
+        const res = await callEdgeFn('send-scheduled-emails', {mode: 'test', to_email: to});
+        closeM('pModal'); toast(`Test maili gönderildi ✔ (${res.transport})`, 'ok');
+      } catch (e) { toast(e.message); $('tmBtn').disabled = false; $('tmBtn').textContent = 'Test Maili Gönder'; }
     }
 
     // ---- Mentör: galeri yönetimi ----
