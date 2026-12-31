@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <script>
-(function(){try{var m=document.cookie.match(/mm_theme_v2=(\w+)/),t=(m&&m[1])||localStorage.getItem('mm_theme_v2')||'light';document.documentElement.setAttribute('data-theme',t)}catch(e){document.documentElement.setAttribute('data-theme','light')}})();
+(function(){try{var m=document.cookie.match(/mm_theme_v2=(\w+)/),t=(m&&m[1])||localStorage.getItem('mm_theme_v2')||'light';document.documentElement.setAttribute('data-theme',t);var fm=document.cookie.match(/mm_font_v1=(\w+)/),f=(fm&&fm[1])||localStorage.getItem('mm_font_v1')||'modern';document.documentElement.setAttribute('data-font',f)}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-font','modern')}})();
 window.addEventListener('error',function(e){if(!e.message||/^Script error/.test(e.message))return;var b=document.getElementById('errBar');if(!b){b=document.createElement('div');b.id='errBar';b.title='Kapatmak için dokun';b.onclick=function(){b.remove()};b.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#7f1d1d;color:#fff;font:12px monospace;padding:8px;max-height:30vh;overflow:auto';(document.body||document.documentElement).appendChild(b)}b.textContent='⚠ Hata: '+e.message+' (satır '+(e.lineno||'?')+')'});
 </script>
   <title>MEGA MEKA #12531 | Gaziantep'in İlk Resmi FRC Takımı</title>
@@ -14,7 +14,7 @@ window.addEventListener('error',function(e){if(!e.message||/^Script error/.test(
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Merriweather:wght@700;900&family=Source+Sans+3:wght@400;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --neon-blue: #00f0ff;
@@ -89,10 +89,7 @@ window.addEventListener('error',function(e){if(!e.message||/^Script error/.test(
     .toast.ok{border-color:#00f0ff;color:#00f0ff}.toast.err{border-color:#ff003c;color:#ff6b8a}
     @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
   
-    /* KOYU TEMALARDA RENK FİLTRESİ (Aydınlık tema doğal CSS değişkenleriyle çalışır, invert kullanmaz) */
-    html[data-theme=indigo]{--f:hue-rotate(60deg)} html[data-theme=matrix]{--f:hue-rotate(-90deg)}
-    html[data-theme=pink]{--f:hue-rotate(150deg)}
-    html[data-theme]:not([data-theme=light]) :is(header,main,#bgFx,#editModal>div,#loginModal>div,#cartModal>div,#reqModal>div,#pModal>div,.toast){filter:var(--f,none);transition:filter .35s}
+    /* TEMA FİLTRESİ KALDIRILDI: logolar, görseller ve 3D avatarlar her temada gerçek rengini korur */
     .att-b{padding:.35rem .6rem;border-radius:.4rem;font-size:12px;font-weight:700;border:1px solid #334155;color:#94a3b8;background:#0f172a;transition:.15s}
     .att-b.on{background:color-mix(in srgb,var(--c) 22%,transparent);border-color:var(--c);color:var(--c)}
     /* MOBİL */
@@ -158,10 +155,8 @@ window.addEventListener('error',function(e){if(!e.message||/^Script error/.test(
     .logo-tile{background:#fff;border-radius:.7rem;padding:.5rem;width:100%;height:92px;display:flex;align-items:center;justify-content:center}
     .logo-tile img{max-width:100%;max-height:100%;object-fit:contain}
     .spc{min-height:170px}
-    /* logolar koyu temalarda renk değiştirmesin */
-    .logo-img,.logo-tile{filter:var(--fi,none)}
-    html[data-theme=indigo]{--fi:hue-rotate(-60deg)} html[data-theme=matrix]{--fi:hue-rotate(90deg)}
-    html[data-theme=pink]{--fi:hue-rotate(-150deg)}
+    /* logolar ve medya hiçbir temada filtreyle bozulmaz */
+    .logo-img,.logo-tile{filter:none}
   
     .ph{font-family:Orbitron,sans-serif;font-weight:800;color:#fff;text-transform:uppercase;font-size:.85rem}
     .row{display:flex;align-items:center;gap:.5rem;background:rgba(15,23,42,.7);border:1px solid #1e293b;border-radius:.6rem;padding:.55rem .7rem}
@@ -213,8 +208,52 @@ window.addEventListener('error',function(e){if(!e.message||/^Script error/.test(
       --acc:#00f0ff;--acc-2:#03c4fb;--acc-ink:#00f0ff;--acc-soft:rgba(0,240,255,.10);
       --brand:#ff3d5a;--brand-ink:#ff4d6a;--brand-soft:rgba(255,0,60,.10);
       --ok:#22c55e;--warn:#fbbf24;--shadow:0 12px 32px -14px rgba(0,0,0,.65);
-      --font-body:'Rajdhani',sans-serif;--font-display:'Orbitron',sans-serif;color-scheme:dark;
+      --neon-blue:#00f0ff;--neon-red:#ff003c;--bg-dark:#06080f;color-scheme:dark;
     }
+    /* Gerçek CSS değişkenli koyu temalar (logo rengi asla bozulmaz!) */
+    html[data-theme=indigo]{
+      --bg:#0b0e1e;--bg-dark:#0b0e1e;--surface:rgba(19,23,46,.92);--surface-2:#151a36;--surface-3:#20274d;
+      --border:rgba(129,140,248,.26);--border-2:#3b4275;--acc:#818cf8;--acc-2:#a5b4fc;--acc-ink:#a5b4fc;--acc-soft:rgba(129,140,248,.14);
+      --brand:#f59e0b;--brand-ink:#fbbf24;--brand-soft:rgba(245,158,11,.12);--neon-blue:#818cf8;--neon-red:#f59e0b;
+    }
+    html[data-theme=matrix]{
+      --bg:#040d08;--bg-dark:#040d08;--surface:rgba(8,22,14,.92);--surface-2:#0b1f14;--surface-3:#123321;
+      --border:rgba(34,197,94,.28);--border-2:#1e5232;--acc:#22c55e;--acc-2:#4ade80;--acc-ink:#4ade80;--acc-soft:rgba(34,197,94,.14);
+      --brand:#10b981;--brand-ink:#34d399;--brand-soft:rgba(16,185,129,.12);--neon-blue:#22c55e;--neon-red:#10b981;
+    }
+    html[data-theme=pink]{
+      --bg:#130816;--bg-dark:#130816;--surface:rgba(29,13,34,.92);--surface-2:#231029;--surface-3:#361a40;
+      --border:rgba(244,114,182,.28);--border-2:#5c2b66;--acc:#f472b6;--acc-2:#f9a8d4;--acc-ink:#f9a8d4;--acc-soft:rgba(244,114,182,.14);
+      --brand:#34d399;--brand-ink:#6ee7b7;--brand-soft:rgba(52,211,153,.12);--neon-blue:#f472b6;--neon-red:#34d399;
+    }
+    html:not([data-theme=light]) body{
+      background-color:var(--bg);
+      background-image:radial-gradient(circle at 15% 10%, color-mix(in srgb,var(--acc) 14%,transparent) 0%, transparent 42%),radial-gradient(circle at 85% 90%, color-mix(in srgb,var(--brand) 12%,transparent) 0%, transparent 42%),linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);
+    }
+    html:not([data-theme=light]) .cyber-card{background:var(--surface);border-color:var(--border)}
+    html:not([data-theme=light]) .cyber-card:hover{border-color:color-mix(in srgb,var(--acc) 55%,transparent);box-shadow:0 0 26px color-mix(in srgb,var(--acc) 16%,transparent)}
+    html:not([data-theme=light]) .btn-neon-blue{background:linear-gradient(90deg,var(--acc),var(--acc-2));color:#041019;box-shadow:0 0 18px color-mix(in srgb,var(--acc) 35%,transparent)}
+    html:not([data-theme=light]) .chip:hover,html:not([data-theme=light]) .chip.on{border-color:var(--acc);color:var(--acc-ink);background:var(--acc-soft)}
+    html:not([data-theme=light]) .badge{border-color:var(--acc);color:var(--acc-ink)}
+    html:not([data-theme=light]) .inp:focus{border-color:var(--acc)}
+    html[data-theme=indigo] [class~="text-[#00f0ff]"],html[data-theme=indigo] [class~="text-[#03c4fb]"],
+    html[data-theme=matrix] [class~="text-[#00f0ff]"],html[data-theme=matrix] [class~="text-[#03c4fb]"],
+    html[data-theme=pink] [class~="text-[#00f0ff]"],html[data-theme=pink] [class~="text-[#03c4fb]"]{color:var(--acc-ink)}
+    #sp{background:linear-gradient(90deg,var(--acc),var(--brand))!important}
+
+    /* ---- Yazı Tipi (Font) Sistemi (tüm temalarda çalışır) ---- */
+    html[data-font=modern]{--font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;--font-display:'Sora','Inter',system-ui,sans-serif}
+    html[data-font=esports]{--font-body:'Rajdhani',sans-serif;--font-display:'Orbitron',sans-serif}
+    html[data-font=soft]{--font-body:'Plus Jakarta Sans',system-ui,sans-serif;--font-display:'Outfit',system-ui,sans-serif}
+    html[data-font=editorial]{--font-body:'Source Sans 3',system-ui,sans-serif;--font-display:'Merriweather',Georgia,serif}
+    html[data-font=mono]{--font-body:'Space Grotesk',system-ui,sans-serif;--font-display:'JetBrains Mono',monospace}
+    body{font-family:var(--font-body)!important}
+    .font-esports,.sec-t,.ph,.chip,.tier-h,.lgo,.cd-b b,.spc .mono,.brand b,.pop-t,.page-h h2,.gate h3{font-family:var(--font-display)!important}
+    .font-grid{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin-top:.45rem}
+    .fbtn{padding:.42rem .55rem;border-radius:.65rem;border:1px solid var(--border);background:var(--surface);color:var(--text-2);font-size:12px;font-weight:600;cursor:pointer;text-align:left;transition:.15s;min-height:0!important}
+    .fbtn:hover{border-color:var(--acc)}
+    .fbtn.on{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft);color:var(--text)}
+    .fbtn small{display:block;font-size:10px;color:var(--muted);font-weight:500}
 
     .rel{position:relative}
     .btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;padding:.62rem 1.15rem;border-radius:.7rem;font-weight:700;font-size:14px;line-height:1.2;border:1px solid transparent;cursor:pointer;transition:.16s;white-space:nowrap;font-family:var(--font-body)}
@@ -373,6 +412,41 @@ window.addEventListener('error',function(e){if(!e.message||/^Script error/.test(
     /* Koyu/renkli zeminli buton ve rozetlerde beyaz yazı korunsun */
     html[data-theme=light] :is(.btn-primary,.btn-brand,.btn-neon-blue,.btn-neon-red,.spc .mono,[class~="bg-[#ec1824]"],[class~="bg-gradient-to-r"]:not([class~="bg-clip-text"]),#benefitList span){color:#ffffff!important}
     #editModal,#loginModal,#cartModal,#reqModal,#pModal,#lbModal{-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+
+    /* ---- 3D Avatar Stüdyosu & Tatlı Gezinen Yoldaş Animasyonları ---- */
+    @keyframes petBob{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-6px) scale(.98,1.03)}}
+    @keyframes petWalk{0%,100%{transform:translateY(0) rotate(-4deg) scale(1.02,.97)}50%{transform:translateY(-7px) rotate(4deg) scale(.97,1.04)}}
+    @keyframes petJump{0%{transform:translateY(0) scale(1.12,.85)}35%{transform:translateY(-26px) scale(.92,1.12) rotate(-8deg)}65%{transform:translateY(-14px) scale(1.04,.96) rotate(8deg)}100%{transform:translateY(0) scale(1,1)}}
+    @keyframes heartFloat{0%{opacity:1;transform:translate(-50%,0) scale(.6)}60%{opacity:1;transform:translate(-50%,-34px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-56px) scale(.9)}}
+    .av-stage{position:relative;width:100%;height:280px;border-radius:1rem;overflow:hidden;cursor:grab;touch-action:none;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--acc) 22%,transparent),color-mix(in srgb,var(--surface-2) 95%,transparent) 72%);border:1px solid var(--border)}
+    .av-stage:active{cursor:grabbing}
+    .av-card{display:flex;flex-direction:column;align-items:center;gap:.3rem;padding:.55rem .45rem;border-radius:.85rem;border:1px solid var(--border);background:var(--surface);cursor:pointer;transition:.18s;text-align:center}
+    .av-card:hover{transform:translateY(-3px);border-color:var(--acc);box-shadow:0 10px 22px -12px var(--acc)}
+    .av-card.on{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft);background:color-mix(in srgb,var(--acc) 8%,var(--surface))}
+    .av-card img{width:76px;height:76px;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(15,23,42,.22))}
+    .av-mini{width:34px;height:34px;object-fit:contain;flex:none;border-radius:999px;background:var(--acc-soft);border:1px solid var(--border);padding:2px}
+    .food-btn{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.6rem .75rem;border-radius:.75rem;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;transition:.16s;text-align:left;width:100%}
+    .food-btn:hover:not(:disabled){border-color:var(--acc);transform:translateY(-2px);background:var(--acc-soft)}
+    .food-btn:disabled{opacity:.45;cursor:not-allowed}
+
+    /* Gezinen 3D Avatar Yoldaşı */
+    #roamPet{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:22px;z-index:45;display:none;flex-direction:column;align-items:center;pointer-events:auto;transition:left 5.2s cubic-bezier(.45,.05,.55,.95)}
+    body.admin-on #roamPet{bottom:calc(74px + env(safe-area-inset-bottom))}
+    @media (min-width:640px){body.admin-on #roamPet{bottom:16px}}
+    #roamPet.show{display:flex}
+    .roam-say{max-width:210px;padding:.38rem .68rem;border-radius:.85rem;font-size:11.5px;font-weight:700;line-height:1.3;background:var(--surface);color:var(--text);border:1px solid var(--border-2);box-shadow:0 10px 24px -10px rgba(15,23,42,.35);margin-bottom:4px;opacity:0;transform:translateY(6px) scale(.92);transition:.25s;pointer-events:none;text-align:center}
+    .roam-say.on{opacity:1;transform:none}
+    .roam-wrap{position:relative;cursor:pointer;user-select:none;display:grid;place-items:center}
+    .roam-img{object-fit:contain;animation:petBob 2.6s ease-in-out infinite;filter:drop-shadow(0 8px 12px rgba(15,23,42,.28));transition:transform .25s}
+    #roamPet.walking .roam-img{animation:petWalk .52s ease-in-out infinite}
+    #roamPet.flip .roam-wrap{transform:scaleX(-1)}
+    #roamPet.jumping .roam-img{animation:petJump .65s cubic-bezier(.2,.9,.3,1.2) 1}
+    .roam-tag{margin-top:2px;font-size:10px;font-weight:800;padding:.12rem .5rem;border-radius:999px;background:var(--surface);color:var(--text);border:1px solid var(--border);box-shadow:0 4px 12px -4px rgba(15,23,42,.25);white-space:nowrap}
+    .roam-pop{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);width:236px;background:var(--surface);border:1px solid var(--border);border-radius:1rem;padding:.8rem;box-shadow:0 18px 40px -16px rgba(15,23,42,.45);display:none;z-index:55;text-align:left}
+    .roam-pop.open{display:block;animation:popIn .18s both}
+    .roam-part{position:absolute;left:50%;top:8px;font-size:18px;pointer-events:none;animation:heartFloat .95s ease-out forwards}
+    #roamWake{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:14px;z-index:44;display:none;align-items:center;gap:.35rem;padding:.4rem .7rem;border-radius:999px;background:var(--surface);border:1px solid var(--border-2);color:var(--text);font-size:12px;font-weight:700;box-shadow:var(--shadow);cursor:pointer}
+    #roamWake.show{display:inline-flex}
   </style>
 </head>
 <body class="min-h-screen pb-16">
@@ -413,13 +487,22 @@ window.addEventListener('error',function(e){if(!e.message||/^Script error/.test(
           </button>
           <div id="themePop" class="pop" role="dialog" aria-label="Site tasarımı">
             <div class="pop-t">Site Tasarımı</div>
-            <div class="pop-s">Görünüm temasını dilediğiniz zaman değiştirebilirsiniz.</div>
+            <div class="pop-s">Tema rengini ve yazı tipini değiştirin (logolar orijinal rengini korur).</div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Renk Teması</div>
             <div class="sw-grid">
               <button type="button" class="sw" data-t="light" onclick="setTheme('light')"><span class="sw-c" style="background:linear-gradient(135deg,#f8fafc 45%,#0ea5e9 55%)"></span><span>Aydınlık</span></button>
               <button type="button" class="sw" data-t="cyber" onclick="setTheme('cyber')"><span class="sw-c" style="background:linear-gradient(135deg,#06080f 45%,#00f0ff 55%)"></span><span>Cyber</span></button>
-              <button type="button" class="sw" data-t="indigo" onclick="setTheme('indigo')"><span class="sw-c" style="background:linear-gradient(135deg,#0f172a 45%,#a78bfa 55%)"></span><span>Indigo</span></button>
-              <button type="button" class="sw" data-t="matrix" onclick="setTheme('matrix')"><span class="sw-c" style="background:linear-gradient(135deg,#031109 45%,#22c55e 55%)"></span><span>Matrix</span></button>
-              <button type="button" class="sw" data-t="pink" onclick="setTheme('pink')"><span class="sw-c" style="background:linear-gradient(135deg,#180915 45%,#f472b6 55%)"></span><span>Neon</span></button>
+              <button type="button" class="sw" data-t="indigo" onclick="setTheme('indigo')"><span class="sw-c" style="background:linear-gradient(135deg,#0b0e1e 45%,#818cf8 55%)"></span><span>Indigo</span></button>
+              <button type="button" class="sw" data-t="matrix" onclick="setTheme('matrix')"><span class="sw-c" style="background:linear-gradient(135deg,#040d08 45%,#22c55e 55%)"></span><span>Matrix</span></button>
+              <button type="button" class="sw" data-t="pink" onclick="setTheme('pink')"><span class="sw-c" style="background:linear-gradient(135deg,#130816 45%,#f472b6 55%)"></span><span>Neon</span></button>
+            </div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mt-3">Yazı Tipi</div>
+            <div class="font-grid">
+              <button type="button" class="fbtn" data-f="modern" onclick="setFont('modern')" style="font-family:Sora,sans-serif">Modern<small style="font-family:Inter,sans-serif">Sora &amp; Inter</small></button>
+              <button type="button" class="fbtn" data-f="esports" onclick="setFont('esports')" style="font-family:Orbitron,sans-serif">E-Spor<small style="font-family:Rajdhani,sans-serif">Orbitron</small></button>
+              <button type="button" class="fbtn" data-f="soft" onclick="setFont('soft')" style="font-family:Outfit,sans-serif">Yumuşak<small style="font-family:'Plus Jakarta Sans',sans-serif">Outfit</small></button>
+              <button type="button" class="fbtn" data-f="editorial" onclick="setFont('editorial')" style="font-family:Merriweather,serif">Klasik<small style="font-family:'Source Sans 3',sans-serif">Merriweather</small></button>
+              <button type="button" class="fbtn" data-f="mono" onclick="setFont('mono')" style="font-family:'JetBrains Mono',monospace">Mühendis<small style="font-family:'Space Grotesk',sans-serif">Mono &amp; Space</small></button>
             </div>
           </div>
         </div>
@@ -1228,12 +1311,14 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
       // 2. Mentör giriş yaptıysa doğrudan tablolardan oku
       if (currentUser) {
         setScoreLockState(true);
-        const [mRes, lRes] = await Promise.all([
+        const [mRes, lRes, aRes] = await Promise.all([
           supabaseClient.from('members').select('*').order('score', { ascending: false }).order('full_name', { ascending: true }),
-          supabaseClient.from('score_logs').select('*, members(full_name)').order('work_date', { ascending: false }).order('created_at', { ascending: false }).limit(50)
+          supabaseClient.from('score_logs').select('*, members(full_name)').order('work_date', { ascending: false }).order('created_at', { ascending: false }).limit(50),
+          supabaseClient.from('member_avatars').select('member_id,character_id,approved_name,level')
         ]);
+        const avMap = Object.fromEntries((aRes.data || []).map(a => [String(a.member_id), a]));
         if (!mRes.error) {
-          allMembers = mRes.data || [];
+          allMembers = (mRes.data || []).map(m => { const a = avMap[String(m.id)]; return a ? {...m, avatar_char: a.character_id, avatar_name: a.approved_name, avatar_level: a.level} : m; });
           membersList = allMembers.filter(m => !String(m.role_type || '').startsWith('Kaptan'));
           renderHierarchy();
           renderMembersTable();
@@ -1426,9 +1511,14 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
           <tr class="hover:bg-[#00f0ff]/5 transition group">
             <td class="py-3.5 px-4 font-esports ${rankStyle}">${['🥇','🥈','🥉'][idx] || '#' + (idx + 1)}</td>
             <td class="py-3.5 px-4">
-              <div class="font-bold text-white text-base group-hover:text-[#00f0ff] transition">${esc(m.full_name)}</div>
-              <div class="mt-0.5">${getRoleBadge(m.role_type)}</div>
-              <div class="sm:hidden text-[10px] uppercase font-bold text-slate-400 mt-1">${esc(m.department)} • ${(m.role_type || '').split(' (')[0]}</div>
+              <div class="flex items-center gap-2.5">
+                ${m.avatar_char ? `<img class="av-mini" data-char="${esc(m.avatar_char)}" data-lvl="${m.avatar_level || 1}" alt="">` : ''}
+                <div class="min-w-0">
+                  <div class="font-bold text-white text-base group-hover:text-[#00f0ff] transition">${esc(m.full_name)}</div>
+                  <div class="mt-0.5 flex flex-wrap items-center gap-1.5">${getRoleBadge(m.role_type)}${m.avatar_char ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#03c4fb]/10 text-[#03c4fb]">🐾 ${esc(m.avatar_name || (typeof charById === 'function' ? charById(m.avatar_char).name : 'Avatar'))} • Lv.${m.avatar_level || 1}</span>` : ''}</div>
+                  <div class="sm:hidden text-[10px] uppercase font-bold text-slate-400 mt-1">${esc(m.department)} • ${(m.role_type || '').split(' (')[0]}</div>
+                </div>
+              </div>
             </td>
             <td class="py-3.5 px-4 font-bold text-xs uppercase text-slate-300">${m.department}</td>
             <td class="py-3.5 px-4">${getEsportsTier(m.score)}</td>
@@ -1439,6 +1529,7 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
       }).join('');
 
       select.innerHTML = membersList.map(m => `<option value="${m.id}">${esc(m.full_name)} [${m.department}] (${m.score} PTS)</option>`).join('');
+      if (typeof hydrateMiniAvatars === 'function') hydrateMiniAvatars();
     }
 
     function renderLogs(logs) {
@@ -1665,11 +1756,13 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
       if (typeof closeThemePop === 'function') closeThemePop();
       document.title = {landing: "MEGA MEKA #12531 | Gaziantep'in İlk Resmi FRC Takımı", score: 'Skor Platformu | MEGA MEKA #12531', store: 'MegaMeka Store | MEGA MEKA #12531', portal: 'Takım Portalı | MEGA MEKA #12531', gallery: 'Galeri | MEGA MEKA #12531'}[v];
       scrollTo({top: 0});
+      if (v !== 'portal' && typeof unmountAvatarStage === 'function') unmountAvatarStage();
       if (v === 'score' && typeof loadDashboard === 'function') loadDashboard();
       if (v === 'store' && typeof loadStore === 'function') loadStore();
       if (v === 'portal' && typeof loadPortal === 'function') loadPortal();
       if (v === 'gallery' && typeof loadGallery === 'function') loadGallery();
       if (v === 'landing' && !landingInit) { landingInit = true; if (typeof countUp === 'function') { countUp('lsStu', 22); countUp('lsMen', 2); countUp('lsUnit', 4); } }
+      if (typeof roamReact === 'function') roamReact(v);
     }
     function showView(v) {
       if (v === 'home') v = 'score';
@@ -1764,6 +1857,15 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
     function syncThemeSwatches(t) {
       document.querySelectorAll('.sw[data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === t));
     }
+    function syncFontButtons(f) {
+      document.querySelectorAll('.fbtn[data-f]').forEach(b => b.classList.toggle('on', b.dataset.f === f));
+    }
+    function setFont(f) {
+      document.documentElement.setAttribute('data-font', f);
+      syncFontButtons(f);
+      try { document.cookie = 'mm_font_v1=' + f + '; max-age=31536000; path=/; SameSite=Lax'; } catch (e) {}
+      try { localStorage.setItem('mm_font_v1', f); } catch (e) {}
+    }
     function closeThemePop() {
       const p = document.getElementById('themePop'), b = document.getElementById('themeBtn');
       if (p) p.classList.remove('open');
@@ -1799,6 +1901,11 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
       t = t || 'light';
       document.documentElement.setAttribute('data-theme', t);
       syncThemeSwatches(t);
+      let fm = null; try { fm = document.cookie.match(/mm_font_v1=(\w+)/); } catch (e) {} let f = fm ? fm[1] : null;
+      if (!f) { try { f = localStorage.getItem('mm_font_v1'); } catch (e) {} }
+      f = f || 'modern';
+      document.documentElement.setAttribute('data-font', f);
+      syncFontButtons(f);
       document.addEventListener('click', e => {
         const p = document.getElementById('themePop'), b = document.getElementById('themeBtn');
         if (p && p.classList.contains('open') && !p.contains(e.target) && b && !b.contains(e.target)) closeThemePop();
@@ -2125,8 +2232,8 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
     const AVATARS = ['🤖','🦾','⚙️','🔧','💡','🚀','🧠','🛠️','🎯','🦅','🐺','🔥'];
     const KINDS = ['Çalışma','Etkinlik','Yarışma','Toplantı','Diğer'], KCOL = {'Çalışma': '#03c4fb', 'Etkinlik': '#a78bfa', 'Yarışma': '#ec1824', 'Toplantı': '#fbbf24', 'Diğer': '#94a3b8'};
     const TSTAT = ['Yapılacak','Devam Ediyor','İncelemede','Tamamlandı'], PCOL = {'Yüksek': '#ec1824', 'Normal': '#03c4fb', 'Düşük': '#94a3b8'};
-    const STU_TABS = [['profile','👤 Profil'],['scores','🏆 Puanlarım'],['msg','✉️ Mesaj'],['meal','🍽 Yemek'],['cal','📅 Takvim'],['tasks','✅ Görevler']];
-    const ADM_TABS = [['codes','🔑 Kodlar'],['disp','⚖️ İtirazlar'],['msgs','✉️ Mesajlar'],['meals','🍽 Yemek'],['rest','🍴 Restoranlar'],['cal','📅 Takvim'],['board','📋 Görevler'],['spons','🤝 Sponsorlar'],['acc','💰 Muhasebe'],['mail','📧 Oto-Mail'],['gal','🖼 Galeri']];
+    const STU_TABS = [['profile','👤 Profil'],['avatar','🐾 3D Avatar'],['scores','🏆 Puanlarım'],['msg','✉️ Mesaj'],['meal','🍽 Yemek'],['cal','📅 Takvim'],['tasks','✅ Görevler']];
+    const ADM_TABS = [['codes','🔑 Kodlar'],['avatars','🐾 Avatarlar'],['disp','⚖️ İtirazlar'],['msgs','✉️ Mesajlar'],['meals','🍽 Yemek'],['rest','🍴 Restoranlar'],['cal','📅 Takvim'],['board','📋 Görevler'],['spons','🤝 Sponsorlar'],['acc','💰 Muhasebe'],['mail','📧 Oto-Mail'],['gal','🖼 Galeri']];
     const rpc = (fn, a) => supabaseClient.rpc(fn, a), sb = t => supabaseClient.from(t);
     const nmOf = id => (allMembers.find(m => String(m.id) === String(id)) || {}).full_name || 'Silinmiş üye';
     const deptOf = id => (allMembers.find(m => String(m.id) === String(id)) || {}).department || '';
@@ -2153,6 +2260,7 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
       const { data, error } = await rpc('student_dashboard', {p_code: P.code});
       if (error) { stuLogout(true); toast(error.message.includes('Geçersiz') ? 'Geçersiz veya iptal edilmiş kod.' : 'Portal hazır değil: ' + error.message); return; }
       P.stu = data; P.mode = 'student'; if (!stuTabs().some(t => t[0] === P.tab)) P.tab = 'profile';
+      if (typeof syncRoamPet === 'function') syncRoamPet();
     }
     async function stuLogin() {
       const c = $('codeIn').value.trim().toUpperCase(); if (c.length !== 8) return toast('8 haneli kodunu gir.');
@@ -2167,13 +2275,14 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
     function stuLogout(silent) {
       P.code = ''; P.stu = null; P.mode = 'none';
       try { localStorage.removeItem('mm_code'); } catch (e) {}
+      if (typeof syncRoamPet === 'function') syncRoamPet();
       if (!silent) {
         renderPortal();
         if (typeof updateUIForAuth === 'function') updateUIForAuth();
         if (typeof loadDashboard === 'function') loadDashboard();
       }
     }
-    function setTab(k) { P.tab = k; renderPortal(); }
+    function setTab(k) { if (typeof unmountAvatarStage === 'function') unmountAvatarStage(); P.tab = k; renderPortal(); }
     function renderPortal() {
       const tabs = P.mode === 'admin' ? ADM_TABS : P.mode === 'student' ? stuTabs() : [];
       const needMailBanner = P.mode === 'student' && !(P.stu?.profile?.email) && P.tab !== 'profile'
@@ -3049,6 +3158,679 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
 
     supabaseClient.auth.onAuthStateChange(() => { if (!$('portalMain').classList.contains('hidden')) setTimeout(loadPortal, 400); });
     addEventListener('keydown', e => { if (e.key === 'Escape') closeM('pModal'); });
+</script>
+  <!-- Tatlı Gezinen 3D Avatar Yoldaşı -->
+  <div id="roamPet" aria-live="polite">
+    <div id="roamSay" class="roam-say"></div>
+    <div id="roamPop" class="roam-pop"></div>
+    <div class="roam-wrap" onclick="roamPoke(event)" title="Avatarını sev veya besle!">
+      <img id="roamImg" class="roam-img" alt="3D Avatarım" style="width:64px;height:64px">
+    </div>
+    <div id="roamTag" class="roam-tag"></div>
+  </div>
+  <button id="roamWake" type="button" onclick="roamToggleHide(false)" title="3D Avatarımı çağır">🐾 Avatarım</button>
+
+<script>
+    // ===== 40 KARAKTERLİK 3D AVATAR HAVUZU, BESLEME/BÜYÜME & GEZİNEN YOLDAŞ =====
+    const THREE_CDN = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js';
+    const CHAR_POOL = [
+      // 🤖 Robotlar (8)
+      {id:'mekabot',name:'MekaBot',cat:'Robotlar',body:'box',head:'box',top:'antenna',eye:'visor',c1:'#0ea5e9',c2:'#e2e8f0',c3:'#ef4444',anim:'bounce'},
+      {id:'turbodroid',name:'TurboDroid',cat:'Robotlar',body:'capsule',head:'dome',top:'propeller',eye:'led',c1:'#f97316',c2:'#fef3c7',c3:'#38bdf8',anim:'float'},
+      {id:'lazerbot',name:'LazerMini',cat:'Robotlar',body:'box',head:'box',top:'visor',eye:'cyclops',c1:'#ec1824',c2:'#1e293b',c3:'#00f0ff',anim:'wiggle'},
+      {id:'kupbot',name:'KüpBot',cat:'Robotlar',body:'box',head:'box',top:'antenna',eye:'cute',c1:'#6366f1',c2:'#e0e7ff',c3:'#fbbf24',anim:'hop'},
+      {id:'aerodrone',name:'AeroDrone',cat:'Robotlar',body:'round',head:'dome',top:'propeller',eye:'visor',c1:'#14b8a6',c2:'#ccfbf1',c3:'#f43f5e',anim:'float'},
+      {id:'volti',name:'Volti',cat:'Robotlar',body:'hex',head:'sphere',top:'horns',eye:'led',c1:'#eab308',c2:'#fef08a',c3:'#0284c7',anim:'bounce'},
+      {id:'nanobug',name:'NanoBöcek',cat:'Robotlar',body:'round',head:'pill',top:'antenna',eye:'glasses',c1:'#22c55e',c2:'#dcfce7',c3:'#facc15',anim:'hop'},
+      {id:'titanmini',name:'TitanMini',cat:'Robotlar',body:'box',head:'box',top:'helmet',eye:'visor',c1:'#475569',c2:'#cbd5e1',c3:'#38bdf8',anim:'wiggle'},
+      // 🐾 Hayvanlar (8)
+      {id:'cybercat',name:'Siber Kedi',cat:'Hayvanlar',body:'round',head:'sphere',top:'cat_ears',eye:'cute',c1:'#f472b6',c2:'#fce7f3',c3:'#06b6d4',anim:'hop'},
+      {id:'robofox',name:'Robo Tilki',cat:'Hayvanlar',body:'capsule',head:'sphere',top:'fox_ears',eye:'happy',c1:'#ea580c',c2:'#ffedd5',c3:'#fef08a',anim:'bounce'},
+      {id:'spacepanda',name:'Uzay Pandası',cat:'Hayvanlar',body:'round',head:'sphere',top:'cat_ears',eye:'glasses',c1:'#f8fafc',c2:'#1e293b',c3:'#38bdf8',anim:'wiggle'},
+      {id:'pikabunny',name:'Pika Tavşan',cat:'Hayvanlar',body:'round',head:'sphere',top:'bunny',eye:'cute',c1:'#facc15',c2:'#fef9c3',c3:'#ef4444',anim:'hop'},
+      {id:'wiseowl',name:'Bilge Baykuş',cat:'Hayvanlar',body:'capsule',head:'sphere',top:'cat_ears',eye:'glasses',c1:'#8b5cf6',c2:'#ede9fe',c3:'#fbbf24',anim:'float'},
+      {id:'icepenguin',name:'Buz Pengueni',cat:'Hayvanlar',body:'capsule',head:'sphere',top:'crown',eye:'cute',c1:'#0284c7',c2:'#f8fafc',c3:'#fb923c',anim:'wiggle'},
+      {id:'reddragon',name:'Kızıl Ejder',cat:'Hayvanlar',body:'hex',head:'box',top:'horns',eye:'star',c1:'#dc2626',c2:'#fde68a',c3:'#fbbf24',anim:'float'},
+      {id:'goldlion',name:'Altın Aslan',cat:'Hayvanlar',body:'round',head:'sphere',top:'crown',eye:'happy',c1:'#d97706',c2:'#fef3c7',c3:'#ef4444',anim:'bounce'},
+      // 🚀 Uzay (8)
+      {id:'astro',name:'Astronot',cat:'Uzay',body:'capsule',head:'sphere',top:'helmet',eye:'visor',c1:'#f1f5f9',c2:'#0284c7',c3:'#38bdf8',anim:'float'},
+      {id:'starspirit',name:'Yıldız Ruhu',cat:'Uzay',body:'octa',head:'sphere',top:'halo',eye:'star',c1:'#fbbf24',c2:'#fef9c3',c3:'#ffffff',anim:'float'},
+      {id:'galocto',name:'Galaksi Ahtapot',cat:'Uzay',body:'round',head:'dome',top:'halo',eye:'cute',c1:'#7c3aed',c2:'#ddd6fe',c3:'#22d3ee',anim:'float'},
+      {id:'plasmaorb',name:'Plazma Küre',cat:'Uzay',body:'round',head:'crystal',top:'halo',eye:'cyclops',c1:'#06b6d4',c2:'#cffafe',c3:'#f43f5e',anim:'float'},
+      {id:'rocketkid',name:'Roket Çocuk',cat:'Uzay',body:'cone',head:'dome',top:'flame',eye:'visor',c1:'#ef4444',c2:'#f8fafc',c3:'#facc15',anim:'hop'},
+      {id:'saturnfairy',name:'Satürn Perisi',cat:'Uzay',body:'cone',head:'sphere',top:'halo',eye:'happy',c1:'#ec4899',c2:'#fbcfe8',c3:'#fbbf24',anim:'float'},
+      {id:'cometpup',name:'Kuyruklu Yıldız',cat:'Uzay',body:'capsule',head:'sphere',top:'fox_ears',eye:'star',c1:'#2563eb',c2:'#bfdbfe',c3:'#fde047',anim:'hop'},
+      {id:'alienzip',name:'Uzaylı Zıp',cat:'Uzay',body:'capsule',head:'pill',top:'antenna',eye:'cyclops',c1:'#84cc16',c2:'#ecfccb',c3:'#7c3aed',anim:'hop'},
+      // ⚡ Efsane (8)
+      {id:'knight',name:'Şövalye',cat:'Efsane',body:'box',head:'box',top:'helmet',eye:'visor',c1:'#64748b',c2:'#e2e8f0',c3:'#0ea5e9',anim:'bounce'},
+      {id:'ninja',name:'Gölge Ninja',cat:'Efsane',body:'capsule',head:'sphere',top:'visor',eye:'led',c1:'#1e293b',c2:'#ef4444',c3:'#facc15',anim:'hop'},
+      {id:'wizard',name:'Büyücü Bay',cat:'Efsane',body:'cone',head:'sphere',top:'wizard',eye:'star',c1:'#4f46e5',c2:'#c7d2fe',c3:'#fbbf24',anim:'float'},
+      {id:'golem',name:'Kristal Golem',cat:'Efsane',body:'octa',head:'crystal',top:'horns',eye:'led',c1:'#0d9488',c2:'#99f6e4',c3:'#f472b6',anim:'wiggle'},
+      {id:'firespirit',name:'Ateş Ruhu',cat:'Efsane',body:'cone',head:'sphere',top:'flame',eye:'happy',c1:'#f97316',c2:'#fef08a',c3:'#ef4444',anim:'float'},
+      {id:'iceking',name:'Buz Kralı',cat:'Efsane',body:'hex',head:'crystal',top:'crown',eye:'led',c1:'#38bdf8',c2:'#e0f2fe',c3:'#ffffff',anim:'float'},
+      {id:'phoenix',name:'Anka Kuşu',cat:'Efsane',body:'capsule',head:'sphere',top:'wings',eye:'star',c1:'#e11d48',c2:'#fde047',c3:'#fb923c',anim:'float'},
+      {id:'samurai',name:'Samuray Bot',cat:'Efsane',body:'box',head:'box',top:'samurai',eye:'visor',c1:'#b91c1c',c2:'#1e293b',c3:'#fbbf24',anim:'wiggle'},
+      // 🌿 Doğa & Tatlı (8)
+      {id:'mushpof',name:'Mantar Pof',cat:'Doğa & Tatlı',body:'capsule',head:'sphere',top:'mushroom',eye:'cute',c1:'#ef4444',c2:'#fef3c7',c3:'#ffffff',anim:'hop'},
+      {id:'cactuspal',name:'Kaktüs Dost',cat:'Doğa & Tatlı',body:'capsule',head:'pill',top:'cactus',eye:'happy',c1:'#16a34a',c2:'#bbf7d0',c3:'#f472b6',anim:'wiggle'},
+      {id:'cloudpuf',name:'Bulut Puf',cat:'Doğa & Tatlı',body:'round',head:'sphere',top:'cloud',eye:'sleepy',c1:'#e0f2fe',c2:'#ffffff',c3:'#38bdf8',anim:'float'},
+      {id:'sunflower',name:'Güneş Çiçeği',cat:'Doğa & Tatlı',body:'capsule',head:'sphere',top:'leaf',eye:'happy',c1:'#facc15',c2:'#16a34a',c3:'#b45309',anim:'bounce'},
+      {id:'bonsai',name:'Bonsai Ruh',cat:'Doğa & Tatlı',body:'hex',head:'sphere',top:'leaf',eye:'sleepy',c1:'#15803d',c2:'#d97706',c3:'#86efac',anim:'wiggle'},
+      {id:'icecream',name:'Dondurma Bot',cat:'Doğa & Tatlı',body:'cone',head:'sphere',top:'cloud',eye:'cute',c1:'#fb7185',c2:'#fde68a',c3:'#38bdf8',anim:'hop'},
+      {id:'teacup',name:'Çay Bardağı',cat:'Doğa & Tatlı',body:'capsule',head:'dome',top:'steam',eye:'happy',c1:'#b45309',c2:'#fef3c7',c3:'#ef4444',anim:'wiggle'},
+      {id:'pistachio',name:'Antep Fıstığı',cat:'Doğa & Tatlı',body:'round',head:'sphere',top:'pistachio',eye:'cute',c1:'#65a30d',c2:'#fef3c7',c3:'#22c55e',anim:'hop'}
+    ];
+    const CHAR_CATS = ['Tümü','Robotlar','Hayvanlar','Uzay','Efsane','Doğa & Tatlı'];
+    const FOODS = [
+      {id:'snack',icon:'🔋',name:'Enerji Pili',cost:5,xp:6,desc:'Hızlı atıştırmalık'},
+      {id:'meal',icon:'🍕',name:'Atölye Pizzası',cost:15,xp:20,desc:'Doyurucu büyüme'},
+      {id:'boost',icon:'⚡',name:'Süper Şarj',cost:30,xp:44,desc:'Hızlı seviye atlatır'},
+      {id:'core',icon:'🌟',name:'FRC Altın Çekirdek',cost:50,xp:80,desc:'Devasa evrim gücü!'}
+    ];
+    const charById = id => CHAR_POOL.find(c => c.id === id) || CHAR_POOL[0];
+    const lvlScale = lvl => Math.min(1.38, 0.68 + (Math.max(1, lvl) - 1) * 0.08);
+    const xpForLevel = lvl => Math.pow(Math.max(0, lvl - 1), 2) * 8;
+    const stageLabel = lvl => lvl >= 12 ? '🌌 Mega Dev' : lvl >= 8 ? '👑 Efsane (+Altın Taç)' : lvl >= 5 ? '🚀 Güçlü (+Yörünge Yıldızları)' : lvl >= 3 ? '⚡ Gelişen (+Enerji Halkası)' : lvl >= 2 ? '🌱 Minik Çırak' : '🥚 Yavru';
+
+    const AV3D = {ready: null, thumbs: {}, off: null, stage: null, cat: 'Tümü', q: ''};
+    function ensureThree() {
+      if (window.THREE) return Promise.resolve(window.THREE);
+      if (!AV3D.ready) AV3D.ready = loadScript(THREE_CDN).then(() => window.THREE).catch(() => null);
+      return AV3D.ready;
+    }
+
+    function svgThumbFallback(ch, lvl) {
+      const sc = Math.min(1.12, 0.78 + (lvl - 1) * 0.04);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><radialGradient id="g" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="${ch.c2}"/><stop offset="100%" stop-color="${ch.c1}"/></radialGradient></defs><g transform="translate(60 64) scale(${sc.toFixed(2)})"><ellipse cx="0" cy="40" rx="26" ry="7" fill="rgba(15,23,42,.2)"/><rect x="-20" y="-2" width="40" height="36" rx="16" fill="url(#g)"/><circle cx="0" cy="-16" r="24" fill="url(#g)"/><circle cx="-8" cy="-18" r="4" fill="#0f172a"/><circle cx="8" cy="-18" r="4" fill="#0f172a"/><circle cx="-7" cy="-19.5" r="1.4" fill="#fff"/><circle cx="9" cy="-19.5" r="1.4" fill="#fff"/><path d="M-5 -9 Q0 -4 5 -9" stroke="#0f172a" stroke-width="2.2" fill="none" stroke-linecap="round"/>${lvl >= 8 ? '<polygon points="-10,-40 -5,-50 0,-43 5,-50 10,-40" fill="#fbbf24"/>' : ''}</g></svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function build3DChar(THREE, ch, level) {
+      const root = new THREE.Group();
+      const bodyGrp = new THREE.Group();
+      root.add(bodyGrp);
+
+      const m1 = new THREE.MeshStandardMaterial({color: ch.c1, roughness: 0.32, metalness: ch.cat === 'Robotlar' ? 0.38 : 0.12});
+      const m2 = new THREE.MeshStandardMaterial({color: ch.c2, roughness: 0.42, metalness: 0.12});
+      const m3 = new THREE.MeshStandardMaterial({color: ch.c3, emissive: ch.c3, emissiveIntensity: 0.45, roughness: 0.25});
+      const mDark = new THREE.MeshStandardMaterial({color: 0x0f172a, roughness: 0.2});
+      const mWhite = new THREE.MeshStandardMaterial({color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.35});
+      const mBlush = new THREE.MeshStandardMaterial({color: 0xfb7185, roughness: 0.6, transparent: true, opacity: 0.65});
+
+      // Gövde
+      let bGeo;
+      if (ch.body === 'box') bGeo = new THREE.BoxGeometry(0.92, 0.92, 0.78);
+      else if (ch.body === 'cone') bGeo = new THREE.ConeGeometry(0.62, 1.05, 16);
+      else if (ch.body === 'hex') bGeo = new THREE.CylinderGeometry(0.48, 0.56, 0.92, 6);
+      else if (ch.body === 'octa') bGeo = new THREE.OctahedronGeometry(0.62, 0);
+      else if (ch.body === 'capsule') bGeo = new THREE.CapsuleGeometry(0.45, 0.42, 8, 16);
+      else bGeo = new THREE.SphereGeometry(0.56, 20, 16);
+      const bodyMesh = new THREE.Mesh(bGeo, m1);
+      bodyMesh.position.y = 0.08;
+      bodyGrp.add(bodyMesh);
+
+      // Göğüs / karın yaması
+      const belly = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 12), m2);
+      belly.position.set(0, 0.04, 0.34);
+      belly.scale.set(1, 0.95, 0.45);
+      bodyGrp.add(belly);
+
+      // Kollar & Ayaklar
+      const armGeo = new THREE.CapsuleGeometry(0.13, 0.28, 6, 10);
+      const armL = new THREE.Mesh(armGeo, m1), armR = new THREE.Mesh(armGeo, m1);
+      armL.position.set(-0.62, 0.14, 0.05); armL.rotation.z = 0.5;
+      armR.position.set(0.62, 0.14, 0.05); armR.rotation.z = -0.5;
+      bodyGrp.add(armL, armR);
+      bodyGrp.userData.armL = armL; bodyGrp.userData.armR = armR;
+
+      const footGeo = new THREE.SphereGeometry(0.19, 12, 10);
+      const footL = new THREE.Mesh(footGeo, m2), footR = new THREE.Mesh(footGeo, m2);
+      footL.scale.set(1, 0.65, 1.3); footR.scale.set(1, 0.65, 1.3);
+      footL.position.set(-0.24, -0.48, 0.06); footR.position.set(0.24, -0.48, 0.06);
+      bodyGrp.add(footL, footR);
+
+      // Kafa
+      const headGrp = new THREE.Group();
+      headGrp.position.y = 0.86;
+      bodyGrp.add(headGrp);
+      let hGeo;
+      if (ch.head === 'box') hGeo = new THREE.BoxGeometry(0.95, 0.82, 0.84);
+      else if (ch.head === 'pill') hGeo = new THREE.CapsuleGeometry(0.42, 0.28, 8, 16);
+      else if (ch.head === 'dome') hGeo = new THREE.SphereGeometry(0.54, 20, 16);
+      else if (ch.head === 'crystal') hGeo = new THREE.OctahedronGeometry(0.56, 0);
+      else hGeo = new THREE.SphereGeometry(0.54, 22, 18);
+      const headMesh = new THREE.Mesh(hGeo, m1);
+      headGrp.add(headMesh);
+
+      // Gözler & Yüz
+      if (ch.eye === 'visor') {
+        const visor = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.26, 0.18), mDark);
+        visor.position.set(0, 0.04, 0.44); headGrp.add(visor);
+        const eL = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 10), m3), eR = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 10), m3);
+        eL.position.set(-0.16, 0.04, 0.52); eR.position.set(0.16, 0.04, 0.52); headGrp.add(eL, eR);
+      } else if (ch.eye === 'cyclops') {
+        const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.12, 16), mWhite);
+        ring.rotation.x = Math.PI / 2; ring.position.set(0, 0.06, 0.46); headGrp.add(ring);
+        const pup = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 12), m3);
+        pup.position.set(0, 0.06, 0.52); headGrp.add(pup);
+      } else {
+        const eMat = ch.eye === 'led' || ch.eye === 'star' ? m3 : mDark;
+        const eL = new THREE.Mesh(new THREE.SphereGeometry(0.095, 12, 12), eMat), eR = new THREE.Mesh(new THREE.SphereGeometry(0.095, 12, 12), eMat);
+        eL.position.set(-0.19, 0.06, 0.46); eR.position.set(0.19, 0.06, 0.46);
+        if (ch.eye === 'sleepy') { eL.scale.y = 0.45; eR.scale.y = 0.45; }
+        headGrp.add(eL, eR);
+        const shL = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), mWhite), shR = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), mWhite);
+        shL.position.set(-0.16, 0.1, 0.53); shR.position.set(0.22, 0.1, 0.53); headGrp.add(shL, shR);
+        if (ch.eye === 'glasses') {
+          const gGeo = new THREE.TorusGeometry(0.14, 0.025, 8, 16);
+          const gL = new THREE.Mesh(gGeo, m2), gR = new THREE.Mesh(gGeo, m2);
+          gL.position.set(-0.19, 0.06, 0.5); gR.position.set(0.19, 0.06, 0.5); headGrp.add(gL, gR);
+        }
+      }
+      // Tatlı yanaklar
+      const blL = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), mBlush), blR = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), mBlush);
+      blL.scale.set(1.2, 0.65, 0.35); blR.scale.set(1.2, 0.65, 0.35);
+      blL.position.set(-0.31, -0.08, 0.43); blR.position.set(0.31, -0.08, 0.43); headGrp.add(blL, blR);
+
+      // Karakter tipine özel 3D şapka / kulak / aksesuar
+      const t = ch.top;
+      if (t === 'antenna') {
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.36, 8), m2); stem.position.y = 0.58; headGrp.add(stem);
+        const tip = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 12), m3); tip.position.y = 0.78; headGrp.add(tip);
+      } else if (t === 'cat_ears' || t === 'fox_ears') {
+        const h = t === 'fox_ears' ? 0.42 : 0.3;
+        const eGeo = new THREE.ConeGeometry(0.17, h, 8);
+        const cL = new THREE.Mesh(eGeo, m1), cR = new THREE.Mesh(eGeo, m1);
+        cL.position.set(-0.3, 0.5, 0); cL.rotation.z = 0.32; cR.position.set(0.3, 0.5, 0); cR.rotation.z = -0.32;
+        headGrp.add(cL, cR);
+      } else if (t === 'bunny') {
+        const bEar = new THREE.CapsuleGeometry(0.11, 0.42, 6, 10);
+        const eL = new THREE.Mesh(bEar, m1), eR = new THREE.Mesh(bEar, m1);
+        eL.position.set(-0.22, 0.68, 0); eL.rotation.z = 0.16; eR.position.set(0.22, 0.68, 0); eR.rotation.z = -0.16;
+        headGrp.add(eL, eR);
+      } else if (t === 'horns') {
+        const hr = new THREE.ConeGeometry(0.12, 0.38, 8);
+        const hL = new THREE.Mesh(hr, m3), hR = new THREE.Mesh(hr, m3);
+        hL.position.set(-0.32, 0.52, 0); hL.rotation.z = 0.48; hR.position.set(0.32, 0.52, 0); hR.rotation.z = -0.48;
+        headGrp.add(hL, hR);
+      } else if (t === 'propeller') {
+        const prop = new THREE.Group(); prop.position.y = 0.62;
+        const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.14, 10), m3); prop.add(hub);
+        const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.03, 0.12), m2); b1.position.y = 0.06; prop.add(b1);
+        headGrp.add(prop); bodyGrp.userData.spin = prop;
+      } else if (t === 'wizard') {
+        const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 0.06, 18), m1); brim.position.y = 0.44;
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.85, 16), m1); cone.position.y = 0.84; cone.rotation.z = -0.14;
+        const band = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.045, 8, 18), m3); band.rotation.x = Math.PI / 2; band.position.y = 0.5;
+        headGrp.add(brim, cone, band);
+      } else if (t === 'mushroom') {
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.76, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.56), m1); cap.position.y = 0.25;
+        headGrp.add(cap);
+        [[-0.32,0.58,0.34],[0.3,0.62,0.28],[0,0.78,-0.25]].forEach(([x,y,z]) => {
+          const sp = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), mWhite); sp.position.set(x,y,z); headGrp.add(sp);
+        });
+      } else if (t === 'halo') {
+        const halo = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.05, 10, 24), m3);
+        halo.rotation.x = Math.PI / 2; halo.position.y = 0.72; headGrp.add(halo);
+      } else if (t === 'crown' || t === 'samurai') {
+        const cr = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.3, 0.24, 6), m3); cr.position.y = 0.56; headGrp.add(cr);
+        if (t === 'samurai') {
+          const crest = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.04, 8, 18, Math.PI), m3);
+          crest.position.set(0, 0.62, 0.22); crest.rotation.z = Math.PI; headGrp.add(crest);
+        }
+      } else if (t === 'helmet' || t === 'visor') {
+        const arc = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.07, 10, 22, Math.PI), m2);
+        arc.position.y = 0.1; headGrp.add(arc);
+      } else if (t === 'flame') {
+        const fl = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.58, 12), m3); fl.position.y = 0.68; headGrp.add(fl);
+      } else if (t === 'wings') {
+        const wg = new THREE.BoxGeometry(0.65, 0.36, 0.08);
+        const wL = new THREE.Mesh(wg, m3), wR = new THREE.Mesh(wg, m3);
+        wL.position.set(-0.78, 0.22, -0.25); wL.rotation.y = 0.35; wR.position.set(0.78, 0.22, -0.25); wR.rotation.y = -0.35;
+        bodyGrp.add(wL, wR);
+      } else if (t === 'leaf' || t === 'cactus') {
+        const lf = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), m3); lf.scale.set(1.4, 0.5, 0.8); lf.position.set(0.12, 0.58, 0); lf.rotation.z = 0.4; headGrp.add(lf);
+      } else if (t === 'cloud' || t === 'steam') {
+        [[-0.22,0.58,0],[0,0.68,0],[0.22,0.58,0]].forEach(([x,y,z]) => {
+          const p = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), m2); p.position.set(x,y,z); headGrp.add(p);
+        });
+      } else if (t === 'pistachio') {
+        const sh = new THREE.SphereGeometry(0.58, 16, 14, 0, Math.PI);
+        const sL = new THREE.Mesh(sh, m2), sR = new THREE.Mesh(sh, m2);
+        sL.position.set(-0.14, 0.08, -0.04); sL.rotation.y = Math.PI * 0.55;
+        sR.position.set(0.14, 0.08, -0.04); sR.rotation.y = -Math.PI * 0.55;
+        bodyGrp.add(sL, sR);
+      }
+
+      // Seviyeye bağlı 3D büyüme + evrim efektleri!
+      const sc = lvlScale(level || 1);
+      bodyGrp.scale.setScalar(sc);
+
+      // Lv.3+ parlayan enerji halkası
+      if ((level || 1) >= 3) {
+        const aura = new THREE.Mesh(new THREE.TorusGeometry(0.88 * sc, 0.04, 10, 32), m3);
+        aura.rotation.x = Math.PI / 2; aura.position.y = -0.52 * sc;
+        root.add(aura); root.userData.aura = aura;
+      }
+      // Lv.5+ etrafında dönen altın yıldızlar
+      if ((level || 1) >= 5) {
+        const orbit = new THREE.Group();
+        const starMat = new THREE.MeshStandardMaterial({color: 0xfbbf24, emissive: 0xfbbf24, emissiveIntensity: 0.7, roughness: 0.2});
+        for (let k = 0; k < 3; k++) {
+          const ang = k * Math.PI * 2 / 3;
+          const st = new THREE.Mesh(new THREE.OctahedronGeometry(0.12, 0), starMat);
+          st.position.set(Math.cos(ang) * 1.15 * sc, 0.55 * sc, Math.sin(ang) * 1.15 * sc);
+          orbit.add(st);
+        }
+        root.add(orbit); root.userData.orbit = orbit;
+      }
+      // Lv.8+ baş üstünde süzülen altın 3D taç
+      if ((level || 1) >= 8) {
+        const gold = new THREE.MeshStandardMaterial({color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 0.45, metalness: 0.8, roughness: 0.2});
+        const crown = new THREE.Mesh(new THREE.TorusGeometry(0.32 * sc, 0.065 * sc, 8, 6), gold);
+        crown.rotation.x = Math.PI / 2; crown.position.y = 1.72 * sc;
+        root.add(crown); root.userData.crown = crown;
+      }
+      root.userData.bodyGrp = bodyGrp;
+      return root;
+    }
+
+    async function get3DThumb(charId, level = 1) {
+      const ch = charById(charId), key = ch.id + ':' + (level >= 8 ? 8 : level >= 5 ? 5 : level >= 3 ? 3 : 1);
+      if (AV3D.thumbs[key]) return AV3D.thumbs[key];
+      const THREE = await ensureThree();
+      if (!THREE) return (AV3D.thumbs[key] = svgThumbFallback(ch, level));
+      try {
+        if (!AV3D.off) {
+          const renderer = new THREE.WebGLRenderer({alpha: true, antialias: true, preserveDrawingBuffer: true});
+          renderer.setSize(160, 160);
+          renderer.setPixelRatio(1);
+          const scene = new THREE.Scene();
+          const cam = new THREE.PerspectiveCamera(36, 1, 0.1, 20);
+          cam.position.set(0.45, 0.85, 4.1); cam.lookAt(0, 0.35, 0);
+          scene.add(new THREE.AmbientLight(0xffffff, 1.15));
+          const dl = new THREE.DirectionalLight(0xffffff, 1.35); dl.position.set(3, 5, 4); scene.add(dl);
+          const rl = new THREE.DirectionalLight(0x38bdf8, 0.65); rl.position.set(-3, 2, -2); scene.add(rl);
+          AV3D.off = {renderer, scene, cam};
+        }
+        const {renderer, scene, cam} = AV3D.off;
+        const mesh = build3DChar(THREE, ch, level);
+        mesh.rotation.y = 0.28;
+        scene.add(mesh);
+        renderer.render(scene, cam);
+        const url = renderer.domElement.toDataURL('image/png');
+        scene.remove(mesh);
+        return (AV3D.thumbs[key] = url);
+      } catch (e) {
+        return (AV3D.thumbs[key] = svgThumbFallback(ch, level));
+      }
+    }
+
+    async function hydrateMiniAvatars() {
+      const imgs = [...document.querySelectorAll('img[data-char]')];
+      for (const im of imgs) {
+        if (im.dataset.done) continue;
+        im.dataset.done = '1';
+        im.src = await get3DThumb(im.dataset.char, parseInt(im.dataset.lvl || '1', 10));
+      }
+    }
+
+    function unmountAvatarStage() {
+      if (AV3D.stage) {
+        cancelAnimationFrame(AV3D.stage.raf);
+        try { AV3D.stage.renderer.dispose(); } catch (e) {}
+        AV3D.stage = null;
+      }
+    }
+
+    async function mountAvatarStage(elId, charId, level) {
+      unmountAvatarStage();
+      const box = $(elId); if (!box) return;
+      const ch = charById(charId);
+      const THREE = await ensureThree();
+      if (!THREE) {
+        box.innerHTML = `<div class="h-full flex flex-col items-center justify-center"><img src="${svgThumbFallback(ch, level)}" style="width:180px;height:180px" class="roam-img"></div>`;
+        return;
+      }
+      box.innerHTML = '';
+      const w = box.clientWidth || 360, h = box.clientHeight || 280;
+      const renderer = new THREE.WebGLRenderer({alpha: true, antialias: true});
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+      box.appendChild(renderer.domElement);
+
+      const scene = new THREE.Scene();
+      const cam = new THREE.PerspectiveCamera(36, w / h, 0.1, 30);
+      cam.position.set(0, 0.95, 4.4); cam.lookAt(0, 0.35, 0);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 1.15));
+      const keyL = new THREE.DirectionalLight(0xffffff, 1.4); keyL.position.set(3, 5, 4); scene.add(keyL);
+      const rimL = new THREE.PointLight(0x0ea5e9, 1.6, 12); rimL.position.set(-3, 2, -2); scene.add(rimL);
+      const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.28, 0.14, 32), new THREE.MeshStandardMaterial({color: 0x1e293b, roughness: 0.45, metalness: 0.25}));
+      ped.position.y = -0.68; scene.add(ped);
+
+      const charObj = build3DChar(THREE, ch, level);
+      scene.add(charObj);
+
+      // Sürükleyerek 360° döndürme
+      let drag = false, lastX = 0, rotY = 0.25, joyT = 0;
+      const sparks = [];
+      const down = x => { drag = true; lastX = x; };
+      const move = x => { if (!drag) return; rotY += (x - lastX) * 0.012; lastX = x; };
+      const up = () => { drag = false; };
+      box.onmousedown = e => down(e.clientX);
+      box.onmousemove = e => move(e.clientX);
+      addEventListener('mouseup', up);
+      box.ontouchstart = e => { if (e.touches[0]) down(e.touches[0].clientX); };
+      box.ontouchmove = e => { if (e.touches[0]) move(e.touches[0].clientX); };
+      box.ontouchend = up;
+
+      const t0 = performance.now();
+      const state = {
+        renderer, raf: 0,
+        celebrate() {
+          joyT = 1.0;
+          const spMat = new THREE.MeshStandardMaterial({color: 0xfbbf24, emissive: 0xfbbf24, emissiveIntensity: 0.9});
+          for (let i = 0; i < 12; i++) {
+            const p = new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 0), spMat);
+            p.position.set((Math.random() - 0.5) * 0.8, 0.2, (Math.random() - 0.5) * 0.8);
+            p.userData = {vx: (Math.random() - 0.5) * 0.04, vy: 0.04 + Math.random() * 0.05, vz: (Math.random() - 0.5) * 0.04, life: 1};
+            scene.add(p); sparks.push(p);
+          }
+        }
+      };
+      AV3D.stage = state;
+
+      (function loop(now) {
+        if (AV3D.stage !== state) return;
+        state.raf = requestAnimationFrame(loop);
+        const dt = (now - t0) / 1000;
+        if (!drag) rotY += 0.008;
+        charObj.rotation.y = rotY + (joyT > 0 ? (1 - joyT) * Math.PI * 2 : 0);
+        const hop = ch.anim === 'hop' ? Math.abs(Math.sin(dt * 3.4)) * 0.16 : ch.anim === 'float' ? Math.sin(dt * 2.4) * 0.14 : Math.sin(dt * 3) * 0.07;
+        charObj.position.y = hop + (joyT > 0 ? Math.sin(joyT * Math.PI) * 0.65 : 0);
+        const bg = charObj.userData.bodyGrp;
+        if (bg) {
+          if (bg.userData.armL) bg.userData.armL.rotation.z = 0.5 + Math.sin(dt * 3.2) * 0.22;
+          if (bg.userData.armR) bg.userData.armR.rotation.z = -0.5 - Math.sin(dt * 3.2) * 0.22;
+          if (bg.userData.spin) bg.userData.spin.rotation.y = dt * 9;
+        }
+        if (charObj.userData.orbit) charObj.userData.orbit.rotation.y = dt * 1.6;
+        if (charObj.userData.aura) charObj.userData.aura.rotation.z = dt * 0.9;
+        if (charObj.userData.crown) charObj.userData.crown.position.y = 1.72 * lvlScale(level) + Math.sin(dt * 4) * 0.05;
+        if (joyT > 0) joyT = Math.max(0, joyT - 0.025);
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          s.position.x += s.userData.vx; s.position.y += s.userData.vy; s.position.z += s.userData.vz;
+          s.userData.life -= 0.022; s.scale.setScalar(Math.max(0.01, s.userData.life));
+          if (s.userData.life <= 0) { scene.remove(s); sparks.splice(i, 1); }
+        }
+        renderer.render(scene, cam);
+      })(t0);
+    }
+
+    // ---- ÖĞRENCİ SEKMESİ: 🐾 3D AVATAR STÜDYOSU ----
+    S.avatar = () => {
+      const m = P.stu.me, av = P.stu.avatar;
+      const curChar = charById(av ? av.character_id : 'mekabot');
+      const lvl = av ? (av.level || 1) : 1, xp = av ? (av.xp || 0) : 0, spent = av ? (av.spent_points || 0) : 0;
+      const availPts = Math.max(0, (m.score || 0) - spent);
+      const curBase = xpForLevel(lvl), nextBase = xpForLevel(lvl + 1), pct = lvl >= 20 ? 100 : Math.min(100, Math.max(0, Math.round((xp - curBase) / Math.max(1, nextBase - curBase) * 100)));
+      const dispName = (av && av.approved_name) || curChar.name;
+      const sizePct = Math.round(lvlScale(lvl) * 100);
+      const hiddenRoam = localStorage.getItem('mm_roam_hide') === '1';
+
+      const nameNote = !av ? '<p class="text-[11px] text-slate-400">Önce aşağıdaki 40 karakterlik havuzdan avatarını seç, ardından ismini onaya gönder!</p>'
+        : av.name_status === 'pending' ? `<div class="text-xs text-amber-400 font-semibold">⏳ Onay bekleyen isim: <b>${esc(av.pending_name)}</b> (Mentör onaylayana kadar görünmez)</div>`
+        : av.name_status === 'rejected' ? `<div class="text-xs text-[#ff4d6a] font-semibold">❌ Önceki isim reddedildi${av.name_reject_reason ? ': ' + esc(av.name_reject_reason) : ''}. Uygun yeni bir isim seçebilirsin.</div>`
+        : av.approved_name ? `<div class="text-xs text-[#22c55e] font-semibold">✔ Onaylı avatar ismin: <b>${esc(av.approved_name)}</b></div>`
+        : '<p class="text-[11px] text-slate-400">Avatarına özel bir isim belirleyebilirsin (uygunsuz isim olmaması için önce mentör onayına düşer).</p>';
+
+      const filteredChars = CHAR_POOL.filter(c => (AV3D.cat === 'Tümü' || c.cat === AV3D.cat) && (!AV3D.q || c.name.toLowerCase().includes(AV3D.q) || c.cat.toLowerCase().includes(AV3D.q)));
+
+      body(`<div class="space-y-5">
+        <div class="grid lg:grid-cols-5 gap-4">
+          <div class="lg:col-span-2 cyber-card rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div><h3 class="ph">🐾 ${esc(dispName)}</h3><div class="text-[11px] text-slate-400">${esc(curChar.name)} • ${stageLabel(lvl)}</div></div>
+              <span class="badge">Lv.${lvl}</span>
+            </div>
+            <div id="avStage3d" class="av-stage"><div class="h-full flex items-center justify-center text-xs text-slate-400">3D sahne yükleniyor…</div></div>
+            <div class="text-[11px] text-slate-400 flex items-center justify-between"><span>👆 Döndürmek için sürükle</span><span>Boyut: <b>%${sizePct}</b> • ${xp} XP</span></div>
+            <div class="pbar"><i style="width:${pct}%"></i></div>
+            <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400">
+              <span>${lvl >= 20 ? 'Maksimum seviye!' : `Sonraki seviye: ${xp}/${nextBase} XP`}</span>
+              ${av ? `<button class="chip" style="padding:.25rem .6rem;font-size:11px" onclick="roamToggleHide(${!hiddenRoam});S.avatar()">${hiddenRoam ? '🐾 Gezintiyi Aç' : '🙈 Gezintiyi Gizle'}</button>` : ''}
+            </div>
+          </div>
+
+          <div class="lg:col-span-3 space-y-4">
+            <div class="cyber-card rounded-2xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div><h3 class="ph">🍖 Puanlarınla Avatarını Besle &amp; Büyüt</h3><p class="text-[11px] text-slate-400">Resmi takım puanın (<b>${m.score}</b>) asla eksilmez; kazandığın puan kadar besleme enerjin olur.</p></div>
+                <div class="text-right"><div class="font-esports text-xl font-black text-[#03c4fb]">${availPts} <span class="text-xs font-normal">enerji</span></div><div class="text-[10px] text-slate-500">Harcanan: ${spent}</div></div>
+              </div>
+              <div class="grid sm:grid-cols-2 gap-2">
+                ${FOODS.map(f => `<button class="food-btn" ${(!av || availPts < f.cost) ? 'disabled' : ''} onclick="feedAvatar('${f.id}')"><div class="flex items-center gap-2.5"><span class="text-2xl">${f.icon}</span><div><div class="font-bold text-sm text-white">${f.name}</div><div class="text-[11px] text-slate-400">${f.desc} • <b class="text-[#22c55e]">+${f.xp} XP</b></div></div></div><span class="badge">${f.cost} P</span></button>`).join('')}
+              </div>
+              ${!av ? '<div class="text-xs text-amber-400">💡 Beslemeye başlamak için aşağıdan 3D karakterini seç!</div>' : ''}
+            </div>
+
+            <div class="cyber-card rounded-2xl p-4 space-y-2.5">
+              <h3 class="ph">🏷️ Avatar İsmi (Mentör Onaylı)</h3>
+              ${nameNote}
+              <div class="flex flex-wrap gap-2">
+                <input id="avNameIn" maxlength="24" class="inp flex-1 min-w-[160px]" placeholder="Avatarına bir isim öner (2-24 karakter)" value="${esc((av && (av.pending_name || av.approved_name)) || '')}" ${!av ? 'disabled' : ''}>
+                <button class="btn btn-primary btn-sm" onclick="requestAvatarName()" ${!av ? 'disabled' : ''}>Onaya Gönder</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cyber-card rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div><h3 class="ph">🎭 3D Karakter Havuzu (${CHAR_POOL.length} Karakter)</h3><p class="text-xs text-slate-400">İstediğin zaman karakter değiştirebilirsin; seviyen, büyüklüğün ve onaylı ismin korunur!</p></div>
+            <input class="inp" style="width:190px" placeholder="🔍 Karakter ara..." value="${esc(AV3D.q)}" oninput="AV3D.q=this.value.toLowerCase();S.avatar()">
+          </div>
+          <div class="flex flex-wrap gap-1.5">${CHAR_CATS.map(c => `<button class="chip ${AV3D.cat === c ? 'on' : ''}" onclick="AV3D.cat='${c}';S.avatar()">${c}</button>`).join('')}</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-8 gap-2.5">
+            ${filteredChars.map(c => `<button class="av-card ${av && av.character_id === c.id ? 'on' : ''}" onclick="pick3DChar('${c.id}')"><img data-char="${c.id}" data-lvl="${av && av.character_id === c.id ? lvl : 1}" alt="${esc(c.name)}"><div class="text-xs font-bold text-white leading-tight">${esc(c.name)}</div><div class="text-[10px] text-slate-400">${esc(c.cat)}</div></button>`).join('')}
+          </div>
+        </div>
+      </div>`);
+
+      mountAvatarStage('avStage3d', curChar.id, lvl);
+      hydrateMiniAvatars();
+    };
+
+    async function pick3DChar(cid) {
+      const { error } = await rpc('student_avatar_select', {p_code: P.code, p_character_id: cid});
+      if (error) return toast(error.message);
+      await stuLoad();
+      toast(`${charById(cid).name} seçildi! Artık sitede seninle gezecek 🐾`, 'ok');
+      S.avatar();
+      if (AV3D.stage) AV3D.stage.celebrate();
+      syncRoamPet('Yeni formuma geçtim! Nasıl olmuşum? ✨');
+    }
+
+    async function feedAvatar(foodId) {
+      const { data, error } = await rpc('student_avatar_feed', {p_code: P.code, p_food: foodId});
+      if (error) return toast(error.message);
+      await stuLoad();
+      toast(data.leveled_up ? `🎉 SEVİYE ATLADIN! Avatarın büyüdü (Lv.${data.avatar.level})!` : `😋 Afiyet olsun! +${data.xp_gained} XP`, 'ok');
+      S.avatar();
+      setTimeout(() => { if (AV3D.stage) AV3D.stage.celebrate(); }, 180);
+      syncRoamPet(data.leveled_up ? `Yaşasın! Seviye ${data.avatar.level} oldum ve büyüdüm! 🌟` : `Mmm çok lezzetliydi! +${data.xp_gained} XP ⚡`);
+    }
+
+    async function requestAvatarName() {
+      const nm = ($('avNameIn') ? $('avNameIn').value : '').trim();
+      if (nm.length < 2 || nm.length > 24) return toast('İsim 2 ile 24 karakter arasında olmalı.');
+      const { error } = await rpc('student_avatar_request_name', {p_code: P.code, p_name: nm});
+      if (error) return toast(error.message);
+      await stuLoad();
+      toast('Avatar ismi mentör onayına gönderildi ✔', 'ok');
+      S.avatar();
+    }
+
+    // ---- MENTÖR SEKMESİ: 🐾 AVATAR İSİM ONAYI & TAKIM HAVUZU ----
+    A.avatars = async () => {
+      if (!isAdmin()) return body(empty('Bu bölüm yalnızca adminlere açıktır.'));
+      const { data, error } = await sb('member_avatars').select('*').order('updated_at', {ascending: false});
+      if (error) return setupErr(error);
+      const list = data || [], pend = list.filter(a => a.name_status === 'pending');
+
+      body(`<div class="space-y-4">
+        <div class="cyber-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between"><h3 class="ph">⏳ Onay Bekleyen Avatar İsimleri (${pend.length})</h3><span class="text-xs text-slate-400">Onaylanmadan hiçbir özel isim sitede görünmez.</span></div>
+          ${pend.length ? `<div class="grid md:grid-cols-2 gap-3">${pend.map(a => `<div class="row flex-wrap" style="border-left:4px solid #f59e0b">
+            <img class="av-mini" style="width:48px;height:48px" data-char="${esc(a.character_id)}" data-lvl="${a.level}" alt="">
+            <div class="min-w-0 flex-1">
+              <div class="text-xs text-slate-400">${esc(nmOf(a.member_id))} (${esc(deptOf(a.member_id))}) • ${esc(charById(a.character_id).name)} • Lv.${a.level}</div>
+              <div class="font-bold text-white text-base">İstenen İsim: <span class="text-amber-400">“${esc(a.pending_name)}”</span></div>
+              <input id="avr_${a.member_id}" maxlength="120" class="inp mt-1.5" style="padding:.3rem .5rem;font-size:12px" placeholder="Reddetme gerekçesi (isteğe bağlı)">
+              <div class="flex gap-2 mt-2">
+                <button class="act-b text-xs text-[#22c55e]" onclick="adminDecideAvName('${a.member_id}',true,'${esc(a.pending_name).replace(/'/g,"\\'")}')">✔ Onayla</button>
+                <button class="act-b text-xs text-[#ff003c]" onclick="adminDecideAvName('${a.member_id}',false)">✕ Reddet</button>
+              </div>
+            </div>
+          </div>`).join('')}</div>` : '<p class="text-sm text-slate-500">Şu an onay bekleyen avatar ismi yok ✔</p>'}
+        </div>
+
+        <div class="cyber-card rounded-2xl p-4 space-y-3">
+          <h3 class="ph">🐾 Takımın 3D Avatarları (${list.length} / ${allMembers.length} üye seçti)</h3>
+          ${list.length ? `<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">${list.map(a => `<div class="row">
+            <img class="av-mini" style="width:48px;height:48px" data-char="${esc(a.character_id)}" data-lvl="${a.level}" alt="">
+            <div class="min-w-0 flex-1">
+              <div class="font-bold text-white text-sm truncate">${esc(nmOf(a.member_id))}</div>
+              <div class="text-xs text-[#03c4fb] font-bold">${esc(a.approved_name || charById(a.character_id).name)} <span class="text-slate-400 font-normal">(${esc(charById(a.character_id).name)})</span></div>
+              <div class="text-[10px] text-slate-400">Lv.${a.level} • ${a.xp} XP • ${a.feeds_count} besleme</div>
+            </div>
+            ${a.approved_name ? `<button class="act-b text-[10px] text-[#ff003c]" onclick="adminClearAvName('${a.member_id}')" title="Onaylı ismi kaldır">İsmi Sil</button>` : ''}
+          </div>`).join('')}</div>` : '<p class="text-sm text-slate-500">Henüz 3D avatar seçen üye yok.</p>'}
+        </div>
+      </div>`);
+      hydrateMiniAvatars();
+    };
+    async function adminDecideAvName(mid, ok, nm) {
+      const reason = ($('avr_' + mid) ? $('avr_' + mid).value : '').trim() || null;
+      const patch = ok
+        ? {approved_name: nm, pending_name: null, name_status: 'approved', name_reject_reason: null, updated_at: new Date().toISOString()}
+        : {pending_name: null, name_status: 'rejected', name_reject_reason: reason || 'Uygun bulunmadı, lütfen farklı bir isim seçin.', updated_at: new Date().toISOString()};
+      const { error } = await sb('member_avatars').update(patch).eq('member_id', mid);
+      if (error) return toast(error.message);
+      toast(ok ? 'Avatar ismi onaylandı ✔' : 'İsim reddedildi.', 'ok');
+      A.avatars(); loadDashboard();
+    }
+    async function adminClearAvName(mid) {
+      if (!confirm('Bu üyenin onaylı avatar ismi kaldırılsın mı?')) return;
+      const { error } = await sb('member_avatars').update({approved_name: null, name_status: 'none', updated_at: new Date().toISOString()}).eq('member_id', mid);
+      if (error) return toast(error.message);
+      toast('İsim sıfırlandı.', 'ok'); A.avatars(); loadDashboard();
+    }
+
+    // ---- SİTEDE GEZİNEN TATLI ANİMASYONLU AVATAR YOLDAŞI ----
+    const ROAM = {timer: null, sayT: null, x: 22, hover: false, active: false};
+    const ROAM_LINES = ['Harika gidiyorsun! 🚀','Puanlarınla beni beslersen büyürüm! 🔋','FRC 2027 bizim sezonumuz! 🤖','Tıkla bana, oyun oynayalım! ✨','Takım ruhu her şeydir! 💙','Yeni görev var mı bakalım? ⚡'];
+    const ROAM_VIEW_SAY = {landing:'Ana sayfadayız! Hoş geldin 👋', score:'Skor tablosunda zirveye doğru! 🏆', store:'Mağazada güzel ürünler var! 🛍️', gallery:'Ne güzel anılarımız var! 📸', portal:'Takım portalındayız! ⚡'};
+
+    function roamSay(txt, ms = 3600) {
+      const el = $('roamSay'); if (!el || !txt) return;
+      el.textContent = txt; el.classList.add('on');
+      clearTimeout(ROAM.sayT);
+      ROAM.sayT = setTimeout(() => el.classList.remove('on'), ms);
+    }
+
+    function roamToggleHide(hide) {
+      try { localStorage.setItem('mm_roam_hide', hide ? '1' : '0'); } catch (e) {}
+      syncRoamPet(hide ? null : 'Geri döndüm! 🐾');
+    }
+
+    async function syncRoamPet(greet) {
+      const pet = $('roamPet'), wake = $('roamWake');
+      if (!pet || !wake) return;
+      const av = (typeof P !== 'undefined' && P.mode === 'student' && P.stu && P.stu.avatar) ? P.stu.avatar : null;
+      if (!av) {
+        pet.classList.remove('show'); wake.classList.remove('show');
+        clearInterval(ROAM.timer); ROAM.active = false;
+        return;
+      }
+      const hidden = (() => { try { return localStorage.getItem('mm_roam_hide') === '1'; } catch (e) { return false; } })();
+      if (hidden) {
+        pet.classList.remove('show'); wake.classList.add('show');
+        clearInterval(ROAM.timer); ROAM.active = false;
+        return;
+      }
+      wake.classList.remove('show');
+      pet.classList.add('show');
+      const ch = charById(av.character_id), lvl = av.level || 1;
+      const disp = av.approved_name || ch.name;
+      const px = Math.round(54 + Math.min(10, lvl - 1) * 4);
+      const im = $('roamImg');
+      im.style.width = px + 'px'; im.style.height = px + 'px';
+      im.src = await get3DThumb(ch.id, lvl);
+      $('roamTag').textContent = `${disp} • Lv.${lvl}`;
+
+      if (!ROAM.active) {
+        ROAM.active = true;
+        pet.onmouseenter = () => { ROAM.hover = true; };
+        pet.onmouseleave = () => { ROAM.hover = false; };
+        clearInterval(ROAM.timer);
+        ROAM.timer = setInterval(() => {
+          if (document.hidden || ROAM.hover || $('roamPop').classList.contains('open')) return;
+          const maxX = Math.max(24, innerWidth - px - 36);
+          const nextX = Math.round(18 + Math.random() * maxX);
+          pet.classList.toggle('flip', nextX < ROAM.x);
+          pet.classList.add('walking');
+          pet.style.left = nextX + 'px';
+          ROAM.x = nextX;
+          setTimeout(() => {
+            pet.classList.remove('walking');
+            if (Math.random() < 0.35) roamSay(ROAM_LINES[Math.floor(Math.random() * ROAM_LINES.length)]);
+          }, 5200);
+        }, 8500);
+      }
+      if (greet) roamSay(greet, 4200);
+    }
+
+    function roamReact(v) {
+      if (!ROAM.active) return;
+      const pet = $('roamPet');
+      if (pet) { pet.classList.remove('jumping'); void pet.offsetWidth; pet.classList.add('jumping'); }
+      if (ROAM_VIEW_SAY[v]) roamSay(ROAM_VIEW_SAY[v], 3200);
+    }
+
+    function roamPoke(ev) {
+      if (ev) ev.stopPropagation();
+      const pet = $('roamPet'), pop = $('roamPop'), av = P.stu && P.stu.avatar;
+      if (!pet || !av) return;
+      // Tatlı zıplama & kalp/yıldız parçacıkları
+      pet.classList.remove('jumping'); void pet.offsetWidth; pet.classList.add('jumping');
+      ['💙','✨','⭐','⚡'].forEach((sym, i) => {
+        const sp = document.createElement('span');
+        sp.className = 'roam-part'; sp.textContent = sym;
+        sp.style.left = (35 + i * 10 + Math.random() * 8) + '%';
+        sp.style.animationDelay = (i * 80) + 'ms';
+        pet.appendChild(sp);
+        setTimeout(() => sp.remove(), 1100);
+      });
+      const ch = charById(av.character_id), lvl = av.level || 1, xp = av.xp || 0;
+      const curBase = xpForLevel(lvl), nextBase = xpForLevel(lvl + 1);
+      const pct = lvl >= 20 ? 100 : Math.min(100, Math.round((xp - curBase) / Math.max(1, nextBase - curBase) * 100));
+      const avail = Math.max(0, ((P.stu.me && P.stu.me.score) || 0) - (av.spent_points || 0));
+      pop.innerHTML = `<div class="flex items-center justify-between gap-2 mb-1.5"><b class="text-sm text-white truncate">${esc(av.approved_name || ch.name)}</b><span class="badge">Lv.${lvl}</span></div>
+        <div class="text-[11px] text-slate-400 mb-1">${stageLabel(lvl)} • ${avail} besleme enerjisi</div>
+        <div class="pbar mb-2.5"><i style="width:${pct}%"></i></div>
+        <div class="flex gap-1.5">
+          <button class="btn btn-primary btn-sm flex-1" onclick="$('roamPop').classList.remove('open');P.tab='avatar';showView('portal')">🍖 Besle / Stüdyo</button>
+          <button class="btn btn-ghost btn-sm" onclick="$('roamPop').classList.remove('open');roamToggleHide(true)" title="Gizle">🙈</button>
+        </div>`;
+      pop.classList.toggle('open');
+    }
+    document.addEventListener('click', e => {
+      const pop = $('roamPop'), pet = $('roamPet');
+      if (pop && pop.classList.contains('open') && pet && !pet.contains(e.target)) pop.classList.remove('open');
+    });
 </script>
 <script>
     try { if (!document.querySelector('main:not(.hidden)')) applyView(hashView()); } catch (e) {}
