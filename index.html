@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="tr" class="dark">
+<html lang="tr" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <script>
-(function(){try{var m=document.cookie.match(/mm_theme=(\w+)/);if(m)document.documentElement.setAttribute("data-theme",m[1])}catch(e){}})();
+(function(){try{var m=document.cookie.match(/mm_theme_v2=(\w+)/),t=(m&&m[1])||localStorage.getItem('mm_theme_v2')||'light';document.documentElement.setAttribute('data-theme',t)}catch(e){document.documentElement.setAttribute('data-theme','light')}})();
 window.addEventListener('error',function(e){if(!e.message||/^Script error/.test(e.message))return;var b=document.getElementById('errBar');if(!b){b=document.createElement('div');b.id='errBar';b.title='Kapatmak için dokun';b.onclick=function(){b.remove()};b.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#7f1d1d;color:#fff;font:12px monospace;padding:8px;max-height:30vh;overflow:auto';(document.body||document.documentElement).appendChild(b)}b.textContent='⚠ Hata: '+e.message+' (satır '+(e.lineno||'?')+')'});
 </script>
   <title>MEGA MEKA #12531 | Gaziantep'in İlk Resmi FRC Takımı</title>
@@ -14,7 +14,7 @@ window.addEventListener('error',function(e){if(!e.message||/^Script error/.test(
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --neon-blue: #00f0ff;
@@ -89,27 +89,21 @@ window.addEventListener('error',function(e){if(!e.message||/^Script error/.test(
     .toast.ok{border-color:#00f0ff;color:#00f0ff}.toast.err{border-color:#ff003c;color:#ff6b8a}
     @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
   
-    /* TEMALAR: filtre sadece nav/main/modal içeriğine uygulanır (fixed katmanlar bozulmasın) */
+    /* KOYU TEMALARDA RENK FİLTRESİ (Aydınlık tema doğal CSS değişkenleriyle çalışır, invert kullanmaz) */
     html[data-theme=indigo]{--f:hue-rotate(60deg)} html[data-theme=matrix]{--f:hue-rotate(-90deg)}
-    html[data-theme=pink]{--f:hue-rotate(150deg)} html[data-theme=light]{--f:invert(1) hue-rotate(180deg);--bg-dark:#eef1f7}
-    html[data-theme] :is(nav,main,#bgFx,#editModal>div,#loginModal>div,#cartModal>div,#reqModal>div,#pModal>div,.toast){filter:var(--f,none);transition:filter .4s}
-    html[data-theme=light] body{background-image:none}
+    html[data-theme=pink]{--f:hue-rotate(150deg)}
+    html[data-theme]:not([data-theme=light]) :is(header,main,#bgFx,#editModal>div,#loginModal>div,#cartModal>div,#reqModal>div,#pModal>div,.toast){filter:var(--f,none);transition:filter .35s}
     .att-b{padding:.35rem .6rem;border-radius:.4rem;font-size:12px;font-weight:700;border:1px solid #334155;color:#94a3b8;background:#0f172a;transition:.15s}
     .att-b.on{background:color-mix(in srgb,var(--c) 22%,transparent);border-color:var(--c);color:var(--c)}
-    #storeBtn[aria-disabled=true]{opacity:.55;cursor:not-allowed;pointer-events:none}
-    #themeSel{background:#0f172a;border:1px solid #334155;color:#cbd5e1;border-radius:.4rem;padding:.4rem .5rem;font-size:12px;font-weight:700}
     /* MOBİL */
     html,body{overflow-x:hidden}
     @media (max-width:639px){
       main{margin-top:1rem}
-      nav>div{padding-top:.6rem;padding-bottom:.6rem;gap:.6rem}
-      nav p.text-xs{display:none}
-      nav>div>div:last-child{width:100%}
       #mentorPanel .cyber-card{padding:1rem}
       #membersTableBody td:nth-child(4),thead th:nth-child(4){display:none}
       #membersTableBody td,thead th{padding-left:.5rem!important;padding-right:.5rem!important}
       input,select,textarea{font-size:16px!important}
-      button,.chip,.att-b{min-height:40px}
+      button,.chip,.att-b{min-height:38px}
       #podium{gap:.4rem}
       .toast{font-size:.8rem}
       #toasts{left:1rem;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom))}
@@ -121,13 +115,6 @@ window.addEventListener('error',function(e){if(!e.message||/^Script error/.test(
     #mBar small{font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase}
     @media (min-width:640px){#mBar{display:none!important}}
     @media (max-width:639px){
-      nav{position:static!important}
-      nav>div>div:last-child>div:first-child,nav>div>div:last-child{justify-content:space-between}
-      #storeBtn{flex:1;text-align:center;font-size:10px;padding:.5rem}
-      #themeSel{flex:0 0 auto}
-      #authSection{width:100%}
-      #authSection>div{justify-content:space-between;width:100%}
-      #authSection .hidden.sm\:inline{display:inline!important;font-size:11px;overflow:hidden;text-overflow:ellipsis;max-width:60%}
       body.admin-on{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
       body.admin-on #toasts{bottom:calc(84px + env(safe-area-inset-bottom))}
       #mentorPanel{margin-left:-.25rem;margin-right:-.25rem}
@@ -166,15 +153,15 @@ window.addEventListener('error',function(e){if(!e.message||/^Script error/.test(
     .ct:hover{border-color:#03c4fb}.ct span{display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:#03c4fb;margin-bottom:.25rem}
     .step{padding:1.1rem;border-radius:1rem;background:#0b101c;border:1px solid rgba(255,255,255,.12);position:relative}
     .step.done{border-color:#22c55e}.step.next{border-color:#03c4fb;box-shadow:0 0 22px rgba(3,196,251,.2)}
-    @media (max-width:639px){#scoreBtn{flex:1;text-align:center;font-size:10px;padding:.5rem}.cd-b b{font-size:1.25rem}}
+    @media (max-width:639px){.cd-b b{font-size:1.25rem}}
   
     .logo-tile{background:#fff;border-radius:.7rem;padding:.5rem;width:100%;height:92px;display:flex;align-items:center;justify-content:center}
     .logo-tile img{max-width:100%;max-height:100%;object-fit:contain}
     .spc{min-height:170px}
-    /* logolar temada renk değiştirmesin */
+    /* logolar koyu temalarda renk değiştirmesin */
     .logo-img,.logo-tile{filter:var(--fi,none)}
     html[data-theme=indigo]{--fi:hue-rotate(-60deg)} html[data-theme=matrix]{--fi:hue-rotate(90deg)}
-    html[data-theme=pink]{--fi:hue-rotate(-150deg)} html[data-theme=light]{--fi:invert(1) hue-rotate(180deg)}
+    html[data-theme=pink]{--fi:hue-rotate(-150deg)}
   
     .ph{font-family:Orbitron,sans-serif;font-weight:800;color:#fff;text-transform:uppercase;font-size:.85rem}
     .row{display:flex;align-items:center;gap:.5rem;background:rgba(15,23,42,.7);border:1px solid #1e293b;border-radius:.6rem;padding:.55rem .7rem}
@@ -184,7 +171,6 @@ window.addEventListener('error',function(e){if(!e.message||/^Script error/.test(
     .pbar{height:5px;background:#1e293b;border-radius:3px;overflow:hidden}.pbar i{display:block;height:100%;background:linear-gradient(90deg,#ec1824,#03c4fb)}
     #pTabs{scrollbar-width:none}#pTabs::-webkit-scrollbar{display:none}
     @media (max-width:639px){
-      #portalBtn{flex:1;text-align:center;font-size:10px;padding:.5rem}
       .reveal{opacity:1!important;transform:none!important}
       #membersTableBody tr,#logsContainer>div{animation:none!important}
     }
@@ -205,6 +191,188 @@ window.addEventListener('error',function(e){if(!e.message||/^Script error/.test(
     #galPrev img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:.6rem;cursor:zoom-in;filter:var(--fi,none)}
     .lb-b{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:26px;line-height:1;z-index:2}
     .mini-bar{height:6px;background:#1e293b;border-radius:3px;overflow:hidden}.mini-bar i{display:block;height:100%;background:linear-gradient(90deg,#03c4fb,#ec1824)}
+
+    /* =====================================================================
+       UI v2 — Varsayılan Aydınlık Tasarım Sistemi, Temiz Navigasyon & Skor Kilidi
+       ===================================================================== */
+    :root{--nav-h:62px}
+    html{scroll-padding-top:76px}
+
+    html[data-theme=light]{
+      --bg:#f4f7fb;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e5ebf3;
+      --border:#e2e8f0;--border-2:#cbd5e1;--text:#0f172a;--text-2:#334155;--muted:#64748b;
+      --acc:#0284c7;--acc-2:#0ea5e9;--acc-ink:#0369a1;--acc-soft:rgba(2,132,199,.10);
+      --brand:#d4121e;--brand-ink:#c4121d;--brand-soft:rgba(212,18,30,.08);
+      --ok:#15803d;--warn:#b45309;--shadow:0 1px 2px rgba(15,23,42,.05),0 10px 28px -14px rgba(15,23,42,.14);
+      --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;--font-display:'Sora','Inter',system-ui,sans-serif;
+      --f:none;--fi:none;--bg-dark:#f4f7fb;color-scheme:light;
+    }
+    html:not([data-theme=light]){
+      --bg:#06080f;--surface:rgba(11,16,28,.92);--surface-2:#0f172a;--surface-3:#16203a;
+      --border:rgba(148,163,184,.2);--border-2:#334155;--text:#f1f5f9;--text-2:#cbd5e1;--muted:#94a3b8;
+      --acc:#00f0ff;--acc-2:#03c4fb;--acc-ink:#00f0ff;--acc-soft:rgba(0,240,255,.10);
+      --brand:#ff3d5a;--brand-ink:#ff4d6a;--brand-soft:rgba(255,0,60,.10);
+      --ok:#22c55e;--warn:#fbbf24;--shadow:0 12px 32px -14px rgba(0,0,0,.65);
+      --font-body:'Rajdhani',sans-serif;--font-display:'Orbitron',sans-serif;color-scheme:dark;
+    }
+
+    .rel{position:relative}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;padding:.62rem 1.15rem;border-radius:.7rem;font-weight:700;font-size:14px;line-height:1.2;border:1px solid transparent;cursor:pointer;transition:.16s;white-space:nowrap;font-family:var(--font-body)}
+    .btn:active{transform:translateY(1px)}
+    .btn-primary{background:linear-gradient(180deg,var(--acc-2),var(--acc));color:#fff;box-shadow:0 8px 18px -10px var(--acc)}
+    .btn-primary:hover{filter:brightness(1.06)}
+    .btn-brand{background:linear-gradient(180deg,#ef2b37,#c4121d);color:#fff;box-shadow:0 8px 18px -10px #c4121d}
+    .btn-brand:hover{filter:brightness(1.06)}
+    .btn-ghost{background:var(--surface);border-color:var(--border-2);color:var(--text)}
+    .btn-ghost:hover{border-color:var(--acc);color:var(--acc-ink)}
+    .btn-sm{padding:.42rem .8rem;font-size:13px;border-radius:.6rem}
+    html:not([data-theme=light]) .btn-primary{color:#02131f}
+
+    /* ---- Temiz Üst Navigasyon Barı ---- */
+    .hdr{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:saturate(1.5) blur(14px);backdrop-filter:saturate(1.5) blur(14px);border-bottom:1px solid var(--border)}
+    .hdr-in{max-width:80rem;margin:0 auto;padding:0 1rem;height:var(--nav-h);display:flex;align-items:center;gap:.75rem}
+    .brand{display:flex;align-items:center;gap:.65rem;min-width:0;background:none;border:0;padding:0;text-align:left;cursor:pointer;color:inherit}
+    .brand img{height:36px;width:auto;flex:none}
+    .brand b{display:block;font-family:var(--font-display);font-weight:800;font-size:15px;line-height:1.15;color:var(--text);letter-spacing:.01em;white-space:nowrap}
+    .brand b i{font-style:normal;color:var(--acc-ink)}
+    .brand small{display:block;font-size:11px;line-height:1.2;color:var(--muted);font-weight:600;white-space:nowrap}
+    .nav-links{display:flex;align-items:center;gap:.2rem;margin-left:.85rem}
+    .nav-link{position:relative;display:inline-flex;align-items:center;gap:.38rem;padding:.46rem .82rem;border-radius:.65rem;font-weight:600;font-size:14px;color:var(--text-2);background:none;border:0;cursor:pointer;transition:.15s;white-space:nowrap;font-family:var(--font-body)}
+    .nav-link:hover{background:var(--acc-soft);color:var(--text)}
+    .nav-link.on{background:var(--acc-soft);color:var(--acc-ink);font-weight:700}
+    .nl-lock{font-size:11px;opacity:.75}
+    .hdr-r{margin-left:auto;display:flex;align-items:center;gap:.45rem}
+    .icon-btn{width:36px;height:36px;min-height:36px!important;border-radius:.6rem;border:1px solid var(--border);background:var(--surface);color:var(--text-2);display:inline-grid;place-items:center;cursor:pointer;transition:.15s;padding:0}
+    .icon-btn:hover,.icon-btn[aria-expanded=true]{border-color:var(--acc);color:var(--acc-ink);background:var(--acc-soft)}
+    .icon-btn svg{width:17px;height:17px}
+    .menu-btn{display:none}
+    .who{display:flex;align-items:center;gap:.45rem}
+    .who-badge{font-size:12px;font-weight:700;padding:.28rem .65rem;border-radius:999px;background:var(--acc-soft);color:var(--acc-ink);border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);cursor:pointer;white-space:nowrap}
+    .who-mail{font-size:12px;color:var(--muted);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    /* Ayrı Site Tasarımı / Tema Popover'ı */
+    .pop{display:none;position:absolute;right:0;top:calc(100% + 10px);width:292px;background:var(--surface-2);border:1px solid var(--border);border-radius:1rem;box-shadow:0 24px 60px -24px rgba(2,6,23,.55);padding:1rem;z-index:60}
+    html[data-theme=light] .pop{background:#fff}
+    .pop.open{display:block;animation:popIn .18s both}
+    .pop-t{font-weight:800;font-size:14px;color:var(--text);font-family:var(--font-display)}
+    .pop-s{font-size:12px;color:var(--muted);margin:.15rem 0 .75rem}
+    .sw-grid{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+    .sw{display:flex;align-items:center;gap:.5rem;padding:.48rem .58rem;border-radius:.7rem;border:1px solid var(--border);background:var(--surface);color:var(--text-2);font-weight:600;font-size:12.5px;cursor:pointer;text-align:left;transition:.15s;font-family:var(--font-body);min-height:0!important}
+    .sw:hover{border-color:var(--acc)}
+    .sw.on{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft);color:var(--text)}
+    .sw-c{width:22px;height:22px;border-radius:50%;flex:none;border:1px solid rgba(100,116,139,.4)}
+    .mnav{display:none;border-top:1px solid var(--border);padding:.6rem 1rem 1rem;background:var(--surface-2)}
+    html[data-theme=light] .mnav{background:#fff}
+    .mnav.open{display:block}
+    .mnav .nav-link{display:flex;width:100%;padding:.72rem .85rem;font-size:15px}
+    .mnav .m-auth{margin-top:.6rem;padding-top:.75rem;border-top:1px solid var(--border)}
+    @media (max-width:900px){.nav-links{display:none}.menu-btn{display:inline-grid}.hdr-r #authBox{display:none}.brand small{display:none}}
+    @media (min-width:901px){.mnav{display:none!important}}
+    @media (max-width:420px){.brand b{font-size:13.5px}.brand img{height:30px}}
+
+    /* ---- Skor Kilidi & İstatistik Kartları ---- */
+    .page-h{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.75rem}
+    .page-h h2{font-family:var(--font-display);font-weight:800;font-size:1.55rem;line-height:1.15;color:var(--text)}
+    .page-h p{font-size:14px;color:var(--muted);margin-top:.2rem}
+    .gate{max-width:38rem;margin:0 auto;text-align:center;padding:2.2rem 1.5rem;border-radius:1.25rem;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow)}
+    .gate-ic{width:58px;height:58px;border-radius:50%;margin:0 auto .9rem;display:grid;place-items:center;font-size:26px;background:var(--acc-soft)}
+    .gate h3{font-family:var(--font-display);font-weight:800;font-size:1.25rem;color:var(--text)}
+    .gate p{font-size:14px;color:var(--muted);margin-top:.5rem;line-height:1.55}
+    .gate-form{display:flex;gap:.5rem;margin-top:1.15rem;justify-content:center;flex-wrap:wrap}
+    .gate-form .inp{width:12rem;text-align:center;letter-spacing:.35em;text-transform:uppercase;font-weight:700}
+
+    /* ---- Doğal Aydınlık Tema (Invert Yok!) ---- */
+    html[data-theme=light] body{font-family:var(--font-body);color:var(--text-2);background-color:var(--bg);
+      background-image:radial-gradient(900px 420px at 88% -8%,rgba(14,165,233,.12),transparent 62%),radial-gradient(760px 380px at -8% 2%,rgba(236,24,36,.06),transparent 60%);background-size:100% 100%;background-attachment:fixed}
+    html[data-theme=light] #bgFx{display:none}
+    html[data-theme=light] ::-webkit-scrollbar-track{background:#e8eef6}
+    html[data-theme=light] ::-webkit-scrollbar-thumb{background:#b6c2d3}
+    html[data-theme=light] .font-esports,html[data-theme=light] .sec-t,html[data-theme=light] .ph,html[data-theme=light] .chip,html[data-theme=light] .tier-h,
+    html[data-theme=light] .lgo,html[data-theme=light] .cd-b b,html[data-theme=light] .spc .mono{font-family:var(--font-display)}
+    html[data-theme=light] .sec-t{color:var(--text);text-transform:none;letter-spacing:-.01em;font-weight:800}
+    html[data-theme=light] .ph{color:var(--text);text-transform:none;font-weight:700;font-size:.95rem}
+    html[data-theme=light] .chip{background:var(--surface);border:1px solid var(--border-2);color:var(--text-2);text-transform:none;font-size:12.5px;font-weight:600;letter-spacing:0;border-radius:.6rem}
+    html[data-theme=light] .chip:hover,html[data-theme=light] .chip.on{border-color:var(--acc);color:var(--acc-ink);background:var(--acc-soft)}
+    html[data-theme=light] .cyber-card{background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);-webkit-backdrop-filter:none;backdrop-filter:none}
+    html[data-theme=light] .cyber-card:hover{border-color:var(--border-2);box-shadow:var(--shadow)}
+    html[data-theme=light] .cyber-card-red{background:#fff;border:1px solid rgba(212,18,30,.28);box-shadow:var(--shadow)}
+    html[data-theme=light] .cyber-card-red:hover{box-shadow:var(--shadow)}
+    html[data-theme=light] .glow-blue,html[data-theme=light] .glow-red{text-shadow:none}
+    html[data-theme=light] .btn-neon-blue{background:linear-gradient(180deg,#0ea5e9,#0284c7);color:#fff!important;box-shadow:0 8px 18px -10px #0284c7;text-transform:none;letter-spacing:0;font-family:var(--font-body);font-size:14px}
+    html[data-theme=light] .btn-neon-red{background:linear-gradient(180deg,#ef2b37,#c4121d);color:#fff!important;box-shadow:0 8px 18px -10px #c4121d;text-transform:none;letter-spacing:0;font-family:var(--font-body);font-size:14px}
+    html[data-theme=light] .btn-neon-blue:hover,html[data-theme=light] .btn-neon-red:hover{filter:brightness(1.06);box-shadow:0 8px 18px -10px #0284c7}
+    html[data-theme=light] .row{background:var(--surface-2);border-color:var(--border)}
+    html[data-theme=light] .badge{border-color:color-mix(in srgb,var(--acc) 55%,transparent);color:var(--acc-ink);background:var(--surface)}
+    html[data-theme=light] .kcol{background:var(--surface-2);border-color:var(--border)}
+    html[data-theme=light] .kcard{background:var(--surface);border-color:var(--border)}
+    html[data-theme=light] .pbar,html[data-theme=light] .sbar,html[data-theme=light] .mini-bar{background:var(--surface-3)}
+    html[data-theme=light] .inp,html[data-theme=light] #searchBox{background:var(--surface);border:1px solid var(--border-2);color:var(--text)}
+    html[data-theme=light] .inp:focus,html[data-theme=light] #searchBox:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+    html[data-theme=light] .inp::placeholder,html[data-theme=light] input::placeholder,html[data-theme=light] textarea::placeholder{color:#94a3b8}
+    html[data-theme=light] select.inp option{background:#fff;color:var(--text)}
+    html[data-theme=light] .att-b{background:var(--surface);border-color:var(--border-2);color:var(--muted)}
+    html[data-theme=light] .att-b.on{background:color-mix(in srgb,var(--c) 14%,#fff)}
+    html[data-theme=light] .act-b{background:var(--surface-2)}
+    html[data-theme=light] .toast{background:var(--surface);color:var(--text);box-shadow:0 10px 30px -10px rgba(15,23,42,.35)}
+    html[data-theme=light] .toast.ok{border-color:var(--ok);color:var(--ok)}
+    html[data-theme=light] .toast.err{border-color:var(--brand);color:var(--brand-ink)}
+    html[data-theme=light] .pod{background:linear-gradient(to top,color-mix(in srgb,var(--c) 22%,#fff),#fff);box-shadow:var(--shadow)}
+    html[data-theme=light] .lcard{background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow)}
+    html[data-theme=light] .lcard:hover{box-shadow:0 18px 36px -18px color-mix(in srgb,var(--c) 55%,transparent);border-color:color-mix(in srgb,var(--c) 45%,transparent)}
+    html[data-theme=light] .ucard,html[data-theme=light] .spc,html[data-theme=light] .step{background:var(--surface);border-color:var(--border);box-shadow:var(--shadow)}
+    html[data-theme=light] .ucard:hover{box-shadow:0 18px 36px -18px color-mix(in srgb,var(--c) 55%,transparent)}
+    html[data-theme=light] .spc:hover{border-color:var(--acc)}
+    html[data-theme=light] .sp-gold .spc{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 14%,#fff),#fff);border-color:color-mix(in srgb,var(--c) 60%,transparent)}
+    html[data-theme=light] .sp-silver .spc{border-color:color-mix(in srgb,var(--c) 50%,transparent)}
+    html[data-theme=light] .step.done{border-color:#16a34a}
+    html[data-theme=light] .step.next{border-color:var(--acc);box-shadow:0 12px 28px -16px var(--acc)}
+    html[data-theme=light] .ct{background:var(--surface-2);border-color:var(--border);color:var(--text-2)}
+    html[data-theme=light] .ct span{color:var(--acc-ink)}
+    html[data-theme=light] .cd-b{background:var(--surface);border-color:var(--border);box-shadow:var(--shadow)}
+    html[data-theme=light] .cd-b b{color:var(--text)}
+    html[data-theme=light] .cd-b small{color:var(--muted)}
+    html[data-theme=light] .logo-tile{border:1px solid var(--border)}
+    html[data-theme=light] .tier-h{font-weight:800;letter-spacing:.14em}
+    html[data-theme=light] #mBar{background:var(--surface)!important;border-top:1px solid var(--border)!important;box-shadow:0 -10px 30px -16px rgba(15,23,42,.25)}
+    html[data-theme=light] #mBar button{color:var(--text)}
+    html[data-theme=light] .lb-b{background:rgba(15,23,42,.65);color:#fff}
+    html[data-theme=light] section.relative.overflow-hidden>.absolute{opacity:.4}
+    html[data-theme=light] footer{border-color:var(--border)!important;background:rgba(255,255,255,.55)}
+
+    /* Tailwind renk sınıflarının aydınlık tema eşlemeleri */
+    html[data-theme=light] [class~="text-white"],html[data-theme=light] [class~="text-slate-100"],html[data-theme=light] [class~="text-slate-200"]{color:var(--text)}
+    html[data-theme=light] [class~="text-slate-300"]{color:var(--text-2)}
+    html[data-theme=light] [class~="text-slate-400"],html[data-theme=light] [class~="text-slate-500"],html[data-theme=light] [class~="text-slate-600"]{color:var(--muted)}
+    html[data-theme=light] [class~="text-[#00f0ff]"],html[data-theme=light] [class~="text-[#03c4fb]"],html[data-theme=light] [class~="text-cyan-400"],
+    html[data-theme=light] [class~="text-blue-400"],html[data-theme=light] [class~="text-blue-300"],html[data-theme=light] [class~="group-hover:text-[#00f0ff]"]:hover{color:var(--acc-ink)}
+    html[data-theme=light] [class~="text-[#ff003c]"],html[data-theme=light] [class~="text-[#ec1824]"],html[data-theme=light] [class~="text-[#ff4d6a]"],html[data-theme=light] [class~="text-[#ff6b75]"]{color:var(--brand-ink)}
+    html[data-theme=light] [class~="text-amber-400"],html[data-theme=light] [class~="text-amber-300"],html[data-theme=light] [class~="text-orange-400"]{color:var(--warn)}
+    html[data-theme=light] [class~="text-amber-100"]{color:#78350f}
+    html[data-theme=light] [class~="text-[#22c55e]"]{color:var(--ok)}
+    html[data-theme=light] [class~="text-[#a78bfa]"]{color:#6d28d9}
+    html[data-theme=light] [class~="hover:text-white"]:hover{color:var(--text)}
+    html[data-theme=light] [class~="bg-slate-900"],html[data-theme=light] [class~="bg-slate-800"],html[data-theme=light] [class~="bg-slate-950"],
+    html[data-theme=light] [class~="bg-slate-900/70"],html[data-theme=light] [class~="bg-slate-900/60"],html[data-theme=light] [class~="bg-slate-950/75"],
+    html[data-theme=light] [class~="bg-slate-950/60"],html[data-theme=light] [class~="bg-slate-950/80"],html[data-theme=light] [class~="bg-[#06080f]/95"]{background-color:var(--surface-2)}
+    html[data-theme=light] [class~="bg-black/30"]{background-color:rgba(15,23,42,.05)}
+    html[data-theme=light] [class~="bg-cyan-950/30"],html[data-theme=light] [class~="bg-cyan-950/10"],html[data-theme=light] [class~="bg-blue-950/30"]{background-color:var(--acc-soft)}
+    html[data-theme=light] [class~="bg-rose-950/30"],html[data-theme=light] [class~="bg-rose-950/10"],html[data-theme=light] [class~="bg-rose-950/40"]{background-color:var(--brand-soft)}
+    html[data-theme=light] [class~="bg-orange-950/30"]{background-color:rgba(245,158,11,.10)}
+    html[data-theme=light] [class~="from-slate-900"]{background-image:none;background-color:var(--surface)}
+    html[data-theme=light] [class~="bg-black/80"],html[data-theme=light] [class~="bg-black/90"]{background-color:rgba(15,23,42,.55)}
+    html[data-theme=light] [class~="border-slate-800"],html[data-theme=light] [class~="border-slate-700"],html[data-theme=light] [class~="border-slate-600"],
+    html[data-theme=light] [class~="border-slate-700/80"],html[data-theme=light] [class~="border-slate-800/80"],html[data-theme=light] [class~="border-white/10"],
+    html[data-theme=light] [class~="border-b"],html[data-theme=light] [class~="border-t"]{border-color:var(--border)}
+    html[data-theme=light] [class~="divide-slate-800/80"]>*+*{border-color:var(--border)}
+    html[data-theme=light] [class~="border-white/30"]{border-color:var(--border-2)}
+    html[data-theme=light] [class~="hover:bg-white/10"]:hover,html[data-theme=light] [class~="hover:bg-slate-700"]:hover,html[data-theme=light] [class~="hover:bg-slate-800/60"]:hover{background-color:var(--surface-3)}
+    html[data-theme=light] [class~="hover:bg-[#00f0ff]/5"]:hover{background-color:var(--acc-soft)}
+    html[data-theme=light] thead tr{background:var(--surface-2)}
+    html[data-theme=light] th{color:var(--muted)}
+    html[data-theme=light] #editModal>div,html[data-theme=light] #loginModal>div{box-shadow:0 30px 80px -30px rgba(15,23,42,.5)}
+    html[data-theme=light] select{color-scheme:light}
+    /* Koyu/renkli zeminli buton ve rozetlerde beyaz yazı korunsun */
+    html[data-theme=light] :is(.btn-primary,.btn-brand,.btn-neon-blue,.btn-neon-red,.spc .mono,[class~="bg-[#ec1824]"],[class~="bg-gradient-to-r"]:not([class~="bg-clip-text"]),#benefitList span){color:#ffffff!important}
+    #editModal,#loginModal,#cartModal,#reqModal,#pModal,#lbModal{-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
   </style>
 </head>
 <body class="min-h-screen pb-16">
@@ -218,41 +386,61 @@ window.addEventListener('error',function(e){if(!e.message||/^Script error/.test(
   </div>
   <div id="toasts" class="fixed bottom-4 right-4 z-[60] space-y-2"></div>
 
-  <!-- Üst E-Spor HUD Barı -->
-  <nav class="border-b border-cyan-500/30 bg-[#06080f]/95 sticky top-0 z-40 backdrop-blur-md">
-    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3.5 cursor-pointer" onclick="showView('landing')" title="Ana sayfa">
-        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAaQAAAGkCAMAAABJkqEHAAAAkFBMVEXdZGssrt2ZTmlxcpZWibLU6Oy0N03gfIJGmcbsvcCDYoPlGSjak5jCLUK36/Jw1uq2KD3////tFiMEw/r+/v3oChcEvPPtER3R9Pgvxett1u6t6fPaGSbWJjL36OlLy+vcChWW4vDy19jZR0/vx8rop6vaMjuH3e5Z0e/iiI3cZ27llJnYOkTrtrnmnKHcEh3hI51DAAAAMHRSTlP//////////////////////wD////////////////////////////////////////o9Tt9AAAdcElEQVR42u2da2PbqBKGlbZu2qa7eyQZsHy349jO1f//3x07sQSCASEJJJDh0258SaunA8M7L0MUh+H8iMIjCJDCCJACpDACpDACpAApjAApjAApQAojQAqQwgiQwgiQAqQwAqQwAqQAKYwAKYwAKUAKI0AKkMIIkMIIkAKkMAKkMAKkACmMAClA8nOs0XkQkgiDkMsraB0g9Tc+2SR645NXgNT1SBoNP1H5CgklzQfxjZSvkEjSapAAydnZrhjrAMl5SGgRIDk/26HncT4ez6sbCpAcnO0Wy5zR7nTFFiC5NttFRSC9FGkiCpDcScDPY77NGW3n9KcBkqOBFKEAyU1I810RSIskQHJytkOPRSDdIy/2TtHtBdL6KWe0XLCpPAqQnIGE3opAei6FZIDkzmy3fi0g7UmA5KTcgPbFRvZp7YnoGt3cbFdWhEIkuQiJKkLv3LQZUnDZ8+56SUL3skAiAZL8cXcbSFQRej/5Eki9Qmr4dFoF0guoCAVIlTlah7MdVYR2/gRSb5BQ4+WAmJFWX1CAVHPK6mi2O/2GahSuM+oHEvD4OoHESKserUj9QGplsmqlCL1TaTXxZCPbDyTpI+wykJ65QDoFSJoPWSPdaCfbfcA1igu+AEk3DtSAWhobErQvAumVD6T3AEl/rrKyORKl1TdOEXocB0g1lhNbhErSKlejuMyDAVKdJd8SodJG9rG8IpEzvgCpXlpmg5BSWr3MgwFSzcx5HW2XH49rk4SkZrvPeXAUINXf3aDF3jCiktluDuALkGrvQAkxjEgVSHQe3N0wJONPvJUiJATSC6uM3yokBxCppNV1eR4kNwnJBUaMa3W7qMR3e5ASxwKJl1aBeZB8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" class="logo-img h-11 w-auto object-contain" alt="Mega Meka logosu" />
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="font-esports font-extrabold text-lg sm:text-xl text-white tracking-wider">
-              MEGA MEKA <span class="text-[#00f0ff] glow-blue">#12531</span>
-            </h1>
-            <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-esports font-bold uppercase tracking-widest bg-[#ff003c]/20 text-[#ff003c] border border-[#ff003c]/50 rounded">
-              ROSTER & COMMAND
-            </span>
-          </div>
-          <p class="text-xs sm:text-sm text-slate-400 font-semibold tracking-wide">
-            FRC 2026–2027 CANOPY SEASON // TAKIM HİYERARŞİSİ & PERFORMANS SİSTEMİ
-          </p>
-        </div>
-      </div>
+  <!-- Üst Navigasyon Barı -->
+  <header class="hdr">
+    <div class="hdr-in">
+      <button type="button" class="brand" onclick="showView('landing')" title="Ana sayfa">
+        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAaQAAAGkCAMAAABJkqEHAAAAkFBMVEXdZGssrt2ZTmlxcpZWibLU6Oy0N03gfIJGmcbsvcCDYoPlGSjak5jCLUK36/Jw1uq2KD3////tFiMEw/r+/v3oChcEvPPtER3R9Pgvxett1u6t6fPaGSbWJjL36OlLy+vcChWW4vDy19jZR0/vx8rop6vaMjuH3e5Z0e/iiI3cZ27llJnYOkTrtrnmnKHcEh3hI51DAAAAMHRSTlP//////////////////////wD////////////////////////////////////////o9Tt9AAAdcElEQVR42u2da2PbqBKGlbZu2qa7eyQZsHy349jO1f//3x07sQSCASEJJJDh0258SaunA8M7L0MUh+H8iMIjCJDCCJACpDACpDACpAApjAApjAApQAojQAqQwgiQwgiQAqQwAqQwAqQAKYwAKYwAKUAKI0AKkMIIkMIIkAKkMAKkMAKkACmMAClA8nOs0XkQkgiDkMsraB0g9Tc+2SR645NXgNT1SBoNP1H5CgklzQfxjZSvkEjSapAAydnZrhjrAMl5SGgRIDk/26HncT4ez6sbCpAcnO0Wy5zR7nTFFiC5NttFRSC9FGkiCpDcScDPY77NGW3n9KcBkqOBFKEAyU1I810RSIskQHJytkOPRSDdIy/2TtHtBdL6KWe0XLCpPAqQnIGE3opAei6FZIDkzmy3fi0g7UmA5KTcgPbFRvZp7YnoGt3cbFdWhEIkuQiJKkLv3LQZUnDZ8+56SUL3skAiAZL8cXcbSFQRej/5Eki9Qmr4dFoF0guoCAVIlTlah7MdVYR2/gRSb5BQ4+WAmJFWX1CAVHPK6mi2O/2GahSuM+oHEvD4OoHESKserUj9QGplsmqlCL1TaTXxZCPbDyTpI+wykJ65QDoFSJoPWSPdaCfbfcA1igu+AEk3DtSAWhobErQvAumVD6T3AEl/rrKyORKl1TdOEXocB0g1lhNbhErSKlejuMyDAVKdJd8SodJG9rG8IpEzvgCpXlpmg5BSWr3MgwFSzcx5HW2XH49rk4SkZrvPeXAUINXf3aDF3jCiktluDuALkGrvQAkxjEgVSHQe3N0wJONPvJUiJATSC6uM3yokBxCppNV1eR4kNwnJBUaMa3W7qMR3e5ASxwKJl1aBeZB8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" class="logo-img object-contain" alt="Mega Meka logosu" />
+        <span>
+          <b>MEGA MEKA <i>#12531</i></b>
+          <small>FRC • Gaziantep</small>
+        </span>
+      </button>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <select id="themeSel" onchange="setTheme(this.value)" aria-label="Tema">
-          <option value="cyber">🎨 Cyber</option><option value="indigo">🎨 Indigo & Altın</option><option value="matrix">🎨 Matrix</option><option value="pink">🎨 Pembe & Yeşil</option><option value="light">☀️ Açık Tema</option>
-        </select>
-        <button id="portalBtn" onclick="showView('portal')" class="px-3 py-2 rounded font-esports text-[11px] font-bold tracking-wider uppercase bg-slate-900 text-white border border-white/30 hover:bg-white/10">👤 PORTAL</button>
-        <button id="scoreBtn" onclick="showView('score')" class="px-3 py-2 rounded font-esports text-[11px] font-bold tracking-wider uppercase bg-slate-900 text-[#03c4fb] border border-[#03c4fb]/50 hover:bg-[#03c4fb]/10">🏆 SKOR</button>
-        <button id="storeBtn" onclick="showView('store')" class="px-3 py-2 rounded font-esports text-[11px] font-bold tracking-wider uppercase bg-slate-900 text-amber-400 border border-amber-400/50 hover:bg-amber-400/10">🛒 MEGAMEKA STORE</button>
-        <div id="authSection">
-        <button onclick="openLoginModal()" class="px-4 py-2 rounded font-esports text-xs font-bold tracking-wider uppercase bg-slate-900 text-[#00f0ff] border border-[#00f0ff]/50 hover:bg-[#00f0ff]/10 transition">
-          MENTOR LOGIN
+      <nav class="nav-links" aria-label="Ana menü">
+        <button type="button" class="nav-link" data-v="landing" onclick="showView('landing')">Ana Sayfa</button>
+        <button type="button" class="nav-link" data-v="score" onclick="showView('score')">Skor <span id="navScoreLock" class="nl-lock" title="Üyelere özel">🔒</span></button>
+        <button type="button" class="nav-link" data-v="store" onclick="showView('store')">Mağaza</button>
+        <button type="button" class="nav-link" data-v="gallery" onclick="showView('gallery')">Galeri</button>
+        <button type="button" class="nav-link" data-v="portal" onclick="showView('portal')">Portal</button>
+      </nav>
+
+      <div class="hdr-r">
+        <!-- Ayrı Site Tasarımı / Tema Paneli -->
+        <div class="rel">
+          <button type="button" id="themeBtn" class="icon-btn" onclick="toggleThemePop(event)" aria-label="Site tasarımı ve tema" aria-expanded="false" title="Site Tasarımı &amp; Tema">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+          </button>
+          <div id="themePop" class="pop" role="dialog" aria-label="Site tasarımı">
+            <div class="pop-t">Site Tasarımı</div>
+            <div class="pop-s">Görünüm temasını dilediğiniz zaman değiştirebilirsiniz.</div>
+            <div class="sw-grid">
+              <button type="button" class="sw" data-t="light" onclick="setTheme('light')"><span class="sw-c" style="background:linear-gradient(135deg,#f8fafc 45%,#0ea5e9 55%)"></span><span>Aydınlık</span></button>
+              <button type="button" class="sw" data-t="cyber" onclick="setTheme('cyber')"><span class="sw-c" style="background:linear-gradient(135deg,#06080f 45%,#00f0ff 55%)"></span><span>Cyber</span></button>
+              <button type="button" class="sw" data-t="indigo" onclick="setTheme('indigo')"><span class="sw-c" style="background:linear-gradient(135deg,#0f172a 45%,#a78bfa 55%)"></span><span>Indigo</span></button>
+              <button type="button" class="sw" data-t="matrix" onclick="setTheme('matrix')"><span class="sw-c" style="background:linear-gradient(135deg,#031109 45%,#22c55e 55%)"></span><span>Matrix</span></button>
+              <button type="button" class="sw" data-t="pink" onclick="setTheme('pink')"><span class="sw-c" style="background:linear-gradient(135deg,#180915 45%,#f472b6 55%)"></span><span>Neon</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div id="authBox"></div>
+
+        <button type="button" id="mnavBtn" class="icon-btn menu-btn" onclick="toggleMobileNav()" aria-label="Menüyü aç" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
         </button>
       </div>
-      </div>
     </div>
-  </nav>
+
+    <div id="mnav" class="mnav">
+      <button type="button" class="nav-link" data-v="landing" onclick="showView('landing')">🏠 Ana Sayfa</button>
+      <button type="button" class="nav-link" data-v="score" onclick="showView('score')">🏆 Skor <span class="nl-lock ml-auto" id="mNavScoreLock">🔒</span></button>
+      <button type="button" class="nav-link" data-v="store" onclick="showView('store')">🛒 Mağaza</button>
+      <button type="button" class="nav-link" data-v="gallery" onclick="showView('gallery')">📸 Galeri</button>
+      <button type="button" class="nav-link" data-v="portal" onclick="showView('portal')">👤 Takım Portalı</button>
+      <div id="authBoxMob" class="m-auth"></div>
+    </div>
+  </header>
 
   
   <!-- ===== LANDING PAGE ===== -->
@@ -274,9 +462,9 @@ window.addEventListener('error',function(e){if(!e.message||/^Script error/.test(
             </div>
           </div>
           <div class="mt-7 flex flex-wrap justify-center lg:justify-start gap-3">
-            <button onclick="showView('score')" class="px-5 py-3 rounded-lg font-esports text-xs font-extrabold uppercase tracking-wider text-white bg-gradient-to-r from-[#03c4fb] to-[#0a7fd1] hover:scale-105 transition shadow-[0_0_24px_rgba(3,196,251,.4)]">🏆 Skor Tablosu</button>
-            <button onclick="showView('store')" class="px-5 py-3 rounded-lg font-esports text-xs font-extrabold uppercase tracking-wider text-white bg-gradient-to-r from-[#ec1824] to-[#b5121f] hover:scale-105 transition shadow-[0_0_24px_rgba(236,24,36,.4)]">🛒 MegaMeka Store</button>
-            <button onclick="goTo('sponsorlar')" class="px-5 py-3 rounded-lg font-esports text-xs font-extrabold uppercase tracking-wider text-white border border-white/30 hover:bg-white/10 transition">🤝 Sponsor Ol</button>
+            <button onclick="showView('portal')" class="btn btn-primary">👤 Takım Portalı</button>
+            <button onclick="showView('store')" class="btn btn-brand">🛒 MegaMeka Store</button>
+            <button onclick="goTo('sponsorlar')" class="btn btn-ghost">🤝 Sponsor Ol</button>
           </div>
         </div>
         <div class="order-1 lg:order-2 flex justify-center relative">
@@ -324,9 +512,9 @@ window.addEventListener('error',function(e){if(!e.message||/^Script error/.test(
 
       <!-- HIZLI ERİŞİM -->
       <section class="grid md:grid-cols-3 gap-4">
-        <button onclick="showView('score')" class="lcard text-left" style="--c:#03c4fb"><div class="text-4xl">🏆</div><div class="font-esports font-extrabold text-white mt-2">CANLI SKOR PLATFORMU</div><p class="text-sm text-slate-400 mt-1">Takım içi performans puanları, liderlik tablosu ve komuta kadrosu.</p><span class="lgo">Görüntüle →</span></button>
-        <button onclick="showView('store')" class="lcard text-left" style="--c:#ec1824"><div class="text-4xl">🛒</div><div class="font-esports font-extrabold text-white mt-2">MEGAMEKA STORE</div><p class="text-sm text-slate-400 mt-1">Takım ürünlerini incele, sipariş ver; ödeme okulda elden teslimde.</p><span class="lgo">Mağazaya git →</span></button>
-        <button onclick="showView('portal')" class="lcard text-left" style="--c:#a78bfa"><div class="text-4xl">👤</div><div class="font-esports font-extrabold text-white mt-2">TAKIM PORTALI</div><p class="text-sm text-slate-400 mt-1">Kodunla giriş yap: profil, itiraz, mesaj, yemek, takvim ve görevler.</p><span class="lgo">Giriş yap →</span></button>
+        <button onclick="showView('portal')" class="lcard text-left" style="--c:#0284c7"><div class="text-3xl">👤</div><div class="font-esports font-extrabold text-white mt-2">Takım Portalı</div><p class="text-sm text-slate-400 mt-1">Kodunla giriş yap: profil, puanların, yemek, takvim ve görevler.</p><span class="lgo">Portala gir →</span></button>
+        <button onclick="showView('score')" class="lcard text-left" style="--c:#6366f1"><div class="text-3xl">🔒</div><div class="font-esports font-extrabold text-white mt-2">Skor Platformu</div><p class="text-sm text-slate-400 mt-1">Üyelere özel liderlik tablosu, komuta kadrosu ve performans akışı.</p><span class="lgo">Üye girişi ile aç →</span></button>
+        <button onclick="showView('store')" class="lcard text-left" style="--c:#ec1824"><div class="text-3xl">🛒</div><div class="font-esports font-extrabold text-white mt-2">MegaMeka Store</div><p class="text-sm text-slate-400 mt-1">Takım ürünlerini incele, sipariş ver; ödeme okulda elden teslimde.</p><span class="lgo">Mağazaya git →</span></button>
       </section>
 
       <!-- GALERİ ÖNİZLEME -->
@@ -375,7 +563,14 @@ window.addEventListener('error',function(e){if(!e.message||/^Script error/.test(
       © 2026 Mega Meka #12531 • Bahçeşehir Koleji Gaziantep • FIRST® Robotics Competition
     </footer>
   </main>
-<main id="homeMain" class="hidden relative z-10 max-w-7xl mx-auto px-4 mt-7 space-y-9">
+<main id="homeMain" class="hidden relative z-10 max-w-7xl mx-auto px-4 mt-7 space-y-8">
+    <div class="page-h">
+      <div>
+        <h2>Takım Performans &amp; Skor</h2>
+        <p id="scoreSub">Genel takım istatistikleri herkese açıktır; öğrenci isimleri ve sıralama yalnızca üye/mentör girişinde görünür.</p>
+      </div>
+      <button onclick="showView('portal')" class="btn btn-ghost btn-sm">👤 Takım Portalı</button>
+    </div>
 
     <!-- Üst Özet İstatistikler -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -567,6 +762,35 @@ window.addEventListener('error',function(e){if(!e.message||/^Script error/.test(
       </div>
     </section>
 
+    <!-- GİZLİLİK KİLİDİ (GİRİŞ YAPILMAMIŞSA GÖSTERİLİR) -->
+    <section id="scoreGate" class="space-y-6">
+      <div class="gate">
+        <div class="gate-ic">🔒</div>
+        <h3>Öğrenci İsimleri &amp; Skor Tablosu Üyelere Özeldir</h3>
+        <p>Öğrenci gizliliği gereği üye isimleri, puan sıralaması ve ödül/ceza geçmişi herkese açık yayınlanmaz. Görüntülemek için <b>8 haneli portal kodunuzla</b> veya <b>mentör hesabınızla</b> giriş yapın.</p>
+        <div class="gate-form">
+          <input id="scoreCodeIn" maxlength="8" placeholder="8 HANELİ KOD" class="inp" onkeydown="if(event.key==='Enter')scoreGateLogin()" />
+          <button type="button" onclick="scoreGateLogin()" class="btn btn-primary">Giriş Yap &amp; Skorları Gör</button>
+        </div>
+        <div class="mt-4 text-xs text-slate-400">
+          Mentör veya koç musunuz? <button type="button" onclick="openLoginModal()" class="underline font-bold text-[#03c4fb] ml-1">Mentör Girişi Yap</button>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="cyber-card rounded-2xl p-5 space-y-3">
+          <h3 class="ph">🎓 Takım Koçlarımız</h3>
+          <div id="coachesPublicBox" class="grid gap-3"></div>
+        </div>
+        <div class="cyber-card rounded-2xl p-5 space-y-3">
+          <h3 class="ph">🧭 Birim Dağılımı (İsimsiz)</h3>
+          <p class="text-xs text-slate-400">4 çalışma birimindeki aktif öğrenci dağılımı:</p>
+          <div id="publicDeptStats" class="grid grid-cols-2 gap-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <div id="scorePrivateWrap" class="hidden space-y-9">
     <!-- TAKIM KOMUTA HİYERARŞİSİ (ORGANİZASYON ŞEMASI) -->
     <section class="space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -717,6 +941,7 @@ window.addEventListener('error',function(e){if(!e.message||/^Script error/.test(
       </div>
 
     </div>
+    </div>
   </main>
   <!-- ===== MEGAMEKA STORE ===== -->
   <main id="storeMain" class="hidden relative z-10 max-w-7xl mx-auto px-4 mt-6 space-y-6">
@@ -726,7 +951,7 @@ window.addEventListener('error',function(e){if(!e.message||/^Script error/.test(
         <p class="text-xs text-slate-400 mt-1">Online ödeme yok: siparişini ver, <b class="text-slate-200">ödemeyi okulda elden teslimde</b> yap.</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <button onclick="showView('home')" class="chip">← Performans</button>
+        <button onclick="showView('landing')" class="chip">← Ana Sayfa</button>
         <button onclick="openM('reqModal')" class="chip">💡 Ürün Talep Et</button>
         <button onclick="openCart()" class="chip" style="border-color:#fbbf24;color:#fbbf24">🛒 Sepet <b id="cartBadge">0</b></button>
       </div>
@@ -947,45 +1172,126 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
       return `<span class="text-xs text-slate-400 font-semibold">Üye</span>`;
     }
 
+    function getPortalCode() {
+      try { return (typeof P !== 'undefined' && P.code) ? P.code : (localStorage.getItem('mm_code') || ''); } catch (e) { return ''; }
+    }
+
+    function setScoreLockState(unlocked) {
+      const gate = document.getElementById('scoreGate');
+      const wrap = document.getElementById('scorePrivateWrap');
+      const sub = document.getElementById('scoreSub');
+      if (gate) gate.classList.toggle('hidden', unlocked);
+      if (wrap) wrap.classList.toggle('hidden', !unlocked);
+      if (sub) sub.textContent = unlocked
+        ? 'Takım komuta hiyerarşisi, puan sıralaması ve canlı ödül/ceza akışı.'
+        : 'Genel takım istatistikleri herkese açıktır; öğrenci isimleri ve sıralama yalnızca üye/mentör girişinde görünür.';
+      ['navScoreLock', 'mNavScoreLock'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', unlocked);
+      });
+    }
+
+    function clearPrivateScoreDom() {
+      allMembers = []; membersList = [];
+      const tb = document.getElementById('membersTableBody'); if (tb) tb.innerHTML = '';
+      const lg = document.getElementById('logsContainer'); if (lg) lg.innerHTML = '';
+      const pd = document.getElementById('podium'); if (pd) pd.innerHTML = '';
+      ['captain1Container','captain2Container','teamBox-PR','teamBox-Mekanik','teamBox-Yazılım','teamBox-Elektronik'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.innerHTML = '';
+      });
+    }
+
+    function renderPublicStats(st) {
+      if (!st) return;
+      countUp('statTotalMembers', Number(st.total) || 0);
+      countUp('statAvgScore', Number(st.avg) || 100);
+      countUp('statDangerCount', Number(st.danger) || 0);
+      const mvpN = document.getElementById('statMvpName');
+      const mvpS = document.getElementById('statMvpScore');
+      if (mvpN) mvpN.innerText = 'Üyelere Özel';
+      if (mvpS) mvpS.innerText = st.top ? `En yüksek: ${st.top} PTS` : 'Giriş gerekli';
+      const lsStu = document.getElementById('lsStu');
+      if (lsStu && st.total_all) countUp('lsStu', Number(st.total_all));
+      const box = document.getElementById('publicDeptStats');
+      if (box && st.depts) {
+        const cols = {PR:'#0284c7', Mekanik:'#d4121e', 'Yazılım':'#7c3aed', Elektronik:'#059669'};
+        box.innerHTML = ['PR','Mekanik','Yazılım','Elektronik'].map(d => `<div class="row" style="justify-content:space-between;border-left:3px solid ${cols[d]}"><b class="text-white text-sm">${d}</b><span class="badge">${Number(st.depts[d] || 0)} kişi</span></div>`).join('');
+      }
+    }
+
     async function loadDashboard() {
-      // 1. Koçları Çek
+      // 1. Koçları Çek (herkese açık)
       const { data: coaches } = await supabaseClient.from('coaches').select('*').order('created_at', { ascending: true });
       coachesList = coaches || [];
       renderCoaches();
 
-      // 2. Üyeleri Çek
-      const { data: members, error: mErr } = await supabaseClient
-        .from('members')
-        .select('*')
-        .order('score', { ascending: false })
-        .order('full_name', { ascending: true });
-
-      if (!mErr) {
-        allMembers = members || [];
-        membersList = allMembers.filter(m => !String(m.role_type || '').startsWith('Kaptan'));
-        renderHierarchy();
-        renderMembersTable();
+      // 2. Mentör giriş yaptıysa doğrudan tablolardan oku
+      if (currentUser) {
+        setScoreLockState(true);
+        const [mRes, lRes] = await Promise.all([
+          supabaseClient.from('members').select('*').order('score', { ascending: false }).order('full_name', { ascending: true }),
+          supabaseClient.from('score_logs').select('*, members(full_name)').order('work_date', { ascending: false }).order('created_at', { ascending: false }).limit(50)
+        ]);
+        if (!mRes.error) {
+          allMembers = mRes.data || [];
+          membersList = allMembers.filter(m => !String(m.role_type || '').startsWith('Kaptan'));
+          renderHierarchy();
+          renderMembersTable();
+        }
+        if (!lRes.error) renderLogs(lRes.data || []);
+        return;
       }
 
-      // 3. Logları Çek
-      const { data: logs, error: lErr } = await supabaseClient
-        .from('score_logs')
-        .select('*, members(full_name)')
-        .order('work_date', { ascending: false })
-        .order('created_at', { ascending: false })
-        .limit(50);
+      // 3. Öğrenci portal kodu kayıtlıysa RPC ile doğrulanmış skorları getir
+      const pCode = getPortalCode();
+      if (pCode && pCode.length === 8) {
+        const { data, error } = await supabaseClient.rpc('student_leaderboard', { p_code: pCode });
+        if (!error && data && Array.isArray(data.members)) {
+          setScoreLockState(true);
+          allMembers = data.members;
+          membersList = allMembers.filter(m => !String(m.role_type || '').startsWith('Kaptan'));
+          renderHierarchy();
+          renderMembersTable();
+          renderLogs(data.logs || []);
+          return;
+        }
+      }
 
-      if (!lErr) renderLogs(logs || []);
+      // 4. Giriş yapmamış ziyaretçi: isim/log yok, sadece isimsiz toplu istatistik
+      clearPrivateScoreDom();
+      setScoreLockState(false);
+      const { data: stats } = await supabaseClient.rpc('public_team_stats');
+      if (stats) renderPublicStats(stats);
+    }
+
+    async function scoreGateLogin() {
+      const inp = document.getElementById('scoreCodeIn');
+      const c = (inp ? inp.value : '').trim().toUpperCase();
+      if (c.length !== 8) return toast('8 haneli portal kodunuzu girin.');
+      if (typeof P !== 'undefined') P.code = c;
+      try { localStorage.setItem('mm_code', c); } catch (e) {}
+      if (typeof stuLoad === 'function') {
+        await stuLoad();
+        if (P.mode === 'student') {
+          if (inp) inp.value = '';
+          toast('Hoş geldin ' + P.stu.me.full_name + ' 👋', 'ok');
+          updateUIForAuth();
+          await loadDashboard();
+        }
+      }
     }
 
     // HİYERARŞİ AĞACINI ÇİZ
     function renderCoaches() {
       const container = document.getElementById('coachesContainer');
+      const pubBox = document.getElementById('coachesPublicBox');
+      const emptyHtml = '<div class="col-span-2 text-center text-xs text-slate-500 py-3 border border-dashed border-slate-800 rounded-lg">Henüz koç tanımlanmadı (Mentör panelinden ekleyebilirsiniz).</div>';
       if (coachesList.length === 0) {
-        container.innerHTML = '<div class="col-span-2 text-center text-xs text-slate-500 py-3 border border-dashed border-slate-800 rounded-lg">Henüz koç tanımlanmadı (Mentör panelinden ekleyebilirsiniz).</div>';
+        if (container) container.innerHTML = emptyHtml;
+        if (pubBox) pubBox.innerHTML = emptyHtml;
         return;
       }
-      container.innerHTML = coachesList.map(c => {
+      const html = coachesList.map(c => {
         const delBtn = currentUser ? `<button onclick="deleteCoach('${c.id}')" class="act-b text-xs text-[#ff003c] ml-2">Sil</button>` : '';
         return `
           <div class="p-3.5 rounded-xl bg-gradient-to-r from-slate-900 to-[#1a0b14] border border-[#ff003c]/50 flex flex-wrap items-center justify-between gap-2 shadow-[0_0_15px_rgba(255,0,60,0.1)]">
@@ -1000,6 +1306,8 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
           </div>
         `;
       }).join('');
+      if (container) container.innerHTML = html;
+      if (pubBox) pubBox.innerHTML = html;
     }
 
     function renderHierarchy() {
@@ -1200,31 +1508,45 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
     async function checkAuth() {
       const { data: { session } } = await supabaseClient.auth.getSession();
       currentUser = session?.user || null;
+      if (!currentUser && typeof P !== 'undefined' && P.code && typeof stuLoad === 'function') {
+        await stuLoad();
+      }
       updateUIForAuth();
       loadDashboard();
     }
 
     function updateUIForAuth() {
-      const authDiv = document.getElementById('authSection');
+      const authBox = document.getElementById('authBox');
+      const authMob = document.getElementById('authBoxMob');
       const mentorPanel = document.getElementById('mentorPanel');
       const thAction = document.getElementById('thAction');
+      const stu = (typeof P !== 'undefined' && P.mode === 'student' && P.stu && P.stu.me) ? P.stu : null;
 
+      let deskHtml = '', mobHtml = '';
       if (currentUser) {
-        authDiv.innerHTML = `
-          <div class="flex items-center gap-3">
-            <span class="text-xs font-bold text-[#00f0ff] hidden sm:inline">${esc(currentUser.email)}</span>
-            <button onclick="logout()" class="px-3 py-1.5 rounded font-esports text-[11px] font-bold uppercase btn-neon-red transition">LOGOUT</button>
-          </div>
-        `;
+        deskHtml = `<div class="who"><button type="button" onclick="showView('portal')" class="who-badge" title="Yönetim Merkezi">🛡️ Mentör</button><span class="who-mail hidden lg:inline">${esc(currentUser.email)}</span><button type="button" onclick="logout()" class="btn btn-brand btn-sm">Çıkış</button></div>`;
+        mobHtml = `<div class="flex items-center justify-between gap-2"><span class="text-xs font-semibold text-slate-400 truncate">🛡️ ${esc(currentUser.email)}</span><button type="button" onclick="logout()" class="btn btn-brand btn-sm">Çıkış</button></div>`;
         mentorPanel.classList.remove('hidden');
-        document.getElementById('mBar').classList.remove('hidden');document.body.classList.add('admin-on');
+        document.getElementById('mBar').classList.remove('hidden'); document.body.classList.add('admin-on');
         thAction.classList.remove('hidden');
-      } else {
-        authDiv.innerHTML = `<button onclick="openLoginModal()" class="px-4 py-2 rounded font-esports text-xs font-bold tracking-wider uppercase bg-slate-900 text-[#00f0ff] border border-[#00f0ff]/50 hover:bg-[#00f0ff]/10 transition">MENTOR LOGIN</button>`;
+      } else if (stu) {
+        const first = String(stu.me.full_name || '').split(' ')[0];
+        const av = (stu.profile && stu.profile.avatar) || '🤖';
+        deskHtml = `<div class="who"><button type="button" onclick="showView('portal')" class="who-badge" title="Takım Portalı">${esc(av)} ${esc(first)}</button><button type="button" onclick="stuLogout()" class="btn btn-ghost btn-sm">Çıkış</button></div>`;
+        mobHtml = `<div class="flex items-center justify-between gap-2"><button type="button" onclick="showView('portal')" class="who-badge">${esc(av)} ${esc(stu.me.full_name)}</button><button type="button" onclick="stuLogout()" class="btn btn-ghost btn-sm">Çıkış</button></div>`;
         mentorPanel.classList.add('hidden');
-        document.getElementById('mBar').classList.add('hidden');document.body.classList.remove('admin-on');
+        document.getElementById('mBar').classList.add('hidden'); document.body.classList.remove('admin-on');
+        thAction.classList.add('hidden');
+      } else {
+        deskHtml = `<button type="button" onclick="openLoginModal()" class="btn btn-ghost btn-sm">Mentör Girişi</button>`;
+        mobHtml = `<button type="button" onclick="toggleMobileNav(false);openLoginModal()" class="btn btn-primary w-full">Mentör Girişi</button>`;
+        mentorPanel.classList.add('hidden');
+        document.getElementById('mBar').classList.add('hidden'); document.body.classList.remove('admin-on');
         thAction.classList.add('hidden');
       }
+      if (authBox) authBox.innerHTML = deskHtml;
+      if (authMob) authMob.innerHTML = mobHtml;
+      setScoreLockState(Boolean(currentUser || stu || getPortalCode().length === 8));
     }
 
     function openLoginModal() { document.getElementById('loginModal').classList.replace('hidden', 'flex'); }
@@ -1338,8 +1660,12 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
     function applyView(v) {
       Object.entries(VIEWS).forEach(([k, id]) => $(id).classList.toggle('hidden', k !== v));
       document.body.classList.toggle('v-score', v === 'score'); document.body.classList.toggle('in-store', v === 'store');
+      document.querySelectorAll('.nav-link[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+      if (typeof toggleMobileNav === 'function') toggleMobileNav(false);
+      if (typeof closeThemePop === 'function') closeThemePop();
       document.title = {landing: "MEGA MEKA #12531 | Gaziantep'in İlk Resmi FRC Takımı", score: 'Skor Platformu | MEGA MEKA #12531', store: 'MegaMeka Store | MEGA MEKA #12531', portal: 'Takım Portalı | MEGA MEKA #12531', gallery: 'Galeri | MEGA MEKA #12531'}[v];
       scrollTo({top: 0});
+      if (v === 'score' && typeof loadDashboard === 'function') loadDashboard();
       if (v === 'store' && typeof loadStore === 'function') loadStore();
       if (v === 'portal' && typeof loadPortal === 'function') loadPortal();
       if (v === 'gallery' && typeof loadGallery === 'function') loadGallery();
@@ -1433,17 +1759,51 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
 
 </script>
 <script>
-    // ===== TEMA (çerez) =====
+    // ===== SİTE TASARIMI / TEMA & MOBİL MENÜ =====
     function goTo(id) { document.getElementById(id)?.scrollIntoView({behavior: 'smooth', block: 'start'}); }
+    function syncThemeSwatches(t) {
+      document.querySelectorAll('.sw[data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+    }
+    function closeThemePop() {
+      const p = document.getElementById('themePop'), b = document.getElementById('themeBtn');
+      if (p) p.classList.remove('open');
+      if (b) b.setAttribute('aria-expanded', 'false');
+    }
+    function toggleThemePop(ev) {
+      if (ev) ev.stopPropagation();
+      const p = document.getElementById('themePop'), b = document.getElementById('themeBtn');
+      if (!p) return;
+      const willOpen = !p.classList.contains('open');
+      if (willOpen) toggleMobileNav(false);
+      p.classList.toggle('open', willOpen);
+      if (b) b.setAttribute('aria-expanded', String(willOpen));
+    }
+    function toggleMobileNav(force) {
+      const m = document.getElementById('mnav'), b = document.getElementById('mnavBtn');
+      if (!m) return;
+      const willOpen = typeof force === 'boolean' ? force : !m.classList.contains('open');
+      if (willOpen) closeThemePop();
+      m.classList.toggle('open', willOpen);
+      if (b) b.setAttribute('aria-expanded', String(willOpen));
+    }
     function setTheme(t) {
       document.documentElement.setAttribute('data-theme', t);
-      try { document.cookie = 'mm_theme=' + t + '; max-age=31536000; path=/; SameSite=Lax'; } catch (e) {}
-      try { localStorage.setItem('mm_theme', t); } catch (e) {}
+      syncThemeSwatches(t);
+      try { document.cookie = 'mm_theme_v2=' + t + '; max-age=31536000; path=/; SameSite=Lax'; } catch (e) {}
+      try { localStorage.setItem('mm_theme_v2', t); } catch (e) {}
+      closeThemePop();
     }
     (() => {
-      let m = null; try { m = document.cookie.match(/mm_theme=(\w+)/); } catch (e) {} let t = m ? m[1] : null;
-      if (!t) { try { t = localStorage.getItem('mm_theme'); } catch (e) {} }
-      if (t) { document.getElementById('themeSel').value = t; document.documentElement.setAttribute('data-theme', t); }
+      let m = null; try { m = document.cookie.match(/mm_theme_v2=(\w+)/); } catch (e) {} let t = m ? m[1] : null;
+      if (!t) { try { t = localStorage.getItem('mm_theme_v2'); } catch (e) {} }
+      t = t || 'light';
+      document.documentElement.setAttribute('data-theme', t);
+      syncThemeSwatches(t);
+      document.addEventListener('click', e => {
+        const p = document.getElementById('themePop'), b = document.getElementById('themeBtn');
+        if (p && p.classList.contains('open') && !p.contains(e.target) && b && !b.contains(e.target)) closeThemePop();
+      });
+      addEventListener('keydown', e => { if (e.key === 'Escape') { closeThemePop(); toggleMobileNav(false); } });
     })();
 
 
@@ -1797,9 +2157,22 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xtZ-AHlJb-pyQ0Sh7moCbQ_V9aVRCQa';
     async function stuLogin() {
       const c = $('codeIn').value.trim().toUpperCase(); if (c.length !== 8) return toast('8 haneli kodunu gir.');
       P.code = c; try { localStorage.setItem('mm_code', c); } catch (e) {}
-      await loadPortal(); if (P.mode === 'student') toast('Hoş geldin ' + P.stu.me.full_name + ' 👋', 'ok');
+      await loadPortal();
+      if (P.mode === 'student') {
+        toast('Hoş geldin ' + P.stu.me.full_name + ' 👋', 'ok');
+        if (typeof updateUIForAuth === 'function') updateUIForAuth();
+        if (typeof loadDashboard === 'function') loadDashboard();
+      }
     }
-    function stuLogout(silent) { P.code = ''; P.stu = null; P.mode = 'none'; try { localStorage.removeItem('mm_code'); } catch (e) {} if (!silent) renderPortal(); }
+    function stuLogout(silent) {
+      P.code = ''; P.stu = null; P.mode = 'none';
+      try { localStorage.removeItem('mm_code'); } catch (e) {}
+      if (!silent) {
+        renderPortal();
+        if (typeof updateUIForAuth === 'function') updateUIForAuth();
+        if (typeof loadDashboard === 'function') loadDashboard();
+      }
+    }
     function setTab(k) { P.tab = k; renderPortal(); }
     function renderPortal() {
       const tabs = P.mode === 'admin' ? ADM_TABS : P.mode === 'student' ? stuTabs() : [];
